@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schnellbegehung</title>
+<meta name="theme-color" content="#2D6A4F">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* Offline-Werkzeug (file://): 30 Kernpunkte in 45 Min. Kopf · Reiter · Liste (scrollt innen) · Fußleiste. */
+:root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
+.app{height:100%;display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:8px;padding:10px 14px}
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
+header b{font:600 22px Georgia,serif;color:var(--gruen)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-width:0}
+input,select{height:36px;padding:0 8px}
+textarea{width:100%;padding:8px;resize:none}
+#standortWahl{width:100%}
+.kopf{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1.4fr;gap:8px}
+.kopf input{width:100%}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+nav button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
+nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
+nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
+#liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
+.p.m{border-color:var(--orange);background:var(--orange-h)} .p.k{border-color:var(--rot);background:var(--rot-h)}
+.p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.w button{height:34px;border:1px solid var(--linie);border-radius:7px;background:var(--flaeche);font:13px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
+.w button.an[data-s=ok]{background:var(--gruen);color:#fff;border-color:var(--gruen)}
+.w button.an[data-s=m]{background:var(--orange);color:#fff;border-color:var(--orange)}
+.w button.an[data-s=k]{background:var(--rot);color:#fff;border-color:var(--rot)}
+.w button.an[data-s=nz]{background:var(--grau);color:#fff;border-color:var(--grau)}
+.det{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.det textarea{height:58px}
+.foto{grid-column:1/-1}
+.fotoknopf{display:flex;align-items:center;justify-content:center;height:38px;border:1px solid var(--gruen);border-radius:8px;color:var(--gruen);background:var(--flaeche);cursor:pointer;font-size:14px}
+.recht{display:flex;gap:12px;font-size:11px}.recht a{color:var(--grau)}
+.det label{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:3px}
+.trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
+.abschluss{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
+.abschluss textarea{height:110px}
+canvas{width:100%;height:150px;background:var(--flaeche);border:1px dashed var(--grau);border-radius:8px;touch-action:none}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+footer .haupt{background:var(--gruen);color:#fff}
+#status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
+@media (max-width:760px){header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <b>Schnellbegehung</b>
+    <select id="standortWahl" title="Gespeicherte Standorte"></select>
+    <span id="uhr">00:00</span>
+    <button id="neu" type="button">Neuer Standort</button>
+  </header>
+  <div class="kopf">
+    <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
+    <input id="f_lf" placeholder="LF-Nr. #1571">
+    <input id="f_datum" type="date">
+    <input id="f_teil" placeholder="Teilnehmer/-in (Name)">
+    <input id="f_pos" placeholder="Position">
+  </div>
+  <nav id="nav"></nav>
+  <div id="liste"></div>
+  <footer>
+    <span id="status">Alles steht auf „ok“. Nur Abweichungen antippen. Speichert automatisch im Browser.</span>
+    <button id="allesOk" type="button">Reiter: alles ok</button>
+    <button id="export" type="button">Sichern / Teilen</button>
+    <button id="weiter" class="haupt" type="button">Weiter →</button>
+  </footer>
+  <div class="recht"><a href="https://www.oak-engineering.de/impressum.html">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html">Datenschutz</a><span style="color:var(--grau)">Daten bleiben auf diesem Gerät.</span></div>
+</div>
+<script>
+// Kernpunkte: [id, Titel, worauf achten, Lumiform-Nummern, Maßnahmen-Baustein]
+const PRUEF = "Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten.";
+const BEREICHE = [
+ ["ordner", "Ordner", [
+  ["o1","Bestellung Sifa und Betriebsarzt","Urkunden im Ordner orange","AS 1.01 1.02","Sicherheitsfachkraft und Betriebsarzt schriftlich bestellen, Bestellung im Arbeitssicherheitsordner ablegen."],
+  ["o2","Unternehmerpflichten übertragen","unterschriebene Übertragung","AS 1.05","Unternehmerpflichten schriftlich auf die Restaurantleitung übertragen und im Ordner ablegen."],
+  ["o3","Gefährdungsbeurteilung","vorhanden, standortbezogen, Datum < 2 Jahre, Wirksamkeit","AS 1.06 1.07 1.08 1.09","Gefährdungsbeurteilung standortbezogen aktualisieren und Wirksamkeit der Maßnahmen prüfen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
+  ["o4","Unterweisungen dokumentiert","letzte 12 Monate, alle MA, Unterschriften","AS 1.10 5.03 7.13 9.04 12.06 8.09","Unterweisung aller Beschäftigten mindestens jährlich durchführen und mit Unterschrift dokumentieren. Rechtliche Grundlagen: § 12 ArbSchG, § 4 DGUV-V1."],
+  ["o5","Betriebsanweisungen","Geräte, Gefahrstoffe, CO2 – aushängend","AS 1.11 12.08 8.06 9.02","Betriebsanweisungen für Geräte, Gefahrstoffe und CO2-Anlage erstellen und aushängen."],
+  ["o6","Gefahrstoffverzeichnis + SDB","aktuell, jährlich gepflegt","AS 9.01 9.02","Gefahrstoffverzeichnis erstellen bzw. aktualisieren, Sicherheitsdatenblätter vorhalten. Rechtliche Grundlagen: § 6 Abs. 12 GefStoffV, TRGS 510."],
+  ["o7","Ersthelfer + Brandschutzhelfer","Anzahl, Fortbildung (EH alle 2 J.)","AM 7.01 7.02 · AS 5.01 5.02","Ersthelfer und Brandschutzhelfer in ausreichender Anzahl ausbilden bzw. fortbilden lassen. Rechtliche Grundlagen: § 26 DGUV-V1, ASR A2.2."],
+  ["o8","Prüfung Elektrik (DGUV V3)","ortsfest + ortsveränderlich, Protokoll","AS 4.10 1.18","Prüfung der ortsfesten und ortsveränderlichen elektrischen Anlagen und Betriebsmittel veranlassen. "+PRUEF],
+  ["o9","Prüfung Feuerlöscher","Plakette/Protokoll < 2 Jahre","AS 4.06","Feuerlöscher durch einen Sachkundigen prüfen lassen. "+PRUEF],
+  ["o10","Prüfungen Brandschutz","BMA, Brandschutztüren, Notbeleuchtung, Ansul","AS 4.01 4.02 4.04 4.05 4.07 4.08","Wiederkehrende Prüfungen der Brandschutzeinrichtungen veranlassen. "+PRUEF],
+  ["o11","Fettabluft + Lüftung","Reinigungsnachweis, Filter","AS 4.09 4.16","Fettabluftanlage einschließlich Filter reinigen lassen und Nachweis vorhalten. Rechtliche Grundlagen: VDI 2052, ASR A3.6."],
+  ["o12","Leitern, Tritte, Hubwagen","Prüfnachweis jährlich","AS 4.13 4.14","Leitern, Tritte und Hubwagen jährlich durch befähigte Person prüfen lassen. Rechtliche Grundlagen: BetrSichV, TRBS 2121, DGUV-I 208-016."],
+  ["o13","CO2/Schank + Kälteanlage","Prüfung CO2-Warnanlage, Kälte","AS 4.03 4.11 4.17","Prüfung der CO2-Anlage mit Gaswarnanlage und der Kälteanlage veranlassen. "+PRUEF],
+  ["o14","Verbandbuch + Aushänge","geführt; gesetzliche Aushänge","AM 7.03 7.04 · AS 1.12","Verbandbuch führen und gesetzliche Aushänge vervollständigen. Rechtliche Grundlagen: § 24 Abs. 6 DGUV-V1."],
+  ["o15","AM: Hautschutzplan + Hautmittel","Plan aushängend, Mittel am Waschplatz","AM 4.01 4.02 4.03 4.04","Hautschutzplan erstellen und aushängen, Hautschutz-, Reinigungs- und Pflegemittel bereitstellen."],
+  ["o16","AM: Mutterschutz + Jugendliche","GBU Mutterschutz, JArbSchG-Aushang","AM 8.01 8.02","Gefährdungsbeurteilung Mutterschutz anlassunabhängig erstellen, Vorgaben Jugendarbeitsschutz umsetzen."],
+  ["o17","AM: Vorsorge + Belastungen","Nachtarbeit, Feuchtarbeit, Raub/Aggression","AM 9.01 9.02 9.03 5.04 5.06","Erforderliche arbeitsmedizinische Vorsorge anbieten und dokumentieren (ArbMedVV, § 6 ArbZG)."]
+ ]],
+ ["rundgang", "Rundgang", [
+  ["r1","Fluchtwege und Notausgänge","frei, gekennzeichnet, Fluchtplan","AS 5.06 5.08 5.10 5.17","Fluchtwege und Notausgänge freiräumen und dauerhaft freihalten, Kennzeichnung ergänzen. Rechtliche Grundlagen: ASR A2.3."],
+  ["r2","Feuerlöscher vor Ort","Standort, Schild, Halterung, Fettbrand F","AS 5.11 5.12 5.13 5.14","Feuerlöscher kennzeichnen, sichern und passend zu den Brandklassen bereitstellen (Küche: Klasse F). Rechtliche Grundlagen: ASR A2.2."],
+  ["r3","Brandschutztüren","nicht verkeilt, schließen selbst","AS 5.07","Brandschutztüren nicht verkeilen, Selbstschließung wiederherstellen."],
+  ["r4","Böden und Verkehrswege","rutschig, Stolperstellen, verstellt","AS 1.13 1.14 1.17","Stolperstellen beseitigen und Verkehrswege freihalten. Rechtliche Grundlagen: ASR A1.5, ASR A1.8."],
+  ["r5","Elektrik","Kabel, Steckdosen, Mehrfachstecker, Geräte","AS 1.18 1.20 1.21","Beschädigte elektrische Betriebsmittel sofort außer Betrieb nehmen und instand setzen lassen."],
+  ["r6","Küche: Geräte, Fritteuse, Grill","Zustand, Schutzabdeckung, Gas, Aufstellung","AS 12.04 12.07 12.09 13.x 14.x 15.x","Mangel an Küchengerät beseitigen bzw. durch Fachbetrieb instand setzen lassen."],
+  ["r7","Küche: Messer, Schnittschutz, PSA","Schnittschutzhandschuhe, Reinigungs-PSA","AS 12.02 12.03 12.05 9.05","Schnittschutzhandschuhe und Schutzausrüstung bereitstellen und Tragen anweisen."],
+  ["r8","Lager: Regale, Leitern, Tritte","Lastschild, Beladung, Zustand","AS 7.01 7.02 7.03","Regale bestimmungsgemäß beladen und Traglast kennzeichnen, geeignete Aufstiegshilfen bereitstellen. Rechtliche Grundlagen: BetrSichV, DGUV-R 108-007."],
+  ["r9","Kühl- und Tiefkühlzelle","Notöffner, Kennzeichnung, Vereisung","AS 7.05 7.06 7.07 7.08 7.09 7.10","Notöffner instand setzen und kennzeichnen, Vereisung beseitigen lassen."],
+  ["r10","Gefahrstoffe / Reinigungsmittel","Lagerung, Umfüllen, Auffangwanne","AS 9.03 9.06","Gefahrstoffe in Originalgebinden und getrennt von Lebensmitteln lagern. Rechtliche Grundlagen: TRGS 510."],
+  ["r11","CO2-Anlage","Warnanlage, Flaschen gesichert, Schilder","AS 8.01 8.02 8.03 8.04 8.07 8.10","CO2-Flaschen gegen Umfallen sichern, Warnanlage instand setzen, Warnschilder anbringen."],
+  ["r12","Technik: HAR, Schaltschrank","frei, verschlossen, nichts gelagert","AS 1.24 6.01 6.02 5.15","Hausanschlussraum und Schaltschrank freiräumen, nichts Brennbares lagern."],
+  ["r13","Sozialraum, Umkleide, WC","Zustand, Spinde, Sauberkeit","AS 1.22 3.x 10.01 10.02","Sozial- und Sanitärräume instand setzen bzw. reinigen."],
+  ["r14","Erste-Hilfe-Kasten","vollständig, nicht abgelaufen","AM 7.05 7.06","Erste-Hilfe-Material vervollständigen und Ablaufdaten prüfen (DIN 13157)."],
+  ["r15","Außen, Müll, Dach","Müllplatz, Ausstiegsleiter Dach","AS 11.x 2.x 4.18","Mangel im Außenbereich beseitigen."]
+ ]],
+ ["playland", "Playland", [
+  ["p1","Playland vorhanden?","abgebaut / gesperrt → n. z. und Bemerkung","PI/PO","Playland-Protokoll als nicht zur Beurteilung führen."],
+  ["p2","Geräte und Fallschutz","Korrosion, Kanten, Klemmstellen, Boden","PI/PO 1.x 2.x 3.x","Mangel am Spielgerät durch Fachbetrieb beseitigen lassen, Bereich bis dahin sperren."],
+  ["p3","Prüfbuch und Testat","Sichtkontrollen, Hauptinspektion jährlich","PI 4.x · PO 5.x","Prüfbuch führen, Sichtkontrollen dokumentieren und jährliche Hauptinspektion veranlassen."]
+ ]]
+];
+const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4]}));
+const KEY = "oak_schnellbegehung_v1";
+let D = {aktuell:null, st:{}};
+try { D = JSON.parse(localStorage.getItem(KEY)) || D; } catch(e) {}
+const $ = id => document.getElementById(id);
+function speichern(){ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { status("Speichern im Browser fehlgeschlagen – bitte „Datei sichern“."); } }
+function neu(){ const id = "s" + Date.now(); D.st[id] = {standort:"", lf:"", datum:new Date().toISOString().slice(0,10), teil:"", pos:"", start:Date.now(), w:{}, vorjahr:"", bem:"", sig:null}; D.aktuell = id; speichern(); return id; }
+if (!D.aktuell || !D.st[D.aktuell]) neu();
+const S = () => D.st[D.aktuell];
+let reiter = "ordner";
+function status(t){ $("status").textContent = t; }
+const esc = t => String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).value = s[k] || ""); }
+["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); }));
+function standortListe(){ $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
+$("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
+$("neu").onclick = () => { neu(); reiter = "ordner"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
+
+function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => (!b || PUNKTE[id].b===b) && (v.s==="m"||v.s==="k")).length; }
+function navZeichnen(){
+  const tabs = [...BEREICHE.map(([b,n]) => [b,n]), ["abschluss","Abschluss"]];
+  $("nav").innerHTML = tabs.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : zaehl(b); return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
+}
+$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; reiter = b.dataset.b; alles(); };
+
+function listeZeichnen(){
+  const L = $("liste"), s = S();
+  if (reiter === "abschluss") {
+    const mg = Object.entries(s.w).filter(([,v]) => v.s==="m"||v.s==="k");
+    L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s}"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
+      + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
+         <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
+         <div class="abschluss"><label>Unterschrift Teilnehmer/-in<canvas id="sig"></canvas></label>
+         <div class="feld">Weitere Fotos (Eingang, Ordner, Unterschrift auf Papier)<span class="fotoknopf" id="weitereKnopf">${(s.fotosAllg||[]).length} Foto(s) · hinzufügen</span><input type="file" accept="image/*" capture="environment" id="weitere" hidden><button type="button" id="sigLeer" style="height:40px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:inherit;cursor:pointer">Unterschrift löschen</button><span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
+    $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
+    $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
+    unterschrift();
+    $("weitereKnopf").onclick = () => $("weitere").click();
+    $("weitere").onchange = async e => { const f = e.target.files[0]; if (!f) return; const k = await fotoSpeichern(f); (s.fotosAllg = s.fotosAllg || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert."); };
+    return;
+  }
+  const liste = BEREICHE.find(b => b[0]===reiter)[2];
+  L.innerHTML = liste.map(p => { const id = p[0], v = s.w[id] || {s:"ok"};
+    const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label><label class="foto">Foto<input type="file" accept="image/*" capture="environment" data-foto="${id}" hidden><span class="fotoknopf">${(v.fotos||[]).length ? (v.fotos.length + " Foto(s) · weiteres") : "Foto aufnehmen"}</span></label></div>` : "";
+    return `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[2])} · ${esc(p[3])}</div></div>
+      <div class="w" data-id="${id}">${[["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]].map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}</div>${det}</div>`; }).join("");
+}
+$("liste").addEventListener("click", e => {
+  const b = e.target.closest(".w button"); if (!b) return;
+  const id = b.parentNode.dataset.id, s = S(), k = b.dataset.s;
+  if (k === "ok") delete s.w[id]; else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
+  speichern(); navZeichnen(); listeZeichnen();
+  if (k==="m"||k==="k") { const t = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (t) t.focus(); }
+});
+// Fotos: verkleinert (max. 1600 px) in IndexedDB, damit der Browser-Speicher reicht
+let IDB = null;
+function idb(){ return IDB || (IDB = new Promise((ok, nein) => { const r = indexedDB.open("oak_schnell_fotos", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); })); }
+async function idbPut(k, v){ const db = await idb(); return new Promise((ok, nein) => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").put(v, k); tx.oncomplete = ok; tx.onerror = () => nein(tx.error); }); }
+async function idbGet(k){ const db = await idb(); return new Promise(ok => { const r = db.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
+function verkleinern(file){ return new Promise((ok, nein) => { const i = new Image(); i.onload = () => { const m = 1600, f = Math.min(1, m / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = Math.round(i.width * f); c.height = Math.round(i.height * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", .72)); }; i.onerror = nein; i.src = URL.createObjectURL(file); }); }
+async function fotoSpeichern(file){ const k = D.aktuell + "_" + Date.now(); await idbPut(k, await verkleinern(file)); return k; }
+$("liste").addEventListener("change", async e => { const t = e.target; if (!t.dataset.foto) return; const f = t.files[0]; if (!f) return; status("Foto wird gespeichert …");
+  try { const k = await fotoSpeichern(f); const v = S().w[t.dataset.foto]; (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
+$("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
+
+function unterschrift(){
+  const c = $("sig"), ctx = c.getContext("2d"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#10233f";
+  if (S().sig) { const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = S().sig; }
+  let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
+  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); };
+  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
+  c.onpointerup = c.onpointercancel = () => { if (an) { an = false; S().sig = c.toDataURL("image/png"); speichern(); } };
+  $("sigLeer").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); S().sig = null; speichern(); };
+}
+
+$("allesOk").onclick = () => { if (reiter==="abschluss") return; const s = S(); BEREICHE.find(b => b[0]===reiter)[2].forEach(p => { if (s.w[p[0]] && s.w[p[0]].s!=="nz") return; delete s.w[p[0]]; }); speichern(); alles(); status("Reiter auf ok gesetzt (Mängel bleiben)."); };
+$("weiter").onclick = () => { const r = ["ordner","rundgang","playland","abschluss"]; const i = r.indexOf(reiter); if (i < 3) { reiter = r[i+1]; alles(); $("liste").scrollTop = 0; } else $("export").click(); };
+$("export").onclick = async () => {
+  const s = S(); status("Datei wird erstellt …");
+  const fotos = {};
+  const keys = [...(s.fotosAllg || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
+  for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
+  const daten = {werkzeug:"OAK Schnellbegehung", version:2, ...s, fotos, punkte:Object.fromEntries(Object.entries(s.w).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))};
+  const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
+  const blob = new Blob([JSON.stringify(daten)], {type:"application/json"});
+  const datei = new File([blob], name, {type:"application/json"});
+  if (navigator.canShare && navigator.canShare({files:[datei]})) {
+    try { await navigator.share({files:[datei], title:name}); status("Geteilt: " + name + " – am besten in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  status("Gesichert in Downloads: " + name);
+};
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+setInterval(() => { const m = Math.floor((Date.now() - (S().start || Date.now())) / 60000); $("uhr").textContent = String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); $("uhr").style.color = m >= 45 ? "var(--rot)" : ""; }, 5000);
+function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); }
+alles();
+</script>
+</body>
+</html>
