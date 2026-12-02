@@ -443,17 +443,53 @@ function pflichtZeigen(){
   $("f_teil").classList.toggle("fehlt", !(s.teil||"").trim());
   if (h) { h.className = "pflicht " + (f.length ? "fehlt" : "ok"); h.textContent = f.length ? "Pflicht fehlt: " + f.join(", ") : "Pflichtangaben vollständig."; }
 }
-$("export").onclick = async () => {
-  const s = S(); const fehlt = pflichtFehlt(s);
-  if (fehlt.length) { reiter = "abschluss"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
-  status("Datei wird erstellt …");
+
+// Direkt in den Eingang: gleiche Anmeldung wie die App „Festhalten“ (gleiche Adresse, gleicher Speicher).
+// Der Begehungsdienst holt _eingang/festhalten/Schnellbegehung_* jede Minute in den eingang/.
+const UPL = {url:"https://ayieotppxrjrzdpeofkx.supabase.co", anon:"sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket:"kundendokumente", ordner:"_eingang/festhalten", key:"oak_festhalten_session"};
+function uplSitzung(){ try { return JSON.parse(localStorage.getItem(UPL.key) || "null"); } catch(e) { return null; } }
+async function uplZugang(){
+  const s = uplSitzung(); if (!s) return null;
+  if (s.bis > Date.now()) return s.access_token;
+  if (navigator.onLine === false) return null;
+  const r = await fetch(UPL.url + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:UPL.anon, "Content-Type":"application/json"}, body:JSON.stringify({refresh_token:s.refresh_token})});
+  if (!r.ok) return null;
+  const d = await r.json();
+  localStorage.setItem(UPL.key, JSON.stringify({access_token:d.access_token, refresh_token:d.refresh_token, bis:Date.now() + (d.expires_in || 3600) * 900}));
+  return d.access_token;
+}
+async function inEingang(name, blob){
+  const tk = await uplZugang(); if (!tk) return "keinzugang";
+  const r = await fetch(`${UPL.url}/storage/v1/object/${UPL.bucket}/${UPL.ordner}/${encodeURIComponent(name)}`, {method:"POST", headers:{apikey:UPL.anon, Authorization:"Bearer " + tk, "Content-Type":"application/json", "x-upsert":"true"}, body:blob});
+  return r.ok ? "ok" : "fehler";
+}
+async function exportDaten(s){
   const fotos = {};
   const keys = [...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
   const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
   const daten = {werkzeug:"OAK Schnellbegehung", version:3, ...s, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
   const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
-  const blob = new Blob([JSON.stringify(daten)], {type:"application/json"});
+  return {name, blob:new Blob([JSON.stringify(daten)], {type:"application/json"})};
+}
+// Wartende Begehungen nachsenden, sobald Netz da ist
+async function nachsenden(){
+  if (navigator.onLine === false) return;
+  const offen = Object.values(D.st).filter(s => s.uploadOffen);
+  for (const s of offen) {
+    try { const {name, blob} = await exportDaten(s); if (await inEingang(name, blob) === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); status("Nachgesendet in den Eingang: " + name); } } catch(e) {}
+  }
+}
+window.addEventListener("online", nachsenden);
+$("export").onclick = async () => {
+  const s = S(); const fehlt = pflichtFehlt(s);
+  if (fehlt.length) { reiter = "abschluss"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
+  status("Wird in den Eingang gesendet …");
+  const {name, blob} = await exportDaten(s);
+  let erg = "fehler"; try { erg = await inEingang(name, blob); } catch(e) {}
+  if (erg === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); status("Im Eingang: " + name); return; }
+  if (erg !== "keinzugang") { s.uploadOffen = true; speichern(); status("Kein Netz – wird automatisch nachgesendet, sobald Netz da ist. Daten bleiben im Gerät."); return; }
+  status("Nicht angemeldet: einmal in der App Festhalten anmelden, dann geht es direkt in den Eingang. Jetzt per Teilen …");
   const datei = new File([blob], name, {type:"application/json"});
   if (navigator.canShare && navigator.canShare({files:[datei]})) {
     try { await navigator.share({files:[datei], title:name}); status("Geteilt: " + name + " – am besten in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
@@ -465,6 +501,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 setInterval(() => { const m = Math.floor((Date.now() - (S().start || Date.now())) / 60000); $("uhr").textContent = String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); $("uhr").style.color = m >= 45 ? "var(--rot)" : ""; }, 5000);
 function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); }
 alles();
+setTimeout(nachsenden, 2000);
 </script>
 </body>
 </html>
