@@ -25,10 +25,15 @@ nav button{height:36px;border:1px solid var(--linie);border-radius:18px;backgrou
 nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
 nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
 #liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
-.p{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
 .p.m{border-color:var(--orange);background:var(--orange-h)} .p.k{border-color:var(--rot);background:var(--rot-h)}
 .p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.w{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.w button.kam{border-color:var(--gruen);color:var(--gruen)}
+.w button.kam.hat{background:var(--hell)}
+.plwahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.plwahl button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:inherit;cursor:pointer;color:var(--text)}
+.plwahl button.an{background:var(--gruen);color:#fff;border-color:var(--gruen)}
 .w button{height:34px;border:1px solid var(--linie);border-radius:7px;background:var(--flaeche);font:13px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
 .w button.an[data-s=ok]{background:var(--gruen);color:#fff;border-color:var(--gruen)}
 .w button.an[data-s=m]{background:var(--orange);color:#fff;border-color:var(--orange)}
@@ -50,7 +55,7 @@ footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gr
 footer .haupt{background:var(--gruen);color:#fff}
 #status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+@media (max-width:760px){#f_pos{grid-column:1/-1}header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -70,6 +75,7 @@ footer .haupt{background:var(--gruen);color:#fff}
   </div>
   <nav id="nav"></nav>
   <div id="liste"></div>
+  <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
   <footer>
     <span id="status">Alles steht auf „ok“. Nur Abweichungen antippen. Speichert automatisch im Browser.</span>
     <button id="allesOk" type="button">Reiter: alles ok</button>
@@ -118,13 +124,25 @@ const BEREICHE = [
   ["r14","Erste-Hilfe-Kasten","vollständig, nicht abgelaufen","AM 7.05 7.06","Erste-Hilfe-Material vervollständigen und Ablaufdaten prüfen (DIN 13157)."],
   ["r15","Außen, Müll, Dach","Müllplatz, Ausstiegsleiter Dach","AS 11.x 2.x 4.18","Mangel im Außenbereich beseitigen."]
  ]],
- ["playland", "Playland", [
-  ["p1","Playland vorhanden?","abgebaut / gesperrt → n. z. und Bemerkung","PI/PO","Playland-Protokoll als nicht zur Beurteilung führen."],
-  ["p2","Geräte und Fallschutz","Korrosion, Kanten, Klemmstellen, Boden","PI/PO 1.x 2.x 3.x","Mangel am Spielgerät durch Fachbetrieb beseitigen lassen, Bereich bis dahin sperren."],
-  ["p3","Prüfbuch und Testat","Sichtkontrollen, Hauptinspektion jährlich","PI 4.x · PO 5.x","Prüfbuch führen, Sichtkontrollen dokumentieren und jährliche Hauptinspektion veranlassen."]
- ]]
 ];
-const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4]}));
+// Playland-Fragen 1:1 wie in Lumiform; je Standort innen (PI) oder außen (PO)
+const PL_GERAET = "Mangel am Spielgerät durch einen Fachbetrieb beseitigen lassen, betroffenen Bereich bis dahin sperren. Rechtliche Grundlagen: DIN EN 1176, BGB § 823.";
+const PL_DOKU = ["Prüfbuch für das Playland führen.", "Regelmäßige Sichtkontrollen festlegen und im Prüfbuch dokumentieren.", "Jährliche Hauptinspektion durch eine befähigte Person veranlassen und dokumentieren (DIN EN 1176-7).", "Prüftestat beim Prüfer anfordern und im Ordner ablegen."];
+const PL_GEM = [["1.01","Korrosion an den Stützen (Boden/Luft)"],["1.02","Korrosion an anderen Bauteilen"],["1.03","Feste Verbindung mit dem Untergrund"],["1.04","Frei von scharfen Ecken und Kanten"],["1.05","Oberfläche ohne Splitter / vorstehende Teile"],["1.06","Befestigungselemente"],["1.07","Fangstellen (Kordeln, Schals)"],["1.08","Klemmstellen (Finger, Hand, Fuß)"],
+ ["2.01","Fallraumzonen nicht überschritten"],["2.02","Fallraum frei von Gegenständen"],["2.03","Fallraum 2/3 Fallhöhe + 50 cm"],["2.04","Fallschutzboden (DIN EN 1177)"],["2.05","Absturzsicherung"],["2.06","Kopfmaße (<100 / >230 mm)"],["2.07","Halsmaße (<45 mm)"],["2.08","Fingermaße (<8 / >25 mm)"],
+ ["3.01","Rutschenaufstieg"],["3.02","Rutschenanfang (Einsitzbereich)"],["3.03","Rutschenauslauf"],["3.04","Rutsche Außenwände ≥ 15 cm"]];
+const PL = {
+ PI: [...PL_GEM, ["4.01","Prüfbuch geführt"],["4.02","Sichtkontrollen regelmäßig"],["4.03","Prüfung durch befähigte Person"],["4.04","Testat liegt vor"],["5.01","Gesperrt wegen Mängeln?"],["5.02","Durch Betreiber gesperrt?"]],
+ PO: [...PL_GEM, ["4.01","Umzäunung vorschriftsmäßig"],["4.02","Zugang zu Verkehrswegen"],["4.03","Keine Giftpflanzen"],["5.01","Prüfbuch geführt"],["5.02","Sichtkontrollen regelmäßig"],["5.03","Prüfung durch befähigte Person"],["5.04","Testat liegt vor"],["6.01","Gesperrt wegen Mängeln?"],["6.02","Durch Betreiber gesperrt?"]]
+};
+const PL_JN = {PI:["5.01","5.02"], PO:["6.01","6.02"]};
+const PL_LISTE = {};
+["PI","PO"].forEach(art => { PL_LISTE[art] = PL[art].map(([nr, txt]) => {
+  const doku = (art==="PI" && nr.startsWith("4.")) || (art==="PO" && nr.startsWith("5."));
+  const mass = doku ? PL_DOKU[+nr.slice(-1)-1] : (art==="PO" && nr.startsWith("4.") ? "Mangel im Umfeld des Playlands beseitigen." : PL_GERAET);
+  return [art.toLowerCase()+"_"+nr, nr+" "+txt, art==="PI"?"Playland innen":"Playland außen", art+" "+nr, mass, PL_JN[art].includes(nr)]; }); });
+BEREICHE.push(["playland", "Playland", [...PL_LISTE.PI, ...PL_LISTE.PO]]);
+const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}));
 const KEY = "oak_schnellbegehung_v1";
 let D = {aktuell:null, st:{}};
 try { D = JSON.parse(localStorage.getItem(KEY)) || D; } catch(e) {}
@@ -166,16 +184,29 @@ function listeZeichnen(){
     $("weitere").onchange = async e => { const f = e.target.files[0]; if (!f) return; const k = await fotoSpeichern(f); (s.fotosAllg = s.fotosAllg || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert."); };
     return;
   }
-  const liste = BEREICHE.find(b => b[0]===reiter)[2];
-  L.innerHTML = liste.map(p => { const id = p[0], v = s.w[id] || {s:"ok"};
-    const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label><label class="foto">Foto<input type="file" accept="image/*" capture="environment" data-foto="${id}" hidden><span class="fotoknopf">${(v.fotos||[]).length ? (v.fotos.length + " Foto(s) · weiteres") : "Foto aufnehmen"}</span></label></div>` : "";
-    return `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[2])} · ${esc(p[3])}</div></div>
-      <div class="w" data-id="${id}">${[["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]].map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}</div>${det}</div>`; }).join("");
+  let liste = BEREICHE.find(b => b[0]===reiter)[2];
+  let kopf = "";
+  if (reiter === "playland") {
+    kopf = `<div class="plwahl">${[["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]].map(([k,n]) => `<button type="button" data-pl="${k}" class="${(s.play||"")===k?"an":""}">${n}</button>`).join("")}</div>`;
+    liste = liste.filter(p => (s.play||"").includes(p[0].slice(0,2).toUpperCase()));
+    if (!liste.length) { L.innerHTML = kopf + `<div class="p"><div class="t">Kein Playland gewählt</div><div class="h">Abgebaut oder nicht vorhanden: „kein Playland“ lassen und in den Bemerkungen notieren.</div></div>`; return; }
+  }
+  L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
+    const trenner = (reiter==="playland" && (i===0 || liste[i-1][0].slice(0,2)!==id.slice(0,2))) ? `<div class="trenner">${esc(PUNKTE[id].h)}</div>` : "";
+    const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label></div>` : "";
+    const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
+    const nf = (v.fotos||[]).length;
+    return trenner + `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[2])} · ${esc(p[3])}</div></div>
+      <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}</div>`; }).join("");
 }
 $("liste").addEventListener("click", e => {
-  const b = e.target.closest(".w button"); if (!b) return;
+  const pl = e.target.closest("[data-pl]");
+  if (pl) { S().play = pl.dataset.pl; speichern(); listeZeichnen(); return; }
+  const kam = e.target.closest("[data-kam]");
+  if (kam) { kameraFuer = kam.dataset.kam; $("kamera").value = ""; $("kamera").click(); return; }
+  const b = e.target.closest(".w button"); if (!b || !b.dataset.s) return;
   const id = b.parentNode.dataset.id, s = S(), k = b.dataset.s;
-  if (k === "ok") delete s.w[id]; else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
+  if (k === "ok") { if (s.w[id] && (s.w[id].fotos||[]).length) s.w[id].s = "ok"; else delete s.w[id]; } else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
   speichern(); navZeichnen(); listeZeichnen();
   if (k==="m"||k==="k") { const t = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (t) t.focus(); }
 });
@@ -186,8 +217,9 @@ async function idbPut(k, v){ const db = await idb(); return new Promise((ok, nei
 async function idbGet(k){ const db = await idb(); return new Promise(ok => { const r = db.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
 function verkleinern(file){ return new Promise((ok, nein) => { const i = new Image(); i.onload = () => { const m = 1600, f = Math.min(1, m / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = Math.round(i.width * f); c.height = Math.round(i.height * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", .72)); }; i.onerror = nein; i.src = URL.createObjectURL(file); }); }
 async function fotoSpeichern(file){ const k = D.aktuell + "_" + Date.now(); await idbPut(k, await verkleinern(file)); return k; }
-$("liste").addEventListener("change", async e => { const t = e.target; if (!t.dataset.foto) return; const f = t.files[0]; if (!f) return; status("Foto wird gespeichert …");
-  try { const k = await fotoSpeichern(f); const v = S().w[t.dataset.foto]; (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
+let kameraFuer = null;
+$("kamera").addEventListener("change", async e => { const f = e.target.files[0]; if (!f || !kameraFuer) return; status("Foto wird gespeichert …");
+  try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
 $("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
 
 function unterschrift(){
