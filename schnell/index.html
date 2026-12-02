@@ -20,7 +20,7 @@ textarea{width:100%;padding:8px;resize:none}
 #standortWahl{width:100%}
 .kopf{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1.4fr;gap:8px}
 .kopf input{width:100%}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 nav button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
 nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
 nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
@@ -31,6 +31,9 @@ nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);
 .w{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .w button.kam{border-color:var(--gruen);color:var(--gruen)}
 .w button.kam.hat{background:var(--hell)}
+.nvwahl{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.nvwahl button{height:32px;padding:0 12px;border:1px solid var(--linie);border-radius:16px;background:var(--flaeche);font:inherit;font-size:13px;cursor:pointer;color:var(--text);white-space:nowrap}
+.nvwahl button.an{background:var(--grau);color:#fff;border-color:var(--grau)}
 .plwahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
 .plwahl button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:inherit;cursor:pointer;color:var(--text)}
 .plwahl button.an{background:var(--gruen);color:#fff;border-color:var(--gruen)}
@@ -55,7 +58,7 @@ footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gr
 footer .haupt{background:var(--gruen);color:#fff}
 #status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){#f_pos{grid-column:1/-1}header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -89,41 +92,150 @@ footer .haupt{background:var(--gruen);color:#fff}
 const PRUEF = "Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten.";
 const BEREICHE = [
  ["ordner", "Ordner", [
-  ["o1","Bestellung Sifa und Betriebsarzt","Urkunden im Ordner orange","AS 1.01 1.02","Sicherheitsfachkraft und Betriebsarzt schriftlich bestellen, Bestellung im Arbeitssicherheitsordner ablegen."],
-  ["o2","Unternehmerpflichten übertragen","unterschriebene Übertragung","AS 1.05","Unternehmerpflichten schriftlich auf die Restaurantleitung übertragen und im Ordner ablegen."],
-  ["o3","Gefährdungsbeurteilung","vorhanden, standortbezogen, Datum < 2 Jahre, Wirksamkeit","AS 1.06 1.07 1.08 1.09","Gefährdungsbeurteilung standortbezogen aktualisieren und Wirksamkeit der Maßnahmen prüfen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
-  ["o4","Unterweisungen dokumentiert","letzte 12 Monate, alle MA, Unterschriften","AS 1.10 5.03 7.13 9.04 12.06 8.09","Unterweisung aller Beschäftigten mindestens jährlich durchführen und mit Unterschrift dokumentieren. Rechtliche Grundlagen: § 12 ArbSchG, § 4 DGUV-V1."],
-  ["o5","Betriebsanweisungen","Geräte, Gefahrstoffe, CO2 – aushängend","AS 1.11 12.08 8.06 9.02","Betriebsanweisungen für Geräte, Gefahrstoffe und CO2-Anlage erstellen und aushängen."],
-  ["o6","Gefahrstoffverzeichnis + SDB","aktuell, jährlich gepflegt","AS 9.01 9.02","Gefahrstoffverzeichnis erstellen bzw. aktualisieren, Sicherheitsdatenblätter vorhalten. Rechtliche Grundlagen: § 6 Abs. 12 GefStoffV, TRGS 510."],
-  ["o7","Ersthelfer + Brandschutzhelfer","Anzahl, Fortbildung (EH alle 2 J.)","AM 7.01 7.02 · AS 5.01 5.02","Ersthelfer und Brandschutzhelfer in ausreichender Anzahl ausbilden bzw. fortbilden lassen. Rechtliche Grundlagen: § 26 DGUV-V1, ASR A2.2."],
-  ["o8","Prüfung Elektrik (DGUV V3)","ortsfest + ortsveränderlich, Protokoll","AS 4.10 1.18","Prüfung der ortsfesten und ortsveränderlichen elektrischen Anlagen und Betriebsmittel veranlassen. "+PRUEF],
-  ["o9","Prüfung Feuerlöscher","Plakette/Protokoll < 2 Jahre","AS 4.06","Feuerlöscher durch einen Sachkundigen prüfen lassen. "+PRUEF],
-  ["o10","Prüfungen Brandschutz","BMA, Brandschutztüren, Notbeleuchtung, Ansul","AS 4.01 4.02 4.04 4.05 4.07 4.08","Wiederkehrende Prüfungen der Brandschutzeinrichtungen veranlassen. "+PRUEF],
-  ["o11","Fettabluft + Lüftung","Reinigungsnachweis, Filter","AS 4.09 4.16","Fettabluftanlage einschließlich Filter reinigen lassen und Nachweis vorhalten. Rechtliche Grundlagen: VDI 2052, ASR A3.6."],
-  ["o12","Leitern, Tritte, Hubwagen","Prüfnachweis jährlich","AS 4.13 4.14","Leitern, Tritte und Hubwagen jährlich durch befähigte Person prüfen lassen. Rechtliche Grundlagen: BetrSichV, TRBS 2121, DGUV-I 208-016."],
-  ["o13","CO2/Schank + Kälteanlage","Prüfung CO2-Warnanlage, Kälte","AS 4.03 4.11 4.17","Prüfung der CO2-Anlage mit Gaswarnanlage und der Kälteanlage veranlassen. "+PRUEF],
-  ["o14","Verbandbuch + Aushänge","geführt; gesetzliche Aushänge","AM 7.03 7.04 · AS 1.12","Verbandbuch führen und gesetzliche Aushänge vervollständigen. Rechtliche Grundlagen: § 24 Abs. 6 DGUV-V1."],
-  ["o15","AM: Hautschutzplan + Hautmittel","Plan aushängend, Mittel am Waschplatz","AM 4.01 4.02 4.03 4.04","Hautschutzplan erstellen und aushängen, Hautschutz-, Reinigungs- und Pflegemittel bereitstellen."],
-  ["o16","AM: Mutterschutz + Jugendliche","GBU Mutterschutz, JArbSchG-Aushang","AM 8.01 8.02","Gefährdungsbeurteilung Mutterschutz anlassunabhängig erstellen, Vorgaben Jugendarbeitsschutz umsetzen."],
-  ["o17","AM: Vorsorge + Belastungen","Nachtarbeit, Feuchtarbeit, Raub/Aggression","AM 9.01 9.02 9.03 5.04 5.06","Erforderliche arbeitsmedizinische Vorsorge anbieten und dokumentieren (ArbMedVV, § 6 ArbZG)."]
+  ["as_1.01","1.01 Sicherheitsfachkraft bestellt","Ordner orange · Dokumentation","AS 1.01","Sicherheitsfachkraft schriftlich bestellen und Bestellung im Arbeitssicherheitsordner ablegen."],
+  ["as_1.02","1.02 Betriebsarzt bestellt","Ordner orange · Dokumentation","AS 1.02","Betriebsarzt schriftlich bestellen und Bestellung im Arbeitssicherheitsordner ablegen."],
+  ["as_1.03","1.03 Sicherheitsbeauftragte/r benannt","Ordner orange · Dokumentation","AS 1.03","Sicherheitsbeauftragte/n benennen und Benennung dokumentieren."],
+  ["as_1.04","1.04 Arbeitsschutzausschuss","Ordner orange · Dokumentation","AS 1.04","Arbeitsschutzausschuss mindestens vierteljährlich einberufen und Protokolle im Ordner ablegen. Rechtliche Grundlagen: § 11 ASiG."],
+  ["as_1.05","1.05 Unternehmerpflichten schriftlich übertragen","Ordner orange · Dokumentation","AS 1.05","Unternehmerpflichten schriftlich auf die Restaurantleitung übertragen, unterschreiben lassen und im Arbeitssicherheitsordner ablegen. Rechtliche Grundlagen: § 13 Abs. 2 ArbSchG, § 13 DGUV-V1."],
+  ["as_1.06","1.06 GBU nebst Zusätzen vorhanden","Ordner orange · Dokumentation","AS 1.06","Gefährdungsbeurteilung für den Standort erstellen (Tätigkeiten, Arbeitsmittel, Gefahrstoffe, psychische Belastung). Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
+  ["as_1.07","1.07 GBU bearbeitet","Ordner orange · Dokumentation","AS 1.07","Gefährdungsbeurteilung standortbezogen bearbeiten, Maßnahmen mit Verantwortlichen und Terminen festlegen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
+  ["as_1.08","1.08 GBU aktualisiert","Ordner orange · Dokumentation","AS 1.08","Gefährdungsbeurteilung aktualisieren (Änderungen an Geräten, Abläufen und Personal einarbeiten), mit Datum und Unterschrift versehen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
+  ["as_1.09","1.09 GBU Wirksamkeitskontrolle","Ordner orange · Dokumentation","AS 1.09","Wirksamkeit der festgelegten Maßnahmen prüfen und das Ergebnis in der Gefährdungsbeurteilung dokumentieren. Rechtliche Grundlagen: § 3 Abs. 1 ArbSchG."],
+  ["as_9.01","9.01 Gefahrstoffkataster angelegt/aktuell","Ordner orange · Dokumentation","AS 9.01","Gefahrstoffverzeichnis erstellen bzw. aktualisieren. Rechtliche Grundlagen: § 6 Abs. 12 GefStoffV, TRGS 510."],
+  ["as_9.02","9.02 Betriebsanweisungen u. SDB vorhanden","Ordner orange · Dokumentation","AS 9.02","Aktuelle Sicherheitsdatenblätter vorhalten und Betriebsanweisungen für Gefahrstoffe erstellen. Rechtliche Grundlagen: § 14 GefStoffV."],
+  ["as_4.09","4.09 Fettkanalreinigung inkl. Filter","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.09","Fettabluftanlage einschließlich Filter durch einen Fachbetrieb reinigen lassen und Nachweis ablegen. Rechtliche Grundlagen: ArbSchG, DGUV-V1, VDI 2052, ArbStättV, ASR A3.6."],
+  ["as_4.16","4.16 Prüfung Lüftung","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.16","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.05","4.05 Prüfung Ansulanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.05","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten. Rechtliche Grundlagen: Herstellervorgaben, DGUV-I 205-001."],
+  ["as_4.20","4.20 Prüfung Aufzug","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.20","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.01","4.01 Prüfung Entrauchungs-/Brandmeldeanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.01","Wiederkehrende Prüfung der Entrauchungs- und Brandmeldeanlage veranlassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: Prüfverordnungen der Länder, DIN VDE 0833, DGUV-V1, ArbSchG."],
+  ["as_4.02","4.02 Prüfung kraftbet. Türen/Tore, Brandschutztüren","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.02","Kraftbetätigte Türen und Tore sowie Brandschutztüren mindestens jährlich sachkundig prüfen lassen und Ergebnis dokumentieren. Rechtliche Grundlagen: BetrSichV, DGUV-V1, ASR A1.7, DGUV-I 208-022."],
+  ["as_4.11","4.11 Prüfung CO2-Anlage / CO2-Warnanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.11","Prüfung der CO2-Anlage einschließlich Gaswarnanlage durch eine befähigte Person veranlassen und Nachweis ablegen. Rechtliche Grundlagen: BetrSichV, DGUV-R 110-007."],
+  ["as_4.10","4.10 Prüfung elektr. Anlagen/Betriebsmittel","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.10","Prüfung der ortsfesten und ortsveränderlichen elektrischen Anlagen und Betriebsmittel durch eine Elektrofachkraft veranlassen und Prüfprotokoll ablegen. Rechtliche Grundlagen: DGUV-V3, § 14 BetrSichV."],
+  ["as_4.17","4.17 Prüfung Kälteanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.17","Kälteanlage regelmäßig von befähigter Person prüfen lassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: BetrSichV, TRBS 1201, DIN EN 378-1."],
+  ["as_4.14","4.14 Prüfung Hubwagen","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.14","Hubwagen durch eine befähigte Person prüfen lassen (mindestens jährlich) und dokumentieren. Rechtliche Grundlagen: DGUV-V1, BetrSichV, DGUV-V 68, FEM 4.004."],
+  ["as_4.13","4.13 Prüfung Leitern und Tritte","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.13","Leitern und Tritte durch eine befähigte Person prüfen lassen, Prüfung kennzeichnen und dokumentieren. Rechtliche Grundlagen: BetrSichV, TRBS 2121, DGUV-V1, DGUV-I 208-016."],
+  ["as_4.15","4.15 Prüfung Klimaanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.15","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.21","4.21 Prüfung Müllpresse","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.21","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.03","4.03 Prüfung Schankanlage","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.03","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.06","4.06 Prüfung Feuerlöscher","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.06","Feuerlöscher durch einen Sachkundigen prüfen lassen (Prüfplakette), Nachweis ablegen. Rechtliche Grundlagen: ASR A2.2, DIN 14406-4."],
+  ["as_4.07","4.07 Prüfung stationäre Löscheinrichtungen","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.07","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.08","4.08 Prüfung sonstige Brandschutzeinrichtungen","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.08","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.04","4.04 Prüfung Notbeleuchtung","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.04","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.19","4.19 Prüfung Flüssigkeitsstrahler","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.19","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
+  ["as_4.12","4.12 Prüfung Flüssiggastank","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.12","Wiederkehrende Prüfung des Flüssiggastanks veranlassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: BetrSichV, TRF 2012, DGUV-V1."],
+  ["as_4.18","4.18 Prüfung Ausstiegsleitern","Ordner blau · Prüfungen (Register-Reihenfolge)","AS 4.18","Ausstiegsleiter instand setzen, danach jährliche Prüfung durch befähigte Person. Kein Aufstieg aufs Dach vor Instandsetzung."],
+  ["as_5.01","5.01 Ausreichend Brandschutzhelfer","Ordner rot · Nachweise und Aushänge","AS 5.01","Brandschutzhelfer in ausreichender Anzahl je Schicht benennen und ausbilden lassen. Rechtliche Grundlagen: DGUV-V1, ArbStättV, ASR A2.2, DGUV-I 205-023."],
+  ["as_5.02","5.02 Fortbildung Brandschutzhelfer","Ordner rot · Nachweise und Aushänge","AS 5.02","Fortbildung der Brandschutzhelfer veranlassen und dokumentieren. Rechtliche Grundlagen: ASR A2.2, DGUV-I 205-023."],
+  ["as_1.10","1.10 Regelm. Unterweisung dokumentiert","Ordner rot · Nachweise und Aushänge","AS 1.10","Unterweisung aller Beschäftigten mindestens jährlich durchführen und mit Unterschrift dokumentieren. Rechtliche Grundlagen: § 12 ArbSchG, § 4 DGUV-V1."],
+  ["as_5.03","5.03 Brandschutzunterweisung","Ordner rot · Nachweise und Aushänge","AS 5.03","Brandschutzunterweisung aller Beschäftigten durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.2."],
+  ["as_5.04","5.04 Löschübung","Ordner rot · Nachweise und Aushänge","AS 5.04","Löschübung mit den Beschäftigten durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.2."],
+  ["as_5.05","5.05 Evakuierungsübung","Ordner rot · Nachweise und Aushänge","AS 5.05","Räumungsübung durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.3."],
+  ["as_1.11","1.11 DGUVen u. Betriebsanweisungen vorhanden","Ordner rot · Nachweise und Aushänge","AS 1.11","Betriebsanweisungen für Geräte und Tätigkeiten vervollständigen und an den Arbeitsplätzen bereitstellen. Rechtliche Grundlagen: § 9 BetrSichV, § 14 GefStoffV."],
+  ["as_12.08","12.08 Betriebsanweisungen gefahrbringende Arbeitsmittel","Ordner rot · Nachweise und Aushänge","AS 12.08","Betriebsanweisungen für gefahrbringende Arbeitsmittel erstellen und an den Geräten bereitstellen. Rechtliche Grundlagen: § 12 BetrSichV."],
+  ["as_8.06","8.06 CO2: Betriebsanweisungen vorhanden","Ordner rot · Nachweise und Aushänge","AS 8.06","Betriebsanweisung CO2/Schankanlage erstellen und aushängen. Rechtliche Grundlagen: DGUV-R 110-007."],
+  ["as_9.04","9.04 Unterweisung Gefahrstoffe","Ordner rot · Nachweise und Aushänge","AS 9.04","Unterweisung zum Umgang mit Gefahrstoffen durchführen und dokumentieren. Rechtliche Grundlagen: § 14 GefStoffV."],
+  ["as_7.13","7.13 Unterweisung Transport/Lasten/Ergonomie","Ordner rot · Nachweise und Aushänge","AS 7.13","Unterweisung Transport, Lastenhandhabung und Ergonomie durchführen und dokumentieren."],
+  ["as_12.06","12.06 Unterweisung Lasten/Transport/Ergonomie (Küche)","Ordner rot · Nachweise und Aushänge","AS 12.06","Unterweisung Lastenhandhabung, Transport und Ergonomie durchführen und dokumentieren."],
+  ["as_8.09","8.09 Unterweisung Gaswarner/Bulk/Flaschen/Schank","Ordner rot · Nachweise und Aushänge","AS 8.09","Unterweisung Gaswarngerät, Flaschenwechsel und Schankanlage durchführen und dokumentieren."],
+  ["as_10.03","10.03 Reinigungs(mittel)plan erstellt","Ordner rot · Nachweise und Aushänge","AS 10.03","Reinigungs- und Desinfektionsplan erstellen und aushängen. Rechtliche Grundlagen: ASR A4.1."],
+  ["as_1.12","1.12 Gesetzliche Aushänge vorhanden","Ordner rot · Nachweise und Aushänge","AS 1.12","Gesetzliche Aushänge vollständig und in aktueller Fassung aushängen. Rechtliche Grundlagen: ArbZG, MuSchG, JArbSchG, AGG."],
+  ["as_1.25","1.25 Instandhaltung/Wartungen durchgeführt","Ordner rot · Nachweise und Aushänge","AS 1.25","Wartungen nach Herstellervorgaben durchführen lassen und Nachweise ablegen."]
  ]],
  ["rundgang", "Rundgang", [
-  ["r1","Fluchtwege und Notausgänge","frei, gekennzeichnet, Fluchtplan","AS 5.06 5.08 5.10 5.17","Fluchtwege und Notausgänge freiräumen und dauerhaft freihalten, Kennzeichnung ergänzen. Rechtliche Grundlagen: ASR A2.3."],
-  ["r2","Feuerlöscher vor Ort","Standort, Schild, Halterung, Fettbrand F","AS 5.11 5.12 5.13 5.14","Feuerlöscher kennzeichnen, sichern und passend zu den Brandklassen bereitstellen (Küche: Klasse F). Rechtliche Grundlagen: ASR A2.2."],
-  ["r3","Brandschutztüren","nicht verkeilt, schließen selbst","AS 5.07","Brandschutztüren nicht verkeilen, Selbstschließung wiederherstellen."],
-  ["r4","Böden und Verkehrswege","rutschig, Stolperstellen, verstellt","AS 1.13 1.14 1.17","Stolperstellen beseitigen und Verkehrswege freihalten. Rechtliche Grundlagen: ASR A1.5, ASR A1.8."],
-  ["r5","Elektrik","Kabel, Steckdosen, Mehrfachstecker, Geräte","AS 1.18 1.20 1.21","Beschädigte elektrische Betriebsmittel sofort außer Betrieb nehmen und instand setzen lassen."],
-  ["r6","Küche: Geräte, Fritteuse, Grill","Zustand, Schutzabdeckung, Gas, Aufstellung","AS 12.04 12.07 12.09 13.x 14.x 15.x","Mangel an Küchengerät beseitigen bzw. durch Fachbetrieb instand setzen lassen."],
-  ["r7","Küche: Messer, Schnittschutz, PSA","Schnittschutzhandschuhe, Reinigungs-PSA","AS 12.02 12.03 12.05 9.05","Schnittschutzhandschuhe und Schutzausrüstung bereitstellen und Tragen anweisen."],
-  ["r8","Lager: Regale, Leitern, Tritte","Lastschild, Beladung, Zustand","AS 7.01 7.02 7.03","Regale bestimmungsgemäß beladen und Traglast kennzeichnen, geeignete Aufstiegshilfen bereitstellen. Rechtliche Grundlagen: BetrSichV, DGUV-R 108-007."],
-  ["r9","Kühl- und Tiefkühlzelle","Notöffner, Kennzeichnung, Vereisung","AS 7.05 7.06 7.07 7.08 7.09 7.10","Notöffner instand setzen und kennzeichnen, Vereisung beseitigen lassen."],
-  ["r10","Gefahrstoffe / Reinigungsmittel","Lagerung, Umfüllen, Auffangwanne","AS 9.03 9.06","Gefahrstoffe in Originalgebinden und getrennt von Lebensmitteln lagern. Rechtliche Grundlagen: TRGS 510."],
-  ["r11","CO2-Anlage","Warnanlage, Flaschen gesichert, Schilder","AS 8.01 8.02 8.03 8.04 8.07 8.10","CO2-Flaschen gegen Umfallen sichern, Warnanlage instand setzen, Warnschilder anbringen."],
-  ["r12","Technik: HAR, Schaltschrank","frei, verschlossen, nichts gelagert","AS 1.24 6.01 6.02 5.15","Hausanschlussraum und Schaltschrank freiräumen, nichts Brennbares lagern."],
-  ["r13","Sozialraum, Umkleide, WC","Zustand, Spinde, Sauberkeit","AS 1.22 3.x 10.01 10.02","Sozial- und Sanitärräume instand setzen bzw. reinigen."],
-  ["r14","Erste-Hilfe-Kasten","vollständig, nicht abgelaufen","AM 7.05 7.06","Erste-Hilfe-Material vervollständigen und Ablaufdaten prüfen (DIN 13157)."],
-  ["r15","Außen, Müll, Dach","Müllplatz, Ausstiegsleiter Dach","AS 11.x 2.x 4.18","Mangel im Außenbereich beseitigen."]
+  ["as_5.06","5.06 Flucht- und Rettungsplan","Gastraum, Wege, Fluchtwege","AS 5.06","Flucht- und Rettungsplan erstellen bzw. aktualisieren und aushängen. Rechtliche Grundlagen: ASR A2.3."],
+  ["as_5.08","5.08 Fluchtwege/Notausgänge nicht verstellt","Gastraum, Wege, Fluchtwege","AS 5.08","Fluchtwege und Notausgänge sofort freiräumen und dauerhaft freihalten. Rechtliche Grundlagen: ASR A2.3."],
+  ["as_5.10","5.10 Verlassen der Räume ohne Gefahr","Gastraum, Wege, Fluchtwege","AS 5.10","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_5.17","5.17 Notausgangsbeschilderung/-beleuchtung","Gastraum, Wege, Fluchtwege","AS 5.17","Notausgangskennzeichnung ergänzen bzw. defekte Rettungszeichenleuchten instand setzen lassen. Rechtliche Grundlagen: ASR A2.3, ASR A3.4/7."],
+  ["as_5.07","5.07 Brandschutztüren","Gastraum, Wege, Fluchtwege","AS 5.07","Brandschutztüren nicht verkeilen, Selbstschließung wiederherstellen. Rechtliche Grundlagen: Bauordnungen der Länder (MBO), DGUV-V1, ArbStättV, ASR A2.2."],
+  ["as_5.12","5.12 Feuerlöscherstandorte gekennzeichnet","Gastraum, Wege, Fluchtwege","AS 5.12","Feuerlöscherstandorte mit Brandschutzzeichen kennzeichnen. Rechtliche Grundlagen: ASR A1.3, ASR A2.2."],
+  ["as_5.13","5.13 Feuerlöscher gegen Umfallen gesichert","Gastraum, Wege, Fluchtwege","AS 5.13","Feuerlöscher in Halterung gegen Umfallen sichern. Rechtliche Grundlagen: ASR A2.2."],
+  ["as_5.14","5.14 Brandschutzzeichen gut sichtbar","Gastraum, Wege, Fluchtwege","AS 5.14","Brandschutzzeichen gut sichtbar anbringen und freihalten. Rechtliche Grundlagen: ASR A1.3."],
+  ["as_1.13","1.13 Kennzeichnung von Gefahrenstellen","Gastraum, Wege, Fluchtwege","AS 1.13","Gefahrenstellen (Stufen, Kanten, Quetschstellen) dauerhaft kennzeichnen. Rechtliche Grundlagen: ASR A1.3."],
+  ["as_1.14","1.14 Sicher begehbare Verkehrswege","Gastraum, Wege, Fluchtwege","AS 1.14","Verkehrswege freiräumen und dauerhaft freihalten. Rechtliche Grundlagen: ASR A1.8."],
+  ["as_1.17","1.17 Fußböden rutschhemmend, ohne Stolperstellen","Gastraum, Wege, Fluchtwege","AS 1.17","Stolperstellen beseitigen bzw. beschädigten Bodenbelag instand setzen lassen. Rechtliche Grundlagen: ASR A1.5."],
+  ["as_1.19","1.19 Lichtstärke an Arbeitsbereichen","Gastraum, Wege, Fluchtwege","AS 1.19","Defekte Leuchtmittel ersetzen, ausreichende Beleuchtung der Arbeitsbereiche herstellen. Rechtliche Grundlagen: ASR A3.4."],
+  ["as_1.15","1.15 Geeignetes Schuhwerk wird getragen","Gastraum, Wege, Fluchtwege","AS 1.15","Beschäftigte zum Tragen geschlossener, rutschhemmender Schuhe anweisen und die Einhaltung kontrollieren."],
+  ["as_1.16","1.16 Arbeitsmittel vor Gebrauch geprüft","Küche","AS 1.16","Sichtprüfung der Arbeitsmittel vor Gebrauch in die Unterweisung aufnehmen und einfordern."],
+  ["as_1.18","1.18 Elektr. Anlagen/Betriebsmittel intakt und geprüft","Küche","AS 1.18","Beschädigte elektrische Betriebsmittel sofort außer Betrieb nehmen und durch eine Elektrofachkraft instand setzen oder ersetzen lassen. Rechtliche Grundlagen: DGUV-V3, § 14 BetrSichV."],
+  ["as_1.20","1.20 Steckdosen intakt","Küche","AS 1.20","Beschädigte Steckdosen durch eine Elektrofachkraft austauschen lassen."],
+  ["as_1.21","1.21 Verkabelungen intakt","Küche","AS 1.21","Beschädigte Leitungen außer Betrieb nehmen und ersetzen; Mehrfachsteckdosen nicht hintereinander stecken."],
+  ["as_5.11","5.11 Ausreichend Löschmittel je Brandklasse","Küche","AS 5.11","Feuerlöscher in ausreichender Anzahl und passend zu den Brandklassen bereitstellen (Küche: Fettbrandlöscher Klasse F). Rechtliche Grundlagen: ASR A2.2."],
+  ["as_12.01","12.01 Ablauföffnungen im Boden","Küche","AS 12.01","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_12.02","12.02 PSA Reinigung/Desinfektion","Küche","AS 12.02","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_12.03","12.03 Schnittschutzhandschuhe","Küche","AS 12.03","Schnittschutzhandschuhe bereitstellen und Tragen anweisen. Rechtliche Grundlagen: PSA-BV, DGUV-R 110-001."],
+  ["as_12.04","12.04 Aufstellung der Küchengeräte","Küche","AS 12.04","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_12.05","12.05 Messer und Schneidwerkzeuge","Küche","AS 12.05","Beschädigte Messer aussondern; Messer sicher aufbewahren."],
+  ["as_12.07","12.07 Arbeitsumgebung entspricht Vorgaben","Küche","AS 12.07","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_12.09","12.09 Tomaten-/Gemüseschneider intakt, standsicher","Küche","AS 12.09","Gemüseschneider standsicher aufstellen, Schutzeinrichtungen instand setzen."],
+  ["as_13.01","13.01 Küchenmaschinen: sichere Benutzung","Küche","AS 13.01","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_13.02","13.02 Schutzabdeckung angebracht","Küche","AS 13.02","Fehlende Schutzabdeckung anbringen bzw. ersetzen lassen."],
+  ["as_13.03","13.03 Mobile Maschinen fixiert","Küche","AS 13.03","Mobile Geräte gegen Wegrollen und Verschieben sichern."],
+  ["as_13.04","13.04 Befestigung der Gasverrohrung","Küche","AS 13.04","Gasleitungen fest verlegen bzw. Anschlussschlauch durch Fachbetrieb prüfen lassen. Rechtliche Grundlagen: DVGW G 631, DGUV-R 110-001."],
+  ["as_13.05","13.05 Dunstabzug/Fettauffang-/Fettablass","Küche","AS 13.05","Dunstabzug, Fettauffang und Fettablass reinigen bzw. instand setzen lassen."],
+  ["as_13.06","13.06 Eiswürfelmaschine","Küche","AS 13.06","Eiswürfelmaschine reinigen bzw. instand setzen lassen."],
+  ["as_10.01","10.01 Regelmäßige Reinigung der Räume","Küche","AS 10.01","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_7.01","7.01 Regale: Benutzung und Kennzeichnung","Lager und Kühlzelle","AS 7.01","Regale bestimmungsgemäß beladen (schwere Ware unten), zulässige Fachlast kennzeichnen, Beschädigungen beseitigen. Rechtliche Grundlagen: BetrSichV, DGUV-R 108-007."],
+  ["as_7.02","7.02 Geeignete Aufstiegshilfen","Lager und Kühlzelle","AS 7.02","Geeignete Aufstiegshilfe (Tritt, Stufenleiter) bereitstellen; Steigen auf Kisten und Regale untersagen. Rechtliche Grundlagen: TRBS 2121-2."],
+  ["as_7.03","7.03 Leitern/Tritte sicher begehbar","Lager und Kühlzelle","AS 7.03","Beschädigte Leitern und Tritte aussondern und ersetzen. Rechtliche Grundlagen: TRBS 2121-2, DGUV-I 208-016."],
+  ["as_7.05","7.05 Notöffner Kühlräume intakt","Lager und Kühlzelle","AS 7.05","Notöffner der Kühlzelle instand setzen lassen und Funktion regelmäßig prüfen. Rechtliche Grundlagen: DGUV-R 110-001."],
+  ["as_7.06","7.06 Kennzeichnung Notöffner","Lager und Kühlzelle","AS 7.06","Notöffner auch bei Dunkelheit erkennbar kennzeichnen. Rechtliche Grundlagen: ASR A1.3."],
+  ["as_7.07","7.07 Fußboden nicht vereist","Lager und Kühlzelle","AS 7.07","Vereisung beseitigen, Ursache (Tür, Dichtung) durch Kältefachbetrieb prüfen lassen."],
+  ["as_7.08","7.08 Verdampfer eisfrei","Lager und Kühlzelle","AS 7.08","Verdampfer abtauen lassen, ggf. Kältefachbetrieb beauftragen."],
+  ["as_7.09","7.09 Rahmenheizung funktioniert","Lager und Kühlzelle","AS 7.09","Rahmenheizung durch Kältefachbetrieb instand setzen lassen."],
+  ["as_7.10","7.10 Ausgleichsklappe eisfrei","Lager und Kühlzelle","AS 7.10","Ausgleichsklappe enteisen, ggf. Kältefachbetrieb beauftragen."],
+  ["as_7.11","7.11 Hubwagen intakt","Lager und Kühlzelle","AS 7.11","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_7.12","7.12 PSA Lager vorhanden und intakt","Lager und Kühlzelle","AS 7.12","Persönliche Schutzausrüstung (Kälteschutz, Sicherheitsschuhe) vollständig und intakt bereitstellen."],
+  ["as_1.24","1.24 Schaltschrank","Technik, HAR, CO2","AS 1.24","Schaltschrank verschließen, Zugang freihalten, keine Lagerung davor. Rechtliche Grundlagen: DGUV-V3."],
+  ["as_6.01","6.01 HAR: keine brennbaren Materialien","Technik, HAR, CO2","AS 6.01","Brennbare Materialien aus dem Hausanschlussraum entfernen. Rechtliche Grundlagen: § 4 ArbStättV."],
+  ["as_6.02","6.02 HAR: Absperrhähne frei zugänglich","Technik, HAR, CO2","AS 6.02","Absperrhähne freiräumen und frei zugänglich halten."],
+  ["as_5.15","5.15 Wanddurchführungen abgeschottet","Technik, HAR, CO2","AS 5.15","Offene Wanddurchführungen durch einen Fachbetrieb brandschutztechnisch abschotten lassen."],
+  ["as_5.16","5.16 Kabel mit Brandschutzbeschichtung","Technik, HAR, CO2","AS 5.16","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_8.01","8.01 CO2: ausreichende Belüftung","Technik, HAR, CO2","AS 8.01","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_8.02","8.02 CO2: Gaswarnanlage intakt","Technik, HAR, CO2","AS 8.02","Gaswarnanlage durch einen Fachbetrieb instand setzen und prüfen lassen. Rechtliche Grundlagen: DGUV-R 110-007."],
+  ["as_8.03","8.03 CO2: Kennzeichnung der Anlage","Technik, HAR, CO2","AS 8.03","Anlage kennzeichnen, Warnhinweis Erstickungsgefahr an den Zugängen anbringen."],
+  ["as_8.04","8.04 CO2/N2-Flaschen aufgestellt/angeschlossen","Technik, HAR, CO2","AS 8.04","CO2-Flaschen mit Kette oder Halterung gegen Umfallen sichern. Rechtliche Grundlagen: DGUV-R 110-007, TRGS 510."],
+  ["as_8.07","8.07 Schankanlage intakt","Technik, HAR, CO2","AS 8.07","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_8.10","8.10 Kennzeichnung CO2-gefährdete Bereiche","Technik, HAR, CO2","AS 8.10","CO2-gefährdete Bereiche mit Warnzeichen kennzeichnen. Rechtliche Grundlagen: ASR A1.3, DGUV-R 110-007."],
+  ["as_3.01","3.01 Sozialraum: Größe ausreichend","Sozialraum und WC","AS 3.01","Mangel beseitigen und Beseitigung dokumentieren. Rechtliche Grundlagen: § 6 ArbStättV, ASR A4.2."],
+  ["as_3.03","3.03 Sitzgelegenheit","Sozialraum und WC","AS 3.03","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_3.04","3.04 Koch-/Aufwärmmöglichkeit","Sozialraum und WC","AS 3.04","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_3.07","3.07 Sanitäranlagen/Umkleiden","Sozialraum und WC","AS 3.07","Umkleide- und Sanitärbereich in ausreichender Größe bereitstellen bzw. instand setzen. Rechtliche Grundlagen: ASR A4.1."],
+  ["as_3.08","3.08 Spinde ausreichend","Sozialraum und WC","AS 3.08","Abschließbare Spinde in ausreichender Anzahl bereitstellen. Rechtliche Grundlagen: ASR A4.1."],
+  ["as_1.22","1.22 Ausreichend Toiletten","Sozialraum und WC","AS 1.22","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_1.23","1.23 Toiletten nach Geschlechtern getrennt","Sozialraum und WC","AS 1.23","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_10.02","10.02 Sozialräume mit Waschgelegenheit","Sozialraum und WC","AS 10.02","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_9.03","9.03 Gefahrstoffe: Aufbewahrung/Lagerung","Außen, Müll, Gefahrstoffe, Dach","AS 9.03","Gefahrstoffe in Originalgebinden, getrennt von Lebensmitteln und über Auffangwanne lagern. Rechtliche Grundlagen: TRGS 510."],
+  ["as_9.05","9.05 PSA Gefahrstoffe vorhanden und intakt","Außen, Müll, Gefahrstoffe, Dach","AS 9.05","Schutzbrille und chemikalienbeständige Handschuhe bereitstellen. Rechtliche Grundlagen: § 8 GefStoffV, PSA-BV."],
+  ["as_9.06","9.06 Verwendung lt. SDB","Außen, Müll, Gefahrstoffe, Dach","AS 9.06","Reinigungsmittel nur nach Herstellerangaben dosieren; nicht in Getränke- oder unbeschriftete Behälter umfüllen."],
+  ["as_11.01","11.01 Lagerung des Abfalls","Außen, Müll, Gefahrstoffe, Dach","AS 11.01","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_11.02","11.02 Trennung des Abfalls","Außen, Müll, Gefahrstoffe, Dach","AS 11.02","Mangel beseitigen und Beseitigung dokumentieren."],
+  ["as_11.04","11.04 Prävention Stich-/Schnittverletzungen","Außen, Müll, Gefahrstoffe, Dach","AS 11.04","Scharfe und spitze Abfälle in stichfesten Behältern sammeln."],
+  ["as_2.05","2.05 Arbeiten auf dem Dach","Außen, Müll, Gefahrstoffe, Dach","AS 2.05","Keine Arbeiten auf dem Dach, bis der Aufstieg instand gesetzt ist. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
+  ["as_2.06","2.06 Sicheres Aufsteigen","Außen, Müll, Gefahrstoffe, Dach","AS 2.06","Sicheren Aufstieg herstellen (Leiter instand setzen oder erneuern). Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
+  ["as_2.07","2.07 Sicherer Ausstieg auf das Dach","Außen, Müll, Gefahrstoffe, Dach","AS 2.07","Sicheren Ausstieg auf das Dach herstellen. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
+  ["as_2.08","2.08 Absturzsicherung vorhanden","Außen, Müll, Gefahrstoffe, Dach","AS 2.08","Absturzsicherung prüfen und falls nicht vorhanden nachrüsten. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."]
  ]],
+ ["am", "AM", [
+  ["am_7.01","7.01 Genügend Ersthelfer ausgebildet","Arbeitsmedizin · Ordner","AM 7.01","Ersthelfer in ausreichender Anzahl je Schicht ausbilden lassen."],
+  ["am_7.02","7.02 Ersthelfer-Fortbildung","Arbeitsmedizin · Ordner","AM 7.02","Fortbildung der Ersthelfer (alle 2 Jahre) veranlassen."],
+  ["am_7.03","7.03 Meldeblock/Verbandbuch vorhanden","Arbeitsmedizin · Ordner","AM 7.03","Verbandbuch bzw. Meldeblock bereitlegen."],
+  ["am_7.04","7.04 Verbandbuch ordnungsgemäß geführt","Arbeitsmedizin · Ordner","AM 7.04","Jede Erste-Hilfe-Leistung im Verbandbuch dokumentieren, Aufzeichnungen 5 Jahre aufbewahren, Datenschutz beachten. Rechtliche Grundlagen: § 24 Abs. 6 DGUV-V1, DGUV-I 204-020."],
+  ["am_4.02","4.02 Hautschutzplan vorhanden","Arbeitsmedizin · Ordner","AM 4.02","Hautschutzplan erstellen und an den Handwaschplätzen aushängen."],
+  ["am_8.01","8.01 Mutterschutz","Arbeitsmedizin · Ordner","AM 8.01","Gefährdungsbeurteilung Mutterschutz anlassunabhängig erstellen und Beschäftigte informieren."],
+  ["am_8.02","8.02 Jugendarbeitsschutz","Arbeitsmedizin · Ordner","AM 8.02","Vorgaben Jugendarbeitsschutz umsetzen (Aushang, Unterweisung, Arbeitszeiten)."],
+  ["am_9.02","9.02 Vorsorge Nacht- und Schichtarbeit","Arbeitsmedizin · Ordner","AM 9.02","Arbeitsmedizinische Untersuchung für Nachtarbeitnehmer anbieten und dokumentieren."],
+  ["am_5.04","5.04 Schulung Raubüberfälle/aggressive Kunden","Arbeitsmedizin · Ordner","AM 5.04","Schulung zum Verhalten bei Raubüberfällen und aggressiven Kunden durchführen und dokumentieren."],
+  ["am_5.05","5.05 Frühzeitige Einsatzplanung","Arbeitsmedizin · Ordner","AM 5.05","Dienstpläne frühzeitig erstellen und bekanntgeben."],
+  ["am_7.05","7.05 Erste-Hilfe-Material vollständig","Arbeitsmedizin · vor Ort","AM 7.05","Erste-Hilfe-Material vervollständigen (Verbandkasten nach DIN 13157)."],
+  ["am_7.06","7.06 Verbandmaterial nicht abgelaufen","Arbeitsmedizin · vor Ort","AM 7.06","Abgelaufenes Verbandmaterial ersetzen und regelmäßige Kontrolle festlegen."],
+  ["am_4.01","4.01 Hautbelastung durch Reinigungsmittel","Arbeitsmedizin · vor Ort","AM 4.01","Hautschutzmaßnahmen festlegen: geeignete Schutzhandschuhe, Hautschutz- und Pflegemittel, Unterweisung."],
+  ["am_4.03","4.03 Hautmittel vorhanden","Arbeitsmedizin · vor Ort","AM 4.03","Hautschutz-, Hautreinigungs- und Hautpflegemittel bereitstellen."],
+  ["am_4.04","4.04 Arbeiten im feuchten Milieu","Arbeitsmedizin · vor Ort","AM 4.04","Feuchtarbeit begrenzen, geeignete Schutzhandschuhe mit Unterziehhandschuhen bereitstellen, Hautschutzplan anwenden. Bei mehr als zwei Stunden Feuchtarbeit Vorsorge anbieten, ab vier Stunden veranlassen (ArbMedVV)."],
+  ["am_2.01","2.01 Schwere körperliche Arbeit (Heben, Tragen, Bücken)","Arbeitsmedizin · vor Ort","AM 2.01","Hebe- und Transporthilfen bereitstellen, Lasten aufteilen, rückengerechtes Heben unterweisen."],
+  ["am_2.03","2.03 Ergonomie","Arbeitsmedizin · vor Ort","AM 2.03","Arbeitsplätze ergonomisch einrichten (Arbeitshöhe, Greifräume) und unterweisen."],
+  ["am_3.02","3.02 Klima 20–22 °C","Arbeitsmedizin · vor Ort","AM 3.02","Maßnahmen gegen zu hohe bzw. zu niedrige Raumtemperatur festlegen (Lüftung, Beschattung, Entwärmung, Trinkwasser)."],
+  ["am_1.01","1.01 Alleinarbeit: gefährliche Arbeiten nicht allein","Arbeitsmedizin · vor Ort","AM 1.01","Alleinarbeit bei gefährlichen Tätigkeiten regeln (Zweitperson in Reichweite bzw. Überwachung) und unterweisen."]
+ ]]
 ];
 // Playland-Fragen 1:1 wie in Lumiform; je Standort innen (PI) oder außen (PO)
 const PL_GERAET = "Mangel am Spielgerät durch einen Fachbetrieb beseitigen lassen, betroffenen Bereich bis dahin sperren. Rechtliche Grundlagen: DIN EN 1176, BGB § 823.";
@@ -142,6 +254,7 @@ const PL_LISTE = {};
   const mass = doku ? PL_DOKU[+nr.slice(-1)-1] : (art==="PO" && nr.startsWith("4.") ? "Mangel im Umfeld des Playlands beseitigen." : PL_GERAET);
   return [art.toLowerCase()+"_"+nr, nr+" "+txt, art==="PI"?"Playland innen":"Playland außen", art+" "+nr, mass, PL_JN[art].includes(nr)]; }); });
 BEREICHE.push(["playland", "Playland", [...PL_LISTE.PI, ...PL_LISTE.PO]]);
+const NV = [["aufzug", "Aufzug", "AS 4.20"], ["muell", "Müllpresse", "AS 4.21"], ["gas", "Flüssiggas", "AS 4.12"], ["dach", "Dachaufstieg", "AS 2.05 2.06 2.07 2.08 4.18"], ["bulk", "CO2-Bulk", "AS 8.08"], ["tank", "CO2-Tank", "AS 8.05"], ["klima", "Klimaanlage", "AS 4.15"], ["ansul", "Ansul", "AS 4.05"], ["schank", "Schankanlage", "AS 4.03 8.07"], ["kuehl", "Kühlzelle", "AS 7.05 7.06 7.07 7.08 7.09 7.10"], ["schneider", "Gemüseschneider", "AS 12.09"], ["dusche", "Duschen", "AS 3.09"], ["hubwagen", "Hubwagen", "AS 4.14 7.11"], ["strahler", "Flüssigkeitsstrahler", "AS 4.19"]];
 const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}));
 const KEY = "oak_schnellbegehung_v1";
 let D = {aktuell:null, st:{}};
@@ -161,7 +274,7 @@ function standortListe(){ $("standortWahl").innerHTML = Object.keys(D.st).sort()
 $("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
 $("neu").onclick = () => { neu(); reiter = "ordner"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
 
-function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => (!b || PUNKTE[id].b===b) && (v.s==="m"||v.s==="k")).length; }
+function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || PUNKTE[id].b===b) && (v.s==="m"||v.s==="k")).length; }
 function navZeichnen(){
   const tabs = [...BEREICHE.map(([b,n]) => [b,n]), ["abschluss","Abschluss"]];
   $("nav").innerHTML = tabs.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : zaehl(b); return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
@@ -171,7 +284,7 @@ $("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; 
 function listeZeichnen(){
   const L = $("liste"), s = S();
   if (reiter === "abschluss") {
-    const mg = Object.entries(s.w).filter(([,v]) => v.s==="m"||v.s==="k");
+    const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
     L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s}"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
@@ -191,15 +304,21 @@ function listeZeichnen(){
     liste = liste.filter(p => (s.play||"").includes(p[0].slice(0,2).toUpperCase()));
     if (!liste.length) { L.innerHTML = kopf + `<div class="p"><div class="t">Kein Playland gewählt</div><div class="h">Abgebaut oder nicht vorhanden: „kein Playland“ lassen und in den Bemerkungen notieren.</div></div>`; return; }
   }
+  if (reiter === "rundgang") kopf = `<div class="trenner">Nicht vorhanden (setzt n. z.)</div><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div>`;
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
-    const trenner = (reiter==="playland" && (i===0 || liste[i-1][0].slice(0,2)!==id.slice(0,2))) ? `<div class="trenner">${esc(PUNKTE[id].h)}</div>` : "";
+    const trenner = (i===0 || PUNKTE[liste[i-1][0]].h!==PUNKTE[id].h) ? `<div class="trenner">${esc(PUNKTE[id].h)}</div>` : "";
     const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label></div>` : "";
     const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
     const nf = (v.fotos||[]).length;
-    return trenner + `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[2])} · ${esc(p[3])}</div></div>
+    return trenner + `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[3])}</div></div>
       <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}</div>`; }).join("");
 }
 $("liste").addEventListener("click", e => {
+  const nvk = e.target.closest("[data-nv]");
+  if (nvk) { const s = S(); s.nv = s.nv || {}; const k = nvk.dataset.nv, an = !s.nv[k]; s.nv[k] = an;
+    const nrs = NV.find(x => x[0]===k)[2].split(" ").slice(1);
+    nrs.forEach(nr => { const id = "as_" + nr; if (!PUNKTE[id]) return; if (an) s.w[id] = Object.assign(s.w[id]||{}, {s:"nz"}); else if (s.w[id] && s.w[id].s==="nz") { if ((s.w[id].fotos||[]).length) s.w[id].s="ok"; else delete s.w[id]; } });
+    speichern(); navZeichnen(); listeZeichnen(); return; }
   const pl = e.target.closest("[data-pl]");
   if (pl) { S().play = pl.dataset.pl; speichern(); listeZeichnen(); return; }
   const kam = e.target.closest("[data-kam]");
@@ -234,13 +353,14 @@ function unterschrift(){
 }
 
 $("allesOk").onclick = () => { if (reiter==="abschluss") return; const s = S(); BEREICHE.find(b => b[0]===reiter)[2].forEach(p => { if (s.w[p[0]] && s.w[p[0]].s!=="nz") return; delete s.w[p[0]]; }); speichern(); alles(); status("Reiter auf ok gesetzt (Mängel bleiben)."); };
-$("weiter").onclick = () => { const r = ["ordner","rundgang","playland","abschluss"]; const i = r.indexOf(reiter); if (i < 3) { reiter = r[i+1]; alles(); $("liste").scrollTop = 0; } else $("export").click(); };
+$("weiter").onclick = () => { const r = ["ordner","rundgang","am","playland","abschluss"]; const i = r.indexOf(reiter); if (i < 4) { reiter = r[i+1]; alles(); $("liste").scrollTop = 0; } else $("export").click(); };
 $("export").onclick = async () => {
   const s = S(); status("Datei wird erstellt …");
   const fotos = {};
   const keys = [...(s.fotosAllg || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
-  const daten = {werkzeug:"OAK Schnellbegehung", version:2, ...s, fotos, punkte:Object.fromEntries(Object.entries(s.w).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))};
+  const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
+  const daten = {werkzeug:"OAK Schnellbegehung", version:3, ...s, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
   const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
   const blob = new Blob([JSON.stringify(daten)], {type:"application/json"});
   const datei = new File([blob], name, {type:"application/json"});
