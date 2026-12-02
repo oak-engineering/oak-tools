@@ -61,6 +61,10 @@ details.nv .nvwahl{margin-top:8px}
 .suchzeile button{height:36px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font-size:18px;cursor:pointer;color:var(--grau)}
 .p.spring{cursor:pointer}
 .p.blink{outline:3px solid var(--gruen);outline-offset:2px}
+.pflicht{flex:none;font-size:13px;padding:8px 10px;border-radius:8px}
+.pflicht.fehlt{background:var(--rot-h);color:var(--rot);border:1px solid var(--rot)}
+.pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
+#f_teil.fehlt{border-color:var(--rot);background:var(--rot-h)}
 .trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
 .abschluss{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
@@ -86,7 +90,7 @@ footer .haupt{background:var(--gruen);color:#fff}
     <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
     <input id="f_lf" placeholder="LF-Nr. #1571">
     <input id="f_datum" type="date">
-    <input id="f_teil" placeholder="Teilnehmer/-in (Name)">
+    <input id="f_teil" placeholder="Teilnehmer/-in (Pflicht)">
     <input id="f_pos" placeholder="Position">
   </div>
   <nav id="nav"></nav>
@@ -310,7 +314,7 @@ function status(t){ $("status").textContent = t; }
 const esc = t => String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).value = s[k] || ""); }
-["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); }));
+["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
 function standortListe(){ $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
 $("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
 $("neu").onclick = () => { neu(); reiter = "as"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
@@ -337,7 +341,8 @@ function listeZeichnen(){
     L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
-         <div class="abschluss"><label>Unterschrift Teilnehmer/-in<canvas id="sig"></canvas></label>
+         <div class="pflicht" id="pflichtHinweis"></div>
+         <div class="abschluss"><label>Unterschrift Teilnehmer/-in (Pflicht)<canvas id="sig"></canvas></label>
          <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
            ${[["fotosVorjahr","Vorjahresprotokoll"],["fotosAllg","Allgemein / Eingang / Ordner"]].map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("")}
            <input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>
@@ -420,14 +425,28 @@ function unterschrift(){
   let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
   c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); };
   c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
-  c.onpointerup = c.onpointercancel = () => { if (an) { an = false; S().sig = c.toDataURL("image/png"); speichern(); } };
-  $("sigLeer").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); S().sig = null; speichern(); };
+  c.onpointerup = c.onpointercancel = () => { if (an) { an = false; S().sig = c.toDataURL("image/png"); speichern(); pflichtZeigen(); } };
+  $("sigLeer").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); S().sig = null; speichern(); pflichtZeigen(); };
 }
 
 $("allesOk").onclick = () => { if (reiter==="abschluss") return; const s = S(); BEREICHE.find(b => b[0]===reiter)[2].forEach(p => { if (s.w[p[0]] && s.w[p[0]].s!=="nz") return; delete s.w[p[0]]; }); speichern(); alles(); status("Reiter auf ok gesetzt (Mängel bleiben)."); };
 $("weiter").onclick = () => { const r = ["as","am","playland","abschluss"]; const i = r.indexOf(reiter); if (i < 3) { reiter = r[i+1]; alles(); $("liste").scrollTop = 0; } else $("export").click(); };
+function pflichtFehlt(s){
+  const f = [];
+  if (!(s.standort||"").trim()) f.push("Standort");
+  if (!(s.teil||"").trim()) f.push("Teilnehmer (Name)");
+  if (!s.sig) f.push("Unterschrift Teilnehmer");
+  return f;
+}
+function pflichtZeigen(){
+  const s = S(), f = pflichtFehlt(s), h = document.getElementById("pflichtHinweis");
+  $("f_teil").classList.toggle("fehlt", !(s.teil||"").trim());
+  if (h) { h.className = "pflicht " + (f.length ? "fehlt" : "ok"); h.textContent = f.length ? "Pflicht fehlt: " + f.join(", ") : "Pflichtangaben vollständig."; }
+}
 $("export").onclick = async () => {
-  const s = S(); status("Datei wird erstellt …");
+  const s = S(); const fehlt = pflichtFehlt(s);
+  if (fehlt.length) { reiter = "abschluss"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
+  status("Datei wird erstellt …");
   const fotos = {};
   const keys = [...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
@@ -444,7 +463,7 @@ $("export").onclick = async () => {
 };
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 setInterval(() => { const m = Math.floor((Date.now() - (S().start || Date.now())) / 60000); $("uhr").textContent = String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); $("uhr").style.color = m >= 45 ? "var(--rot)" : ""; }, 5000);
-function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); }
+function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); }
 alles();
 </script>
 </body>
