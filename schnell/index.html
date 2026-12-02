@@ -11,7 +11,7 @@
 :root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
-.app{height:100%;display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:8px;padding:10px 14px}
+.app{height:100%;display:grid;grid-template-rows:auto auto auto auto 1fr auto auto;gap:8px;padding:10px 14px}
 header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
 header b{font:600 22px Georgia,serif;color:var(--gruen)}
 input,select,textarea{font:inherit;color:var(--text);background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-width:0}
@@ -50,6 +50,11 @@ nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);
 .fotoknopf{display:flex;align-items:center;justify-content:center;height:38px;border:1px solid var(--gruen);border-radius:8px;color:var(--gruen);background:var(--flaeche);cursor:pointer;font-size:14px}
 .recht{display:flex;gap:12px;font-size:11px}.recht a{color:var(--grau)}
 .det label{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:3px}
+.suchzeile{display:grid;grid-template-columns:1fr 40px;gap:6px}
+.suchzeile input{height:36px;padding:0 10px;width:100%}
+.suchzeile button{height:36px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font-size:18px;cursor:pointer;color:var(--grau)}
+.p.spring{cursor:pointer}
+.p.blink{outline:3px solid var(--gruen);outline-offset:2px}
 .trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
 .abschluss{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
@@ -79,6 +84,7 @@ footer .haupt{background:var(--gruen);color:#fff}
     <input id="f_pos" placeholder="Position">
   </div>
   <nav id="nav"></nav>
+  <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
   <div id="liste"></div>
   <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
   <footer>
@@ -281,13 +287,21 @@ function navZeichnen(){
   const tabs = [...BEREICHE.map(([b,n]) => [b,n]), ["abschluss","Abschluss"]];
   $("nav").innerHTML = tabs.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : zaehl(b); return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
 }
-$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; reiter = b.dataset.b; alles(); };
+$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; reiter = b.dataset.b; $("suche").value = ""; alles(); };
+$("suche").addEventListener("input", () => { listeZeichnen(); $("liste").scrollTop = 0; });
+$("sucheLeer").onclick = () => { $("suche").value = ""; listeZeichnen(); };
+function springeZu(id){
+  $("suche").value = ""; reiter = PUNKTE[id].b; alles();
+  const w = document.querySelector(`.w[data-id="${id}"]`); if (!w) return;
+  const p = w.closest(".p"); p.scrollIntoView({block:"start"}); p.classList.add("blink"); setTimeout(() => p.classList.remove("blink"), 1500);
+  const ta = p.querySelector("textarea[data-feld=befund]"); if (ta) ta.focus({preventScroll:true});
+}
 
 function listeZeichnen(){
   const L = $("liste"), s = S();
-  if (reiter === "abschluss") {
+  if (reiter === "abschluss" && !($("suche").value||"").trim()) {
     const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
-    L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s}"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
+    L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
          <div class="abschluss"><label>Unterschrift Teilnehmer/-in<canvas id="sig"></canvas></label>
@@ -306,14 +320,19 @@ function listeZeichnen(){
     $("fkKamera").onchange = aufnehmen; $("fkGalerie").onchange = aufnehmen;
     return;
   }
-  let liste = BEREICHE.find(b => b[0]===reiter)[2];
+  let liste = (BEREICHE.find(b => b[0]===reiter) || [0,0,[]])[2];
+  const q = ($("suche").value || "").trim().toLowerCase();
+  if (q) {
+    liste = BEREICHE.flatMap(b => b[2]).filter(p => (p[1] + " " + p[2] + " " + p[3] + " " + p[4]).toLowerCase().includes(q));
+    if (!liste.length) { L.innerHTML = `<div class="p"><div class="t">Nichts gefunden für „${esc(q)}“</div></div>`; return; }
+  }
   let kopf = "";
-  if (reiter === "playland") {
+  if (reiter === "playland" && !q) {
     kopf = `<div class="plwahl">${[["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]].map(([k,n]) => `<button type="button" data-pl="${k}" class="${(s.play||"")===k?"an":""}">${n}</button>`).join("")}</div>`;
     liste = liste.filter(p => (s.play||"").includes(p[0].slice(0,2).toUpperCase()));
     if (!liste.length) { L.innerHTML = kopf + `<div class="p"><div class="t">Kein Playland gewählt</div><div class="h">Abgebaut oder nicht vorhanden: „kein Playland“ lassen und in den Bemerkungen notieren.</div></div>`; return; }
   }
-  if (reiter === "rundgang") kopf = `<div class="trenner">Nicht vorhanden (setzt n. z.)</div><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div>`;
+  if (reiter === "rundgang" && !q) kopf = `<div class="trenner">Nicht vorhanden (setzt n. z.)</div><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div>`;
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
     const trenner = (i===0 || PUNKTE[liste[i-1][0]].h!==PUNKTE[id].h) ? `<div class="trenner">${esc(PUNKTE[id].h)}</div>` : "";
     const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label></div>` : "";
@@ -323,6 +342,8 @@ function listeZeichnen(){
       <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}</div>`; }).join("");
 }
 $("liste").addEventListener("click", e => {
+  const sp = e.target.closest("[data-spring]");
+  if (sp) { springeZu(sp.dataset.spring); return; }
   const nvk = e.target.closest("[data-nv]");
   if (nvk) { const s = S(); s.nv = s.nv || {}; const k = nvk.dataset.nv, an = !s.nv[k]; s.nv[k] = an;
     const nrs = NV.find(x => x[0]===k)[2].split(" ").slice(1);
