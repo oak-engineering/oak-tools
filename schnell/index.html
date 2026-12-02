@@ -45,6 +45,8 @@ nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);
 .det{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .det textarea{height:58px}
 .foto{grid-column:1/-1}
+.fotozeile{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:13px;color:var(--text)}
+.fotozeile button{height:34px;padding:0 10px;border:1px solid var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:13px;cursor:pointer}
 .fotoknopf{display:flex;align-items:center;justify-content:center;height:38px;border:1px solid var(--gruen);border-radius:8px;color:var(--gruen);background:var(--flaeche);cursor:pointer;font-size:14px}
 .recht{display:flex;gap:12px;font-size:11px}.recht a{color:var(--grau)}
 .det label{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:3px}
@@ -289,12 +291,19 @@ function listeZeichnen(){
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
          <div class="abschluss"><label>Unterschrift Teilnehmer/-in<canvas id="sig"></canvas></label>
-         <div class="feld">Weitere Fotos (Eingang, Ordner, Unterschrift auf Papier)<span class="fotoknopf" id="weitereKnopf">${(s.fotosAllg||[]).length} Foto(s) · hinzufügen</span><input type="file" accept="image/*" capture="environment" id="weitere" hidden><button type="button" id="sigLeer" style="height:40px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:inherit;cursor:pointer">Unterschrift löschen</button><span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
+         <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
+           ${[["fotosVorjahr","Vorjahresprotokoll"],["fotosAllg","Allgemein / Eingang / Ordner"]].map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("")}
+           <input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>
+           <button type="button" id="sigLeer" style="height:40px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:inherit;cursor:pointer">Unterschrift löschen</button><span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
     $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
     $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
     unterschrift();
-    $("weitereKnopf").onclick = () => $("weitere").click();
-    $("weitere").onchange = async e => { const f = e.target.files[0]; if (!f) return; const k = await fotoSpeichern(f); (s.fotosAllg = s.fotosAllg || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert."); };
+    let ziel = null;
+    document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { ziel = b.dataset.fk; const i = $(b.dataset.quelle === "kamera" ? "fkKamera" : "fkGalerie"); i.value = ""; i.click(); });
+    const aufnehmen = async e => { const fs = [...e.target.files]; if (!fs.length || !ziel) return; status(fs.length + " Foto(s) werden gespeichert …");
+      for (const f of fs) { try { const k = await fotoSpeichern(f); (s[ziel] = s[ziel] || []).push(k); } catch(err) {} }
+      speichern(); listeZeichnen(); status(fs.length + " Foto(s) gespeichert."); };
+    $("fkKamera").onchange = aufnehmen; $("fkGalerie").onchange = aufnehmen;
     return;
   }
   let liste = BEREICHE.find(b => b[0]===reiter)[2];
@@ -357,7 +366,7 @@ $("weiter").onclick = () => { const r = ["ordner","rundgang","am","playland","ab
 $("export").onclick = async () => {
   const s = S(); status("Datei wird erstellt …");
   const fotos = {};
-  const keys = [...(s.fotosAllg || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
+  const keys = [...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
   const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
   const daten = {werkzeug:"OAK Schnellbegehung", version:3, ...s, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
