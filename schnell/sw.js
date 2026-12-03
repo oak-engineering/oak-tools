@@ -1,6 +1,6 @@
 /* Service Worker für OAK Schnellbegehung: Die App startet auch im Funkloch. Network-first, Uploads nie abfangen.
    Bei jeder Änderung am Tool die Cache-Version hochzählen – IN BEIDEN DATEIEN (hier und VERSION in OAK_Schnellbegehung.html), sonst Update-Fenster in Schleife bzw. nie. */
-const CACHE = "oak-schnell-v20";
+const CACHE = "oak-schnell-v21";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {
