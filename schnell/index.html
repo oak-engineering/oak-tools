@@ -66,6 +66,8 @@ details.nv .nvwahl{margin-top:8px}
 .pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
 #f_teil.fehlt{border-color:var(--rot);background:var(--rot-h)}
 #liste > *{flex:none}
+.kern{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--rot-h);color:var(--rot);font-size:11.5px;font-weight:600;vertical-align:middle}
+.p.istkern{border-left:4px solid var(--rot)}
 #cam{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:1fr auto}
 #cam[hidden]{display:none}
 #cam video{width:100%;height:100%;object-fit:cover;min-height:0}
@@ -409,6 +411,8 @@ const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02"
   ["AM: Mutterschutz / Jugendliche", ["am_8.01","am_8.02"]], ["AM: Arbeitsorganisation (Alleinarbeit, Schicht, Belastung)", ["am_1.01","am_5.01","am_5.02","am_5.03","am_5.04","am_5.05","am_5.06","am_5.07","am_5.08","am_5.09"]]];
 const KARTE_VON = {}; KARTEN.forEach(([n, ids], i) => ids.forEach(id => KARTE_VON[id] = i));
 let RAUM = null;
+// Kernpunkte: immer wirklich ansehen (risikoorientiert, Nik 03.12.)
+const KERN = new Set(["as_1.04","as_1.06","as_1.07","as_1.08","as_1.09","as_1.10","as_1.11","as_1.18","as_1.20","as_1.21","as_1.24","as_4.06","as_4.10","as_4.11","as_5.08","as_5.10","as_5.11","as_5.12","as_5.13","as_5.17","as_7.05","as_7.06","as_8.01","as_8.02","as_8.04","as_8.08"]);
 // Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
 const RUND = ["kueche","lager","technik","sozial","aussen","brand","erste","allg"];
 const TABS = [["start","1 Start"],["ordner","2 Ordner"], ...RUND.map((r, i) => ["r_" + r, "3." + (i + 1) + " " + RAEUME.find(x => x[0] === r)[1]]), ["playland","4 Playland"],["abschluss","5 Abschluss"]];
@@ -486,7 +490,7 @@ function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].
     const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
     const frage = v.frage ? `<div class="det" style="grid-template-columns:1fr"><label>Bitte prüfen (Rückfrage, kommt NICHT ins Protokoll)<textarea data-feld="frageText" data-id="${id}" placeholder="z. B. Prüfung 05/24 – reicht das?">${esc(v.frageText)}</textarea></label></div>` : "";
     const nf = (v.fotos||[]).length;
-    return `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[3])}</div>${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
+    return `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}</div>${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
       <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="fr${v.frage?" an":""}" data-frage="${id}" title="Bitte prüfen (Rückfrage)">?</button><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}${frage}</div>`; }
 function fotoZeilen(arten){ const s = S(); return arten.map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("") + `<input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>`; }
 function fotoKnoepfe(){ const s = S(); let ziel = null;
@@ -558,7 +562,8 @@ function listeZeichnen(){
       if (gesehen.has(ki)) return; gesehen.add(ki);
       const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || s.w[id].frage || (s.w[id].fotos||[]).length));
       const auf = offenK[ki] || abw.length;
-      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}"><div><div class="t">${esc(KARTEN[ki][0])}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
+      const kk_ = ids.some(id => KERN.has(id));
+      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t">${esc(KARTEN[ki][0])}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
         <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "einzeln / Mangel"}</button></div></div>`;
       if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
     L.innerHTML = kopf + html; fotoKnoepfe(); return;
