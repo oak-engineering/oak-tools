@@ -12,16 +12,16 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
 .app>*{flex:none}.app>#liste{flex:1 1 auto}.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto auto;gap:8px;align-items:center}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto auto;gap:8px;align-items:center}
 header b{font:600 22px Georgia,serif;color:var(--gruen)}
 input,select,textarea{font:inherit;color:var(--text);background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-width:0}
 input,select{height:36px;padding:0 8px}
 textarea{width:100%;padding:8px;resize:none}
-#standortWahl{width:100%}
+#standortWahl{display:none}
 .kopf{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1.4fr;gap:8px}
 .kopf input{width:100%}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-nav button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
+nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}
+nav button{flex:none;padding:0 12px!important;height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
 nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
 nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
 #liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
@@ -66,6 +66,12 @@ details.nv .nvwahl{margin-top:8px}
 .pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
 #f_teil.fehlt{border-color:var(--rot);background:var(--rot-h)}
 #liste > *{flex:none}
+#cam{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:1fr auto}
+#cam[hidden]{display:none}
+#cam video{width:100%;height:100%;object-fit:cover;min-height:0}
+.cam-fuss{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.cam-fuss button#camZu{justify-self:start;height:44px;padding:0 14px;border:1px solid #fff;border-radius:22px;background:transparent;color:#fff;font:inherit}
+.cam-fuss .ausl{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #000;cursor:pointer}
 #uhr{font:600 17px "Segoe UI",system-ui,sans-serif!important;padding:4px 10px;border-radius:14px;background:var(--hell);color:var(--gruen)!important;white-space:nowrap}
 #uhr.knapp{background:var(--orange-h);color:var(--orange)!important}
 #uhr.drueber{background:var(--rot);color:#fff!important}
@@ -108,12 +114,12 @@ footer .mangel{background:var(--orange);border-color:var(--orange);color:#fff}
 .abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
 .abschluss textarea{height:110px}
 canvas{width:100%;height:150px;background:var(--flaeche);border:1px dashed var(--grau);border-radius:8px;touch-action:none}
-footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
 footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 footer .haupt{background:var(--gruen);color:#fff}
 #status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:minmax(0,1fr) auto auto auto auto}#laden{display:none}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:repeat(3,minmax(0,1fr))}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:minmax(0,1fr) auto auto auto}header b{display:none!important}#uhr{justify-self:start}#laden{display:none}#standortWahl{display:none}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:1fr 2fr}#weiter{height:48px;font-size:15px}#zurueck{height:48px}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -140,14 +146,16 @@ footer .haupt{background:var(--gruen);color:#fff}
   <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
   <div id="fotoBanner" hidden><img id="fbBild" alt=""><span>Foto bereit: Punkt suchen und dort <b>Mangel</b> oder <b>Foto</b> antippen</span><button type="button" id="fbSpaeter">Später zuordnen</button><button type="button" id="fbWeg">×</button><div class="raeume" id="raeume"></div></div>
   <div id="liste"></div>
+  <div id="cam" hidden><video id="camVideo" playsinline muted autoplay></video><div class="cam-fuss"><button type="button" id="camZu">Abbrechen</button><button type="button" id="camAus" class="ausl" aria-label="Auslösen"></button><span></span></div></div>
   <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
   <input type="file" accept="image/*" capture="environment" id="smKamera" hidden>
 
   <footer>
     <span id="status">Alles steht auf „ok“. Nur Abweichungen antippen. Speichert automatisch im Browser.</span>
-    <button id="mangelNeu" class="mangel" type="button">Foto aufnehmen</button>
-    <button id="allesOk" type="button">Alles ok</button>
-    <button id="export" type="button">Sichern</button>
+    <button id="mangelNeu" type="button" hidden>Foto</button>
+    <button id="allesOk" type="button" hidden>Alles ok</button>
+    <button id="zurueck" type="button">← Zurück</button>
+    <button id="export" type="button" hidden>Sichern</button>
     <button id="weiter" class="haupt" type="button">Weiter →</button>
   </footer>
   <div class="recht"><a href="https://www.oak-engineering.de/impressum.html">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html">Datenschutz</a><span style="color:var(--grau)">Daten bleiben auf diesem Gerät.</span></div>
@@ -385,13 +393,13 @@ function raumVon(id){
   return "allg"; }
 let RAUM = null;
 // Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
-const TABS = [["start","1 Start"],["ordner","2 Ordner"],["rundgang","3 Rundgang"],["playland","4 Playland"],["abschluss","5 Abschluss"]];
 const RUND = ["kueche","lager","technik","sozial","aussen","brand","erste","allg"];
-function tabVon(id){ const r = raumVon(id); return r === "play" ? "playland" : (r === "buero" ? "ordner" : "rundgang"); }
-function gruppe(id){ const tb = tabVon(id); if (tb === "rundgang") return RAEUME.find(x => x[0] === raumVon(id))[1]; return (id.startsWith("am_") ? "AM · " : "") + PUNKTE[id].h; }
+const TABS = [["start","1 Start"],["ordner","2 Ordner"], ...RUND.map((r, i) => ["r_" + r, "3." + (i + 1) + " " + RAEUME.find(x => x[0] === r)[1]]), ["playland","4 Playland"],["abschluss","5 Abschluss"]];
+function tabVon(id){ const r = raumVon(id); return r === "play" ? "playland" : (r === "buero" ? "ordner" : "r_" + r); }
+function gruppe(id){ return (id.startsWith("am_") ? "AM · " : "") + PUNKTE[id].h; }
 function tabListe(tb){ const alle = BEREICHE.filter(b => b[0] !== "playland").flatMap(b => b[2]);
   if (tb === "ordner") return alle.filter(p => tabVon(p[0]) === "ordner");
-  if (tb === "rundgang") return alle.filter(p => tabVon(p[0]) === "rundgang").map((p, i) => [p, i]).sort((a, b) => RUND.indexOf(raumVon(a[0][0])) - RUND.indexOf(raumVon(b[0][0])) || a[1] - b[1]).map(x => x[0]);
+  if (tb.startsWith("r_")) return alle.filter(p => tabVon(p[0]) === tb);
   if (tb === "playland") return BEREICHE.find(b => b[0] === "playland")[2];
   return []; }
 const NV = [["aufzug", "Aufzug", "AS 4.20"], ["muell", "Müllpresse", "AS 4.21"], ["gas", "Flüssiggas", "AS 4.12"], ["dach", "Dachaufstieg", "AS 2.05 2.06 2.07 2.08 4.18"], ["bulk", "CO2-Bulk", "AS 8.08"], ["tank", "CO2-Tank", "AS 8.05"], ["klima", "Klimaanlage", "AS 4.15"], ["ansul", "Ansul", "AS 4.05"], ["schank", "Schankanlage", "AS 4.03 8.07"], ["kuehl", "Kühlzelle", "AS 7.05 7.06 7.07 7.08 7.09 7.10"], ["schneider", "Gemüseschneider", "AS 12.09"], ["dusche", "Duschen", "AS 3.09"], ["hubwagen", "Hubwagen", "AS 4.14 7.11"], ["strahler", "Flüssigkeitsstrahler", "AS 4.19"]];
@@ -441,7 +449,9 @@ $("neu").onclick = () => { neu(); reiter = "start"; alles(); $("f_standort").foc
 
 function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || tabVon(id)===b) && (v.s==="m"||v.s==="k")).length; }
 function navZeichnen(){
-  $("nav").innerHTML = TABS.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : (b==="start" ? 0 : zaehl(b)); return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
+  const s = S();
+  $("nav").innerHTML = TABS.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : (b==="start" ? 0 : zaehl(b)); const ok = (s.erledigt||{})[b]; return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${ok && b!==reiter ? "✓ " : ""}${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
+  const an = $("nav").querySelector("button.an"); if (an) an.scrollIntoView({inline:"center", block:"nearest"});
 }
 $("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; reiter = b.dataset.b; $("suche").value = ""; alles(); };
 $("suche").addEventListener("input", () => { listeZeichnen(); $("liste").scrollTop = 0; });
@@ -462,7 +472,9 @@ function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].
       <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="fr${v.frage?" an":""}" data-frage="${id}" title="Bitte prüfen (Rückfrage)">?</button><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}${frage}</div>`; }
 function fotoZeilen(arten){ const s = S(); return arten.map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("") + `<input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>`; }
 function fotoKnoepfe(){ const s = S(); let ziel = null;
-  document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { ziel = b.dataset.fk; const i = $(b.dataset.quelle === "kamera" ? "fkKamera" : "fkGalerie"); i.value = ""; i.click(); });
+  document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { ziel = b.dataset.fk;
+    if (b.dataset.quelle === "kamera") { const z = ziel; kameraAuf(k => { (s[z] = s[z] || []).push(k); speichern(); listeZeichnen(); pflichtZeigen(); status("Foto gespeichert."); }, $("fkKamera")); return; }
+    const i = $("fkGalerie"); i.value = ""; i.click(); });
   const aufnehmen = async e => { const fs = [...e.target.files]; if (!fs.length || !ziel) return; status(fs.length + " Foto(s) werden gespeichert …");
     for (const f of fs) { try { const k = await fotoSpeichern(f); (s[ziel] = s[ziel] || []).push(k); } catch(err) {} }
     speichern(); listeZeichnen(); pflichtZeigen(); status(fs.length + " Foto(s) gespeichert."); };
@@ -470,16 +482,16 @@ function fotoKnoepfe(){ const s = S(); let ziel = null;
 function listeZeichnen(){
   const L = $("liste"), s = S();
   if (reiter === "start" && !RAUM && !($("suche").value||"").trim()) {
-    L.innerHTML = `<div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung · Teilnehmer oben eintragen</div><div class="h" style="white-space:normal">Danach weiter zu 2 Ordner, 3 Rundgang, 4 Playland, 5 Abschluss.</div></div></div>
+    L.innerHTML = `<div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung · Teilnehmer oben eintragen</div><div class="h" style="white-space:normal">Unten „Weiter“ führt durch: 2 Ordner · 3.1–3.8 Rundgang nach Räumen · 4 Playland · 5 Abschluss.</div></div></div>
       <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>`;
     fotoKnoepfe(); return;
   }
   if (reiter === "abschluss" && !RAUM && !($("suche").value||"").trim()) {
     const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
     const fr = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.frage);
-    const offenAbschn = [...new Set(["ordner","rundgang"].flatMap(tb => tabListe(tb).map(p => gruppe(p[0]))))].filter(a => !(s.gep||{})[a]);
+    const offenAbschn = TABS.filter(([b]) => b !== "abschluss" && b !== "playland" && !(s.erledigt||{})[b]).map(x => x[1]);
     const offen = s.offen || [];
-    L.innerHTML = (offenAbschn.length ? `<div class="trenner">Noch nicht als geprüft markiert (${offenAbschn.length})</div><div class="p"><div class="h" style="white-space:normal">${offenAbschn.map(esc).join(" · ")}</div></div>` : `<div class="trenner">Alle Abschnitte geprüft ✓</div>`) + (offen.length ? `<div class="trenner">Noch zuordnen (${offen.length})</div>` + offen.map((o,i) => `<div class="p m spring" data-zuordnen="${i}"><div><div class="t">${esc(o.notiz || "Foto ohne Notiz")}</div><div class="h">${o.foto ? "mit Foto · " : ""}antippen und Punkt wählen</div></div><div class="h">offen</div></div>`).join("") : "")
+    L.innerHTML = (offenAbschn.length ? `<div class="trenner">Noch nicht erledigte Schritte (${offenAbschn.length})</div><div class="p"><div class="h" style="white-space:normal">${offenAbschn.map(esc).join(" · ")}</div></div>` : `<div class="trenner">Alle Schritte erledigt ✓</div>`) + (offen.length ? `<div class="trenner">Noch zuordnen (${offen.length})</div>` + offen.map((o,i) => `<div class="p m spring" data-zuordnen="${i}"><div><div class="t">${esc(o.notiz || "Foto ohne Notiz")}</div><div class="h">${o.foto ? "mit Foto · " : ""}antippen und Punkt wählen</div></div><div class="h">offen</div></div>`).join("") : "")
       + (fr.length ? `<div class="trenner">Bitte prüfen (${fr.length}) – nicht im Protokoll</div>` + fr.map(([id,v]) => `<div class="p frage spring" data-spring="${id}"><div><div class="t">${esc(PUNKTE[id].t)}</div><div class="h">${esc(v.frageText || "ohne Text")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") : "")
       + `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
@@ -514,15 +526,15 @@ function listeZeichnen(){
     liste = liste.filter(p => (s.play||"").includes(p[0].slice(0,2).toUpperCase()));
     if (!liste.length) { L.innerHTML = kopf + `<div class="p"><div class="t">Kein Playland gewählt</div><div class="h">Abgebaut oder nicht vorhanden: „kein Playland“ lassen und in den Bemerkungen notieren.</div></div>`; return; }
   }
-  if ((reiter === "ordner" || reiter === "rundgang") && !q) {
+  if ((reiter === "ordner" || reiter.startsWith("r_")) && !q) {
     const abschn = [...new Set(liste.map(p => gruppe(p[0])))];
-    kopf = (reiter === "ordner" ? `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosAllg","Fotos Ordner / Nachweise"]])}</div></div>` : "") + `<div class="sprung">${abschn.map(a => { const mg = liste.some(p => gruppe(p[0])===a && s.w[p[0]] && (s.w[p[0]].s==="m"||s.w[p[0]].s==="k")); return `<button type="button" data-abschnitt="${esc(a)}" class="${mg?"mg":((s.gep||{})[a]?"ok":"")}">${(s.gep||{})[a]?"✓ ":""}${esc(a)}</button>`; }).join("")}</div>`;
-    if (reiter === "rundgang") { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
+    kopf = (reiter === "ordner" ? `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosAllg","Fotos Ordner / Nachweise"]])}</div></div>` : "") + (reiter !== "ordner" ? "" : `<div class="sprung">${abschn.map(a => { const mg = liste.some(p => gruppe(p[0])===a && s.w[p[0]] && (s.w[p[0]].s==="m"||s.w[p[0]].s==="k")); return `<button type="button" data-abschnitt="${esc(a)}" class="${mg?"mg":""}">${esc(a)}</button>`; }).join("")}</div>`);
+    if (reiter === "r_aussen" || reiter === "r_technik") { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
       kopf += `<details class="nv"${s.nvOffen?" open":""}><summary>Nicht vorhanden (setzt n. z.)${nvAn.length ? ": " + esc(nvAn.join(", ")) : " – antippen zum Öffnen"}</summary><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></details>`; }
   }
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
     const h_ = q ? PUNKTE[id].h : gruppe(id), gp = (s.gep||{})[h_];
-    const trenner = (i===0 || (q ? PUNKTE[liste[i-1][0]].h : gruppe(liste[i-1][0]))!==h_) ? `<div class="trenner abschnitt" data-anker="${esc(h_)}"><span>${esc(h_)}</span>${q ? "" : `<button type="button" class="geprueft${gp?" an":""}" data-gep="${esc(h_)}">${gp ? "✓ geprüft" : "Abschnitt geprüft"}</button>`}</div>` : "";
+    const trenner = (i===0 || (q ? PUNKTE[liste[i-1][0]].h : gruppe(liste[i-1][0]))!==h_) ? `<div class="trenner abschnitt" data-anker="${esc(h_)}"><span>${esc(h_)}</span></div>` : "";
     return trenner + zeile(p, s); }).join("");
   if (reiter === "ordner" && !q) fotoKnoepfe();
 }
@@ -547,7 +559,7 @@ $("liste").addEventListener("click", e => {
     if (v.frage) { const ta = document.querySelector(`textarea[data-feld=frageText][data-id="${id}"]`); if (ta) ta.focus(); } return; }
   const kam = e.target.closest("[data-kam]");
   if (kam && fotoAnhaengen(kam.dataset.kam)) { listeZeichnen(); status("Foto angehängt (" + PUNKTE[kam.dataset.kam].t + ")."); return; }
-  if (kam) { kameraFuer = kam.dataset.kam; $("kamera").value = ""; $("kamera").click(); return; }
+  if (kam) { kameraFuer = kam.dataset.kam; kameraAuf(k => { const s = S(), id = kameraFuer, v = s.w[id] || (s.w[id] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[id].t + ")."); }, $("kamera")); return; }
   const b = e.target.closest(".w button"); if (!b || !b.dataset.s) return;
   const id = b.parentNode.dataset.id, s = S(), k = b.dataset.s;
   if (k === "ok") { if (s.w[id] && ((s.w[id].fotos||[]).length || s.w[id].frage)) s.w[id].s = "ok"; else delete s.w[id]; } else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
@@ -563,6 +575,21 @@ async function idbGet(k){ const db = await idb(); return new Promise(ok => { con
 function verkleinern(file){ return new Promise((ok, nein) => { const i = new Image(); i.onload = () => { const m = 1600, f = Math.min(1, m / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = Math.round(i.width * f); c.height = Math.round(i.height * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", .72)); }; i.onerror = nein; i.src = URL.createObjectURL(file); }); }
 async function fotoSpeichern(file){ const k = D.aktuell + "_" + Date.now(); await idbPut(k, await verkleinern(file)); return k; }
 let kameraFuer = null;
+// Kamera im Tool: einmal erlauben, danach öffnet „Foto“ sofort den Sucher
+let CAM = {strom:null, fertig:null, aus:null};
+async function kameraAuf(fertig, ersatzInput){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || location.protocol === "file:") { ersatzInput.value = ""; ersatzInput.click(); return; }
+  try {
+    if (!CAM.strom || !CAM.strom.active) CAM.strom = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
+    clearTimeout(CAM.aus); CAM.fertig = fertig; $("camVideo").srcObject = CAM.strom; $("cam").hidden = false;
+  } catch(e) { ersatzInput.value = ""; ersatzInput.click(); }
+}
+function kameraZu(){ $("cam").hidden = true; clearTimeout(CAM.aus); CAM.aus = setTimeout(() => { if (CAM.strom) { CAM.strom.getTracks().forEach(x => x.stop()); CAM.strom = null; } }, 120000); }
+$("camZu").onclick = kameraZu;
+$("camAus").onclick = async () => { const v = $("camVideo"); if (!v.videoWidth) return;
+  const m = 1600, f = Math.min(1, m / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  const k = D.aktuell + "_" + Date.now(); await idbPut(k, c.toDataURL("image/jpeg", 0.72)); const cb = CAM.fertig; kameraZu(); startPruefen(); if (cb) cb(k); };
 $("kamera").addEventListener("change", async e => { const f = e.target.files[0]; if (!f || !kameraFuer) return; status("Foto wird gespeichert …");
   try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
 $("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
@@ -579,7 +606,12 @@ function unterschrift(){
 }
 
 $("allesOk").onclick = () => { if (reiter==="abschluss" || reiter==="start") return; const s = S(); tabListe(reiter).forEach(p => { if (s.w[p[0]] && s.w[p[0]].s!=="nz") return; delete s.w[p[0]]; }); speichern(); alles(); status("Reiter auf ok gesetzt (Mängel bleiben)."); };
-$("weiter").onclick = () => { const r = TABS.map(x => x[0]); const i = r.indexOf(reiter); if (i < r.length - 1) { reiter = r[i+1]; alles(); $("liste").scrollTop = 0; } else $("export").click(); };
+function schrittIndex(){ return TABS.findIndex(x => x[0] === reiter); }
+function weiterText(){ const i = schrittIndex(); $("weiter").textContent = i < TABS.length - 1 ? "Weiter: " + TABS[i+1][1] : "Sichern ✓"; $("zurueck").disabled = i === 0; }
+$("weiter").onclick = () => { const s = S(), i = schrittIndex(); $("suche").value = "";
+  if (i < TABS.length - 1) { (s.erledigt = s.erledigt || {})[reiter] = true; speichern(); reiter = TABS[i+1][0]; if (reiter === "playland" && !s.play && !(s.erledigt||{}).playland) { /* Playland zeigt Auswahl */ } alles(); $("liste").scrollTop = 0; }
+  else $("export").click(); };
+$("zurueck").onclick = () => { const i = schrittIndex(); if (i > 0) { reiter = TABS[i-1][0]; $("suche").value = ""; alles(); $("liste").scrollTop = 0; } };
 function pflichtFehlt(s){
   const f = [];
   if (!(s.standort||"").trim()) f.push("Standort");
@@ -656,7 +688,7 @@ $("toolNotiz").onclick = () => { const n = prompt("Notiz zur Verbesserung des To
   const s = S(); (s.toolNotizen = s.toolNotizen || []).push({zeit:new Date().toISOString(), reiter, text:n.trim()}); speichern(); status("Tool-Notiz gespeichert (" + s.toolNotizen.length + ")."); };
 function bannerZeigen(){ const b = $("fotoBanner"); b.hidden = !FOTO_BEREIT; if (!FOTO_BEREIT && RAUM) { RAUM = null; listeZeichnen(); }
   $("raeume").innerHTML = RAEUME.filter(([k]) => k !== "play" || S().play).map(([k,n]) => `<button type="button" data-raum="${k}" class="${RAUM===k?"an":""}">${n}</button>`).join(""); if (FOTO_BEREIT) idbGet(FOTO_BEREIT).then(u => { if (u) $("fbBild").src = u; }); }
-$("mangelNeu").onclick = () => { $("smKamera").value = ""; $("smKamera").click(); };
+$("mangelNeu").onclick = () => kameraAuf(k => { FOTO_BEREIT = k; bannerZeigen(); status("Foto bereit – Raum oder Suche wählen, dann Mangel oder Foto antippen."); }, $("smKamera"));
 $("smKamera").onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { FOTO_BEREIT = await fotoSpeichern(f); bannerZeigen(); status("Foto bereit – Punkt suchen und Mangel oder Foto antippen."); $("suche").focus(); } catch(err) { status("Foto konnte nicht gespeichert werden."); } };
 $("raeume").onclick = e => { const r = e.target.closest("[data-raum]"); if (!r) return; RAUM = RAUM === r.dataset.raum ? null : r.dataset.raum; $("suche").value = ""; bannerZeigen(); listeZeichnen(); $("liste").scrollTop = 0; };
@@ -664,7 +696,7 @@ $("fbWeg").onclick = () => { FOTO_BEREIT = null; bannerZeigen(); status("Foto ve
 $("fbSpaeter").onclick = () => { const s = S(); (s.offen = s.offen || []).push({foto:FOTO_BEREIT, notiz:($("suche").value||"").trim(), zeit:Date.now()}); FOTO_BEREIT = null; bannerZeigen(); speichern(); navZeichnen(); status("Gemerkt – im Abschluss unter „Noch zuordnen“."); };
 // Zuordnen im Abschluss: Foto wird wieder „bereit“, dann Punkt in der Liste antippen
 $("liste").addEventListener("click", e => { const z = e.target.closest("[data-zuordnen]"); if (!z) return; const s = S(), o = s.offen.splice(+z.dataset.zuordnen, 1)[0];
-  FOTO_BEREIT = o.foto || null; speichern(); reiter = "rundgang"; $("suche").value = o.notiz || ""; alles(); bannerZeigen(); status("Punkt suchen und Mangel oder Foto antippen."); });
+  FOTO_BEREIT = o.foto || null; speichern(); reiter = "r_allg"; $("suche").value = o.notiz || ""; alles(); bannerZeigen(); status("Punkt suchen und Mangel oder Foto antippen."); });
 function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s.w[id] || (s.w[id] = {s:"ok"}); (v.fotos = v.fotos || []).push(FOTO_BEREIT); FOTO_BEREIT = null; bannerZeigen(); speichern(); return true; }
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
@@ -676,10 +708,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 $("aktualisieren").onclick = async () => { status("Lade neueste Version …");
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); } catch(e) {}
   location.reload(); };
-function uhr(){ const s = S(), sek = Math.max(0, Math.floor((Date.now() - (s.start || Date.now())) / 1000)), m = Math.floor(sek / 60), ziel = s.play ? 60 : 45;
+function startPruefen(){ const s = S(); if (!s.start || Date.now() - s.start > 8 * 3600e3) { s.start = Date.now(); speichern(); } }
+["f_standort","f_teil"].forEach(k => $(k).addEventListener("input", startPruefen));
+function uhr(){ const s = S(); if (!s.start || Date.now() - s.start > 8 * 3600e3) { $("uhr").textContent = "0:00 / " + (s.play ? 60 : 45); $("uhr").className = ""; return; } const sek = Math.max(0, Math.floor((Date.now() - (s.start || Date.now())) / 1000)), m = Math.floor(sek / 60), ziel = s.play ? 60 : 45;
   $("uhr").textContent = m + ":" + String(sek % 60).padStart(2, "0") + " / " + ziel; $("uhr").className = m >= ziel ? "drueber" : (m >= ziel - 5 ? "knapp" : ""); }
 setInterval(uhr, 1000); uhr();
-function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); }
+function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); weiterText(); }
 alles();
 setTimeout(nachsenden, 2000);
 </script>
