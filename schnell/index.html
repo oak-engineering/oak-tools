@@ -375,22 +375,39 @@ const FRIST = {"as_4.01":"BMA: Inspektion vierteljährlich, Wartung jährlich (D
 const KACHELN = [["Fluchtweg / Notausgang verstellt","as_5.08","Fluchtweg verstellt"],["Notausgang verschlossen","as_5.08","Notausgang verschlossen"],["Brandschutztür verkeilt / defekt","as_5.07","Brandschutztür verkeilt bzw. schließt nicht"],["Feuerlöscher fehlt / Prüfung abgelaufen","as_4.06",""],["Feuerlöscher nicht gekennzeichnet / verstellt","as_5.12",""],["Fluchtwegschild / Notleuchte","as_5.17",""],["Flucht- und Rettungsplan fehlt","as_5.06","Hängt nicht aus"],["Leiter / Tritt ungeprüft oder defekt","as_4.13","Leiter ohne Prüfkennzeichnung"],["Hubwagen ohne Prüfung","as_4.14","Hubwagen ohne Prüfplakette"],["Hubwagen defekt","as_7.11",""],["Lager unordentlich / Ware am Boden","as_1.14","Material am Boden, Verkehrsweg eingeengt"],["Regal überladen / Lastschild","as_7.01",""],["Stolperstelle / Boden beschädigt","as_1.17",""],["Kanister / Chemie falsch gelagert","as_9.03","Gefahrstoffe ohne Auffangwanne bzw. neben Lebensmitteln"],["Betriebsanweisung Gefahrstoff fehlt","as_9.02",""],["Steckdose defekt","as_1.20",""],["Kabel beschädigt","as_1.21",""],["Gerät ohne Prüfplakette","as_4.10",""],["Schaltschrank offen / zugestellt","as_1.24",""],["Tür / Tor defekt","as_1.25",""],["Beleuchtung defekt","as_1.19",""],["Kühlraum: Notöffner defekt","as_7.05",""],["Kühlraum / Verdampfer vereist","as_7.08","Verdampfer vereist"],["CO2-Flaschen nicht gesichert","as_8.04","Flaschen nicht gegen Umfallen gesichert"],["CO2-Warnanlage / Kennzeichnung","as_8.02",""],["Erste Hilfe unvollständig","am_7.05",""],["Hautschutzplan fehlt","am_4.02",""],["Sozialraum zugestellt","as_3.01","Sozialraum als Lager genutzt"],["Müllbereich","as_11.01",""],["Dach / Absturzsicherung","as_2.08",""],["Messer / Schneidgeräte","as_12.05",""],["Gemüseschneider","as_12.09",""],["Fritteuse (BK)","as_14.01",""],["Grill / Toaster (BK)","as_15.03",""]];
 // Räume für die Zuordnung vor Ort (Lumiform-Nummer -> wo man es sieht)
 const RAEUME = [["kueche","Küche"],["lager","Lager / Kühlraum"],["technik","Technik / CO2"],["sozial","Sozialräume / WC"],["aussen","Außen / Müll / Dach"],["brand","Brandschutz / Fluchtwege"],["buero","Büro / Ordner"],["erste","Erste Hilfe / Hautschutz"],["allg","Allgemein"],["play","Playland"]];
+const RAUM_FEST = {
+ // Prüfungen, die am Objekt (Plakette/Aufkleber) sichtbar sind
+ "as_4.02":"brand","as_4.04":"brand","as_4.06":"brand","as_4.08":"brand","as_4.05":"kueche","as_4.07":"kueche","as_4.09":"kueche","as_4.10":"kueche",
+ "as_4.13":"lager","as_4.14":"lager","as_4.03":"technik","as_4.11":"technik","as_4.15":"technik","as_4.16":"technik","as_4.17":"technik",
+ "as_4.12":"aussen","as_4.18":"aussen","as_4.21":"aussen","as_4.19":"allg","as_4.20":"allg",
+ // Aushänge / sichtbar im Betrieb
+ "as_5.06":"brand","as_8.06":"technik","as_10.03":"kueche","as_1.12":"allg","as_1.13":"brand","as_12.08":"kueche","as_9.02":"buero",
+ // AM: beobachtbar
+ "am_2.01":"kueche","am_2.02":"allg","am_2.03":"allg","am_3.01":"kueche","am_3.02":"allg","am_4.01":"erste","am_4.02":"erste","am_4.03":"erste","am_4.04":"kueche","am_4.05":"kueche",
+ "am_6.01":"aussen","am_6.02":"erste","am_7.05":"erste","am_7.06":"erste"};
 function raumVon(id){
+  if (RAUM_FEST[id]) return RAUM_FEST[id];
   const [b, nr] = id.split("_"); const [k, n] = nr.split(".").map(Number);
   if (b === "pi" || b === "po") return "play";
-  if (b === "am") return (k === 4 || k === 7) ? "erste" : "buero";
-  if ([12,13,14,15].includes(k)) return [6,8].includes(n) && k === 12 ? "buero" : "kueche";
+  if (b === "am") return "buero";
+  if ([12,13,14,15].includes(k)) return k === 12 && n === 6 ? "buero" : "kueche";
   if (k === 7) return n === 13 ? "buero" : "lager";
-  if (k === 8) return [6,9].includes(n) ? "buero" : "technik";
+  if (k === 8) return n === 9 ? "buero" : "technik";
   if (k === 6) return "technik";
   if (k === 3) return "sozial";
   if (k === 2 || k === 11) return "aussen";
   if (k === 4) return "buero";
-  if (k === 5) return n <= 6 ? "buero" : "brand";
-  if (k === 9) return n === 3 || n === 5 ? "lager" : "buero";
-  if (k === 10) return n === 2 ? "sozial" : (n === 3 ? "buero" : "allg");
-  if (k === 1) { if ([22,23].includes(n)) return "sozial"; if (n === 14) return "lager"; if ([17,20,21].includes(n)) return "kueche"; if (n === 24) return "technik"; if ([13,19].includes(n)) return "brand"; if ([15,16,18,25,26].includes(n)) return "allg"; return "buero"; }
+  if (k === 5) return n <= 5 ? "buero" : "brand";
+  if (k === 9) return [3,5,6].includes(n) ? "lager" : "buero";
+  if (k === 10) return n === 2 ? "sozial" : "allg";
+  if (k === 1) { if ([22,23].includes(n)) return "sozial"; if (n === 14) return "lager"; if ([17,20,21].includes(n)) return "kueche"; if (n === 24) return "technik"; if (n === 19) return "brand"; if ([15,16,18,25,26].includes(n)) return "allg"; return "buero"; }
   return "allg"; }
+// Zusammengefasste Karten im Ordner: eine Zeile „alles ok“, bei Abweichung aufklappen
+const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02","as_1.03"]], ["Pflichtenübertragung", ["as_1.05"]], ["GBU (vorhanden, bearbeitet, aktuell, Wirksamkeit)", ["as_1.06","as_1.07","as_1.08","as_1.09"]],
+  ["Unterweisungen + Betriebsanweisungen", ["as_1.10","as_1.11","as_5.03","as_7.13","as_8.09","as_9.04","as_12.06"]], ["Brandschutzhelfer + Übungen", ["as_5.01","as_5.02","as_5.04","as_5.05"]],
+  ["Gefahrstoffverzeichnis + SDB", ["as_9.01","as_9.02"]], ["AM: Ersthelfer + Verbandbuch", ["am_7.01","am_7.02","am_7.03","am_7.04"]], ["AM: Vorsorge", ["am_9.01","am_9.02","am_9.03"]],
+  ["AM: Mutterschutz / Jugendliche", ["am_8.01","am_8.02"]], ["AM: Arbeitsorganisation (Alleinarbeit, Schicht, Belastung)", ["am_1.01","am_5.01","am_5.02","am_5.03","am_5.04","am_5.05","am_5.06","am_5.07","am_5.08","am_5.09"]]];
+const KARTE_VON = {}; KARTEN.forEach(([n, ids], i) => ids.forEach(id => KARTE_VON[id] = i));
 let RAUM = null;
 // Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
 const RUND = ["kueche","lager","technik","sozial","aussen","brand","erste","allg"];
@@ -398,12 +415,12 @@ const TABS = [["start","1 Start"],["ordner","2 Ordner"], ...RUND.map((r, i) => [
 function tabVon(id){ const r = raumVon(id); return r === "play" ? "playland" : (r === "buero" ? "ordner" : "r_" + r); }
 function gruppe(id){ return (id.startsWith("am_") ? "AM · " : "") + PUNKTE[id].h; }
 function tabListe(tb){ const alle = BEREICHE.filter(b => b[0] !== "playland").flatMap(b => b[2]);
-  if (tb === "ordner") return alle.filter(p => tabVon(p[0]) === "ordner");
+  if (tb === "ordner") { const o = alle.filter(p => tabVon(p[0]) === "ordner"); return [...KARTEN.flatMap(([, ids]) => ids.map(id => o.find(p => p[0] === id)).filter(Boolean)), ...o.filter(p => KARTE_VON[p[0]] === undefined)]; }
   if (tb.startsWith("r_")) return alle.filter(p => tabVon(p[0]) === tb);
   if (tb === "playland") return BEREICHE.find(b => b[0] === "playland")[2];
   return []; }
 const NV = [["aufzug", "Aufzug", "AS 4.20"], ["muell", "Müllpresse", "AS 4.21"], ["gas", "Flüssiggas", "AS 4.12"], ["dach", "Dachaufstieg", "AS 2.05 2.06 2.07 2.08 4.18"], ["bulk", "CO2-Bulk", "AS 8.08"], ["tank", "CO2-Tank", "AS 8.05"], ["klima", "Klimaanlage", "AS 4.15"], ["ansul", "Ansul", "AS 4.05"], ["schank", "Schankanlage", "AS 4.03 8.07"], ["kuehl", "Kühlzelle", "AS 7.05 7.06 7.07 7.08 7.09 7.10"], ["schneider", "Gemüseschneider", "AS 12.09"], ["dusche", "Duschen", "AS 3.09"], ["hubwagen", "Hubwagen", "AS 4.14 7.11"], ["strahler", "Flüssigkeitsstrahler", "AS 4.19"]];
-const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}));
+const PUNKTE = {}, PUNKTE_P = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => { PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}; PUNKTE_P[p[0]] = p; }));
 const KEY = "oak_schnellbegehung_v1";
 let D = {aktuell:null, st:{}};
 try { D = JSON.parse(localStorage.getItem(KEY)) || D; } catch(e) {}
@@ -532,6 +549,18 @@ function listeZeichnen(){
     if (reiter === "r_aussen" || reiter === "r_technik") { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
       kopf += `<details class="nv"${s.nvOffen?" open":""}><summary>Nicht vorhanden (setzt n. z.)${nvAn.length ? ": " + esc(nvAn.join(", ")) : " – antippen zum Öffnen"}</summary><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></details>`; }
   }
+  if (reiter === "ordner" && !q) {
+    const offenK = s.kartenOffen || {}; let html = "", gesehen = new Set();
+    liste.forEach(p => { const ki = KARTE_VON[p[0]];
+      if (ki === undefined) { html += zeile(p, s); return; }
+      if (gesehen.has(ki)) return; gesehen.add(ki);
+      const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || s.w[id].frage || (s.w[id].fotos||[]).length));
+      const auf = offenK[ki] || abw.length;
+      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}"><div><div class="t">${esc(KARTEN[ki][0])}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
+        <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "einzeln / Mangel"}</button></div></div>`;
+      if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
+    L.innerHTML = kopf + html; fotoKnoepfe(); return;
+  }
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
     const h_ = q ? PUNKTE[id].h : gruppe(id), gp = (s.gep||{})[h_];
     const trenner = (i===0 || (q ? PUNKTE[liste[i-1][0]].h : gruppe(liste[i-1][0]))!==h_) ? `<div class="trenner abschnitt" data-anker="${esc(h_)}"><span>${esc(h_)}</span></div>` : "";
@@ -541,6 +570,10 @@ function listeZeichnen(){
 $("liste").addEventListener("click", e => {
   const sm = e.target.closest("details.nv summary");
   if (sm) { S().nvOffen = !sm.parentNode.open; speichern(); return; }
+  const ka = e.target.closest("[data-karte-auf]");
+  if (ka) { const s = S(); s.kartenOffen = s.kartenOffen || {}; const k = ka.dataset.karteAuf; s.kartenOffen[k] = !s.kartenOffen[k]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
+  const kk = e.target.closest("[data-karte]");
+  if (kk) { const s = S(), ki = +kk.dataset.karte; KARTEN[ki][1].forEach(id => { const v = s.w[id]; if (!v) return; if ((v.fotos||[]).length || v.frage) { v.s = "ok"; } else delete s.w[id]; }); if (s.kartenOffen) s.kartenOffen[ki] = false; speichern(); navZeichnen(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
   const gb = e.target.closest("[data-gep]");
   if (gb) { const s = S(); s.gep = s.gep || {}; s.gep[gb.dataset.gep] = !s.gep[gb.dataset.gep]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
   const ab = e.target.closest("[data-abschnitt]");
