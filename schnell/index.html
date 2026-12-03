@@ -66,6 +66,29 @@ details.nv .nvwahl{margin-top:8px}
 .pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
 #f_teil.fehlt{border-color:var(--rot);background:var(--rot-h)}
 #liste > *{flex:none}
+details.akk{border:1px solid var(--linie);border-radius:9px;background:var(--flaeche)}
+details.akk>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;cursor:pointer;font-weight:600}
+details.akk>summary::-webkit-details-marker{display:none}
+details.akk>summary .zahl{font-weight:500;font-size:12.5px;color:var(--grau)}
+details.akk>summary .zahl b{color:var(--orange)}
+details.akk>summary::after{content:"▸";color:var(--gruen);font-size:18px;grid-column:2;grid-row:1}
+details.akk[open]>summary::after{content:"▾"}
+details.akk>summary span:first-child{grid-column:1;grid-row:1}
+details.akk>summary .zahl{grid-column:1}
+details.akk .inhalt{display:flex;flex-direction:column;gap:6px;padding:0 6px 8px}
+.p .erkl{font-size:12px;color:var(--grau);font-style:italic;margin-top:2px}
+.wahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wahl button{min-height:40px;border:1px solid var(--linie);border-radius:9px;background:var(--flaeche);font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+.wahl button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
+#sigVoll{position:fixed;inset:0;z-index:70;background:#fff;display:grid;grid-template-rows:auto 1fr auto}
+#sigVoll[hidden]{display:none}
+#sigVoll .kopfz{padding:10px 14px;font-size:14px;color:var(--grau)}
+#sigVoll canvas{width:100%;height:100%;border:0;border-top:1px dashed var(--grau);border-bottom:1px dashed var(--grau);border-radius:0;background:#fff}
+#sigVoll .fussz{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+#sigVoll .fussz button{height:48px;border:1px solid var(--gruen);border-radius:10px;background:#fff;color:var(--gruen);font:500 15px inherit;font-family:inherit}
+#sigVoll .fussz .haupt{background:var(--gruen);color:#fff}
+#sigVorschau{width:100%;height:120px;border:1px dashed var(--grau);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--grau);cursor:pointer;font-size:15px}
+#sigVorschau img{max-width:100%;max-height:100%}
 .kern{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--rot-h);color:var(--rot);font-size:11.5px;font-weight:600;vertical-align:middle}
 .p.istkern{border-left:4px solid var(--rot)}
 #cam{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:1fr auto}
@@ -148,6 +171,7 @@ footer .haupt{background:var(--gruen);color:#fff}
   <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
   <div id="fotoBanner" hidden><img id="fbBild" alt=""><span>Foto bereit: Punkt suchen und dort <b>Mangel</b> oder <b>Foto</b> antippen</span><button type="button" id="fbSpaeter">Später zuordnen</button><button type="button" id="fbWeg">×</button><div class="raeume" id="raeume"></div></div>
   <div id="liste"></div>
+  <div id="sigVoll" hidden><div class="kopfz">Unterschrift Teilnehmer/-in – Handy quer halten</div><canvas id="sigGross"></canvas><div class="fussz"><button type="button" id="sgAbbr">Abbrechen</button><button type="button" id="sgLeer">Löschen</button><button type="button" id="sgOk" class="haupt">Übernehmen</button></div></div>
   <div id="cam" hidden><video id="camVideo" playsinline muted autoplay></video><div class="cam-fuss"><button type="button" id="camZu">Abbrechen</button><button type="button" id="camAus" class="ausl" aria-label="Auslösen"></button><span></span></div></div>
   <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
   <input type="file" accept="image/*" capture="environment" id="smKamera" hidden>
@@ -411,6 +435,7 @@ const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02"
   ["AM: Mutterschutz / Jugendliche", ["am_8.01","am_8.02"]], ["AM: Arbeitsorganisation (Alleinarbeit, Schicht, Belastung)", ["am_1.01","am_5.01","am_5.02","am_5.03","am_5.04","am_5.05","am_5.06","am_5.07","am_5.08","am_5.09"]]];
 const KARTE_VON = {}; KARTEN.forEach(([n, ids], i) => ids.forEach(id => KARTE_VON[id] = i));
 let RAUM = null;
+const ERKL = {"as_7.09":"Heizdraht im Türrahmen der Tiefkühlzelle – verhindert, dass die Tür festfriert.","as_7.10":"Druckausgleichsventil an der Tiefkühlzelle – lässt Luft nach, damit die Tür nach dem Schließen wieder aufgeht.","as_7.08":"Verdampfer = Kühlgerät mit Lüfter an der Decke der Kühlzelle; darf nicht vereist sein.","as_7.05":"Notöffner = Knauf/Hebel innen an der Kühlzellentür zum Öffnen von innen.","as_7.06":"Notöffner innen leuchtend/gut sichtbar gekennzeichnet?","as_4.12":"Flüssiggastank = Propan-/LPG-Tank für Gasgeräte (meist außen). NICHT der CO2-Tank.","as_8.05":"CO2-/N2-Tank = Druckbehälter für Kohlensäure/Stickstoff der Getränkeanlage.","as_8.08":"Bulk = großer stehender Flüssig-CO2-Tank (z. B. Nippon Gases, Carbo), wird von außen befüllt.","as_8.07":"Schankanlage = Zapfanlage für Getränke (Postmix/Bier) mit CO2-Druck.","as_4.03":"Schankanlage = Getränke-Zapfanlage mit CO2.","as_6.01":"HAR = Hausanschlussraum (Strom-, Gas-, Wasseranschluss des Gebäudes).","as_6.02":"Absperrhähne für Gas/Wasser im HAR erreichbar, nicht zugestellt.","as_4.05":"Ansul = automatische Fettbrand-Löschanlage über Fritteusen/Grill (Düsen in der Haube, Behälter im Schrank).","as_4.07":"Stationäre Löscheinrichtung = fest eingebaute Löschanlage (z. B. Ansul).","as_4.01":"Entrauchung (RWA) = Rauchabzug/Fenster, die im Brandfall öffnen; BMA = Brandmeldeanlage mit Meldern und Zentrale.","as_4.02":"Feststellanlage = Haftmagnet + Rauchmelder, der Brandschutztüren offen hält und im Brandfall schließt.","as_4.19":"Flüssigkeitsstrahler = Hochdruckreiniger bzw. Dampfstrahler.","as_4.16":"Lüftungsanlage (Zu-/Abluft), meist Wartungsaufkleber am Gerät.","as_4.17":"Kälteanlage = Kühlaggregat der Kühlzellen (oft außen/Dach).","as_4.18":"Ausstiegsleiter = fest montierte Leiter zum Dach/Dachluke.","as_5.15":"Wand-/Deckendurchführungen von Kabeln/Rohren mit Brandschott verschlossen.","as_5.16":"Kabelbündel mit Brandschutzanstrich (meist in Technik-/Kabelschächten).","as_12.01":"Bodenabläufe mit Abdeckung/Rost, keine Stolperstellen.","as_13.03":"Mobile Geräte (auf Rollen) gegen Wegrollen/Kippen gesichert.","as_13.04":"Gasleitungen zu den Geräten fest verlegt, Schläuche nicht geknickt/beschädigt.","as_13.05":"Haube über Fritteuse/Grill mit Fettfangfiltern und Fettauffangrinne.","as_1.24":"Elektro-Verteiler/Sicherungskasten geschlossen und frei zugänglich.","as_5.17":"Grüne Rettungszeichen über Notausgängen, beleuchtet/nachleuchtend.","as_7.04":"Lampen in Kühl-/Lagerräumen mit Schutzglas/-korb.","as_8.10":"Warnschild „CO2 – Erstickungsgefahr“ an Räumen mit CO2-Flaschen/Tank.","as_1.26":"Playlandbetreuung: Kontrolle/Sauberkeit des Spielbereichs geregelt.","as_14.02":"Löscheinrichtung an der Fritteuse (z. B. Ansul-Düse).","as_14.05":"Max./Min.-Markierung für den Fettstand in der Fritteuse."};
 // Kernpunkte: immer wirklich ansehen (risikoorientiert, Nik 03.12.)
 const KERN = new Set(["as_1.04","as_1.06","as_1.07","as_1.08","as_1.09","as_1.10","as_1.11","as_1.18","as_1.20","as_1.21","as_1.24","as_4.06","as_4.10","as_4.11","as_5.08","as_5.10","as_5.11","as_5.12","as_5.13","as_5.17","as_7.05","as_7.06","as_8.01","as_8.02","as_8.04","as_8.08"]);
 // Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
@@ -490,7 +515,7 @@ function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].
     const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
     const frage = v.frage ? `<div class="det" style="grid-template-columns:1fr"><label>Bitte prüfen (Rückfrage, kommt NICHT ins Protokoll)<textarea data-feld="frageText" data-id="${id}" placeholder="z. B. Prüfung 05/24 – reicht das?">${esc(v.frageText)}</textarea></label></div>` : "";
     const nf = (v.fotos||[]).length;
-    return `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}</div>${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
+    return `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}</div>${ERKL[id] ? `<div class="erkl">${esc(ERKL[id])}</div>` : ""}${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
       <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="fr${v.frage?" an":""}" data-frage="${id}" title="Bitte prüfen (Rückfrage)">?</button><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}${frage}</div>`; }
 function fotoZeilen(arten){ const s = S(); return arten.map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("") + `<input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>`; }
 function fotoKnoepfe(){ const s = S(); let ziel = null;
@@ -519,16 +544,21 @@ function listeZeichnen(){
       + `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
+         <div class="feld" style="font-size:12px;color:var(--grau)">Nicht vorhanden (setzt alle zugehörigen Fragen auf n. z.)<div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></div>
+         <div class="feld" style="font-size:12px;color:var(--grau)">Gesamteindruck<div class="wahl" data-wahl="eindruck">${["sehr gut","gut","befriedigend","mangelhaft"].map(x => `<button type="button" data-w="${x}" class="${s.eindruck===x?"an":""}">${x}</button>`).join("")}</div></div>
+         <div class="feld" style="font-size:12px;color:var(--grau)">Mitarbeitende<div class="wahl" data-wahl="hilfe">${["sehr hilfsbereit","hilfsbereit","wenig Zeit","ohne Begleitung"].map(x => `<button type="button" data-w="${x}" class="${s.hilfe===x?"an":""}">${x}</button>`).join("")}</div></div>
+         <div class="feld" style="font-size:12px;color:var(--grau)">Verständigung<div class="wahl" data-wahl="sprache" style="grid-template-columns:1fr 1fr">${["problemlos","Verständigungsschwierigkeiten"].map(x => `<button type="button" data-w="${x}" class="${s.sprache===x?"an":""}">${x}</button>`).join("")}</div></div>
          <label class="feld" style="font-size:12px;color:var(--grau)">Ende der Begehung (Uhrzeit, Pflicht)<input id="endeZeit" type="time" value="${esc(s.endeZeit||"")}" style="height:44px;font-size:18px;max-width:180px"></label>
          <div class="pflicht" id="pflichtHinweis"></div>
-         <div class="abschluss"><label>Unterschrift Teilnehmer/-in (Pflicht)<canvas id="sig"></canvas></label>
+         <div class="abschluss"><label>Unterschrift Teilnehmer/-in (Pflicht) – antippen, dann quer unterschreiben<div id="sigVorschau">${s.sig ? `<img src="${s.sig}" alt="Unterschrift">` : "Hier tippen zum Unterschreiben"}</div></label>
          <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
            ${fotoZeilen([["fotosAllg","Allgemein"]])}
-           <button type="button" id="sigLeer" style="height:40px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:inherit;cursor:pointer">Unterschrift löschen</button><span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
+  <span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
     $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
     $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
     $("endeZeit").oninput = e => { s.endeZeit = e.target.value; speichern(); pflichtZeigen(); };
-    unterschrift();
+    $("sigVorschau").onclick = sigVollAuf;
+    document.querySelectorAll("[data-wahl]").forEach(g => g.onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; s[g.dataset.wahl] = s[g.dataset.wahl] === b.dataset.w ? "" : b.dataset.w; speichern(); g.querySelectorAll("button").forEach(x => x.classList.toggle("an", x.dataset.w === s[g.dataset.wahl])); });
     fotoKnoepfe();
     return;
   }
@@ -568,12 +598,21 @@ function listeZeichnen(){
       if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
     L.innerHTML = kopf + html; fotoKnoepfe(); return;
   }
+  if (!q && (reiter.startsWith("r_") || reiter === "playland")) {
+    const gr = []; liste.forEach(p => { const g = gruppe(p[0]); if (!gr.length || gr[gr.length-1][0] !== g) gr.push([g, []]); gr[gr.length-1][1].push(p); });
+    const offen = s.akkOffen || {};
+    L.innerHTML = kopf + gr.map(([g, ps]) => { const key = reiter + "|" + g, mg = ps.filter(p => s.w[p[0]] && ["m","k"].includes(s.w[p[0]].s)).length, kern = ps.some(p => KERN.has(p[0]));
+      const auf = gr.length === 1 || offen[key] || mg;
+      return `<details class="akk" data-akk="${esc(key)}"${auf ? " open" : ""}><summary><span>${esc(({"1 Organisation":"Allgemein (Boden, Elektro)","4 Prüfungen (Nachweise)":"Prüfungen (Plakette am Gerät)"})[g] || g.replace(/^\d+ /, ""))}${kern ? '<span class="kern">Kernpunkt</span>' : ""}</span><span class="zahl">${ps.length} ${ps.length===1?"Punkt":"Punkte"}${mg ? ` · <b>${mg} Mangel</b>` : " · alles ok"}</span></summary><div class="inhalt">${ps.map(p => zeile(p, s)).join("")}</div></details>`; }).join("");
+    return;
+  }
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
     const h_ = q ? PUNKTE[id].h : gruppe(id), gp = (s.gep||{})[h_];
     const trenner = (i===0 || (q ? PUNKTE[liste[i-1][0]].h : gruppe(liste[i-1][0]))!==h_) ? `<div class="trenner abschnitt" data-anker="${esc(h_)}"><span>${esc(h_)}</span></div>` : "";
     return trenner + zeile(p, s); }).join("");
   if (reiter === "ordner" && !q) fotoKnoepfe();
 }
+$("liste").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.akk")) return; const s = S(); s.akkOffen = s.akkOffen || {}; s.akkOffen[d.dataset.akk] = d.open; speichern(); }, true);
 $("liste").addEventListener("click", e => {
   const sm = e.target.closest("details.nv summary");
   if (sm) { S().nvOffen = !sm.parentNode.open; speichern(); return; }
@@ -634,6 +673,28 @@ $("kamera").addEventListener("change", async e => { const f = e.target.files[0];
   try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
 $("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
 
+// Unterschrift im Vollbild (quer), danach als Bild in der Vorschau
+let SG = null;
+async function sigVollAuf(){
+  const v = $("sigVoll"); v.hidden = false;
+  try { await v.requestFullscreen(); await screen.orientation.lock("landscape"); } catch(e) {}
+  setTimeout(sigVorbereiten, 350);
+}
+function sigVorbereiten(){
+  const c = $("sigGross"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1, ctx = c.getContext("2d");
+  c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10233f";
+  ctx.clearRect(0, 0, r.width, r.height); SG = {ctx, leer:true};
+  let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
+  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); };
+  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; SG.leer = false; };
+  c.onpointerup = c.onpointercancel = () => { an = false; };
+}
+async function sigVollZu(){ $("sigVoll").hidden = true; try { screen.orientation.unlock(); } catch(e) {} try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {} }
+$("sgAbbr").onclick = sigVollZu;
+$("sgLeer").onclick = sigVorbereiten;
+$("sgOk").onclick = async () => { if (SG && !SG.leer) { const c = $("sigGross"), z = document.createElement("canvas"); z.width = 900; z.height = Math.round(900 * c.height / c.width);
+    z.getContext("2d").drawImage(c, 0, 0, z.width, z.height); S().sig = z.toDataURL("image/png"); speichern(); }
+  await sigVollZu(); listeZeichnen(); pflichtZeigen(); };
 function unterschrift(){
   const c = $("sig"), ctx = c.getContext("2d"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
   c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#10233f";
@@ -706,6 +767,7 @@ async function nachsenden(){
   }
 }
 window.addEventListener("online", nachsenden);
+function naechste(meldung){ neu(); reiter = "start"; $("suche").value = ""; alles(); $("liste").scrollTop = 0; status(meldung + " – neue Begehung bereit."); }
 $("export").onclick = async () => {
   const s = S(); const fehlt = pflichtFehlt(s);
   if (fehlt.length) { reiter = fehlt.every(x => /Unterschrift|Endzeit/.test(x)) ? "abschluss" : "start"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
@@ -714,15 +776,15 @@ $("export").onclick = async () => {
   status("Wird in den Eingang gesendet …");
   const {name, blob} = await exportDaten(s);
   let erg = "fehler"; try { erg = await inEingang(name, blob); } catch(e) {}
-  if (erg === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); status("Im Eingang: " + name); return; }
-  if (erg !== "keinzugang") { s.uploadOffen = true; speichern(); status("Kein Netz – wird automatisch nachgesendet, sobald Netz da ist. Daten bleiben im Gerät."); return; }
+  if (erg === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); naechste("Im Eingang: " + name); return; }
+  if (erg !== "keinzugang") { s.uploadOffen = true; speichern(); naechste("Kein Netz – wird automatisch nachgesendet, sobald Netz da ist. Daten bleiben im Gerät."); return; }
   status("Nicht angemeldet: einmal in der App Festhalten anmelden, dann geht es direkt in den Eingang. Jetzt per Teilen …");
   const datei = new File([blob], name, {type:"application/json"});
   if (navigator.canShare && navigator.canShare({files:[datei]})) {
-    try { await navigator.share({files:[datei], title:name}); status("Geteilt: " + name + " – am besten in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
+    try { await navigator.share({files:[datei], title:name}); naechste("Geteilt: " + name + " – am besten in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  status("Gesichert in Downloads: " + name);
+  naechste("Gesichert in Downloads: " + name);
 };
 // ---------- Foto zuerst: Foto aufnehmen, dann in der normalen Liste den Punkt antippen (ein Weg, ohne KI) ----------
 let FOTO_BEREIT = null;
