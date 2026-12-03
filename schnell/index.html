@@ -84,8 +84,10 @@ footer .haupt{background:var(--gruen);color:#fff}
     <b>Schnellbegehung</b>
     <select id="standortWahl" title="Gespeicherte Standorte"></select>
     <span id="uhr">00:00</span>
+    <button id="laden" type="button" title="Gesicherte Begehung (JSON) wieder einlesen">Laden</button>
     <button id="neu" type="button">Neuer Standort</button>
   </header>
+  <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
   <div class="kopf">
     <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
     <input id="f_lf" placeholder="LF-Nr. #1571">
@@ -317,6 +319,28 @@ function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forE
 ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
 function standortListe(){ $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
 $("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
+// Gesicherte Begehung (Export „Sichern / Teilen“) wieder einlesen: legt einen neuen Standort an, Fotos zurück in den Gerätespeicher
+$("laden").onclick = () => $("ladenDatei").click();
+$("ladenDatei").onchange = async e => {
+  const datei = e.target.files[0]; e.target.value = ""; if (!datei) return;
+  try {
+    const d = JSON.parse(await datei.text());
+    if (!d || !d.punkte) throw new Error("keine Schnellbegehung");
+    const {fotos = {}, punkte = {}, werkzeug, version, ...rest} = d;
+    for (const [k, v] of Object.entries(fotos)) if (v) await idbPut(k, v);
+    const w = {};
+    for (const [pid, v] of Object.entries(punkte)) {
+      if (!PUNKTE[pid]) continue;
+      const {titel, lumiform, ...werte} = v;
+      if (werte.mass === PUNKTE[pid].mass) delete werte.mass;
+      w[pid] = werte;
+    }
+    const id = "s" + Date.now();
+    D.st[id] = {standort:"", lf:"", datum:"", teil:"", pos:"", vorjahr:"", bem:"", sig:null, ...rest, w};
+    D.aktuell = id; speichern(); reiter = "abschluss"; alles();
+    status("Geladen: " + (D.st[id].standort || datei.name) + " – " + Object.keys(w).length + " Punkte, " + Object.keys(fotos).length + " Fotos.");
+  } catch(err) { status("Datei nicht lesbar: " + err.message); }
+};
 $("neu").onclick = () => { neu(); reiter = "as"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
 
 function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || PUNKTE[id].b===b) && (v.s==="m"||v.s==="k")).length; }
