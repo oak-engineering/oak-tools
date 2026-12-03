@@ -531,8 +531,9 @@ function listeZeichnen(){
   if (reiter === "start" && !RAUM && !($("suche").value||"").trim()) {
     const lf_ = laeuft(s);
     L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung · Teilnehmer oben eintragen</div><div class="h" style="white-space:normal">Unten „Weiter“ führt durch: 2 Ordner · 3.1–3.8 Rundgang nach Räumen · 4 Playland · 5 Abschluss.</div></div></div>
-      <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>`;
-    fotoKnoepfe(); $("startKnopf").onclick = () => { if (!laeuft(s) || confirm("Startzeit auf jetzt zurücksetzen?")) begehungStarten(); }; return;
+      <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>
+      <button type="button" id="kamModus" style="height:40px;border:1px dashed var(--grau);border-radius:9px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px">${localStorage.getItem("oak_kamera_extern")==="1" ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>`;
+    fotoKnoepfe(); $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", localStorage.getItem("oak_kamera_extern")==="1" ? "0" : "1"); } catch(e) {} listeZeichnen(); }; $("startKnopf").onclick = () => { if (!laeuft(s) || confirm("Startzeit auf jetzt zurücksetzen?")) begehungStarten(); }; return;
   }
   if (reiter === "abschluss" && !RAUM && !($("suche").value||"").trim()) {
     const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
@@ -655,20 +656,32 @@ function verkleinern(file){ return new Promise((ok, nein) => { const i = new Ima
 async function fotoSpeichern(file){ const k = D.aktuell + "_" + Date.now(); await idbPut(k, await verkleinern(file)); return k; }
 let kameraFuer = null;
 // Kamera im Tool: einmal erlauben, danach öffnet „Foto“ sofort den Sucher
-let CAM = {strom:null, fertig:null, aus:null};
+let CAM = {strom:null, fertig:null, ersatz:null, wache:null};
+// Jedes Mal frischer Kamerastrom (wiederverwendete Ströme liefern auf manchen Handys nur Schwarz).
+// Kommt nach 2,5 s kein Bild, automatisch die normale Handy-Kamera öffnen.
+function stromStop(){ if (CAM.strom) { CAM.strom.getTracks().forEach(x => x.stop()); CAM.strom = null; } const v = $("camVideo"); if (v) v.srcObject = null; }
+function aufErsatz(){ stromStop(); $("cam").hidden = true; const i = CAM.ersatz; if (i) { i.value = ""; i.click(); } }
 async function kameraAuf(fertig, ersatzInput){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || location.protocol === "file:") { ersatzInput.value = ""; ersatzInput.click(); return; }
+  CAM.fertig = fertig; CAM.ersatz = ersatzInput;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || location.protocol === "file:" || localStorage.getItem("oak_kamera_extern") === "1") { ersatzInput.value = ""; ersatzInput.click(); return; }
   try {
-    if (!CAM.strom || !CAM.strom.active) CAM.strom = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
-    clearTimeout(CAM.aus); CAM.fertig = fertig; $("camVideo").srcObject = CAM.strom; $("cam").hidden = false;
-  } catch(e) { ersatzInput.value = ""; ersatzInput.click(); }
+    stromStop();
+    CAM.strom = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
+    const v = $("camVideo"); v.srcObject = CAM.strom; $("cam").hidden = false;
+    try { await v.play(); } catch(e) {}
+    clearTimeout(CAM.wache);
+    CAM.wache = setTimeout(() => { if (!$("cam").hidden && (!v.videoWidth || v.readyState < 2)) { status("Kamera zeigte kein Bild – normale Kamera geöffnet."); aufErsatz(); } }, 2500);
+  } catch(e) { aufErsatz(); }
 }
-function kameraZu(){ $("cam").hidden = true; clearTimeout(CAM.aus); CAM.aus = setTimeout(() => { if (CAM.strom) { CAM.strom.getTracks().forEach(x => x.stop()); CAM.strom = null; } }, 120000); }
+function kameraZu(){ clearTimeout(CAM.wache); $("cam").hidden = true; stromStop(); }
+document.addEventListener("visibilitychange", () => { if (document.hidden) kameraZu(); });
 $("camZu").onclick = kameraZu;
-$("camAus").onclick = async () => { const v = $("camVideo"); if (!v.videoWidth) return;
+$("camAus").onclick = async () => { const v = $("camVideo"); if (!v.videoWidth) { aufErsatz(); return; }
   const m = 1600, f = Math.min(1, m / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
   c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-  const k = D.aktuell + "_" + Date.now(); await idbPut(k, c.toDataURL("image/jpeg", 0.72)); const cb = CAM.fertig; kameraZu(); startPruefen(); if (cb) cb(k); };
+  const k = D.aktuell + "_" + Date.now(); await idbPut(k, c.toDataURL("image/jpeg", 0.72)); const cb = CAM.fertig; kameraZu(); if (cb) cb(k); };
+// Ersatz-Kamera (Handy-App): Ergebnis an dieselbe Stelle wie die Tool-Kamera
+["kamera","smKamera","fkKamera"].forEach(id => { const el = document.getElementById(id); if (!el) return; });
 $("kamera").addEventListener("change", async e => { const f = e.target.files[0]; if (!f || !kameraFuer) return; status("Foto wird gespeichert …");
   try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
 $("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
@@ -767,7 +780,7 @@ async function nachsenden(){
   }
 }
 window.addEventListener("online", nachsenden);
-function naechste(meldung){ neu(); reiter = "start"; $("suche").value = ""; alles(); $("liste").scrollTop = 0; status(meldung + " – neue Begehung bereit."); }
+function naechste(meldung){ neu(); uhr(); reiter = "start"; $("suche").value = ""; alles(); $("liste").scrollTop = 0; status(meldung + " – neue Begehung bereit."); }
 $("export").onclick = async () => {
   const s = S(); const fehlt = pflichtFehlt(s);
   if (fehlt.length) { reiter = fehlt.every(x => /Unterschrift|Endzeit/.test(x)) ? "abschluss" : "start"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
