@@ -724,17 +724,22 @@ async function sigVollAuf(){
 function sigVorbereiten(){
   const c = $("sigGross"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1, ctx = c.getContext("2d");
   c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10233f";
-  ctx.clearRect(0, 0, r.width, r.height); SG = {ctx, leer:true};
+  ctx.clearRect(0, 0, r.width, r.height); SG = {ctx, leer:true, striche:[], w:r.width, h:r.height};
   let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
-  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); };
-  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; SG.leer = false; };
+  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); SG.striche.push([[lx, ly]]); };
+  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; SG.leer = false; SG.striche[SG.striche.length-1].push([x, y]); };
   c.onpointerup = c.onpointercancel = () => { an = false; };
 }
 async function sigVollZu(){ $("sigVoll").hidden = true; try { screen.orientation.unlock(); } catch(e) {} try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {} }
 $("sgAbbr").onclick = sigVollZu;
 $("sgLeer").onclick = sigVorbereiten;
 $("sgOk").onclick = async () => { if (SG && !SG.leer) { const c = $("sigGross"), z = document.createElement("canvas"); z.width = 900; z.height = Math.round(900 * c.height / c.width);
-    z.getContext("2d").drawImage(c, 0, 0, z.width, z.height); S().sig = z.toDataURL("image/png"); speichern(); }
+    z.getContext("2d").drawImage(c, 0, 0, z.width, z.height); S().sig = z.toDataURL("image/png");
+    // echte Strichbewegungen (normiert auf die Tintenfläche) – damit Lumiform durchgehende Linien bekommt
+    const alle = SG.striche.flat(); const xs = alle.map(q => q[0]), ys = alle.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+    S().sigStriche = SG.striche.filter(z => z.length > 1).map(z => z.map(([x, y]) => [+((x - x0) / bw).toFixed(4), +((y - y0) / bh).toFixed(4)]));
+    S().sigVerh = +(bw / bh).toFixed(3); speichern(); }
   await sigVollZu(); listeZeichnen(); pflichtZeigen(); };
 function unterschrift(){
   const c = $("sig"), ctx = c.getContext("2d"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
@@ -846,7 +851,7 @@ function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
 window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v22";
+const VERSION = "oak-schnell-v23";
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
