@@ -1,6 +1,6 @@
 /* Service Worker für OAK Schnellbegehung: Die App startet auch im Funkloch. Network-first, Uploads nie abfangen.
    Bei jeder Änderung am Tool die Cache-Version hochzählen. */
-const CACHE = "oak-schnell-v12";
+const CACHE = "oak-schnell-v13";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, {cache:"no-store"}).then(res => {
       if (res && res.ok) { const k = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", k)); }
       return res;
     }).catch(() => caches.match("./index.html").then(t => t || caches.match("./"))));
