@@ -25,7 +25,7 @@ nav button{height:36px;border:1px solid var(--linie);border-radius:18px;backgrou
 nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
 nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
 #liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
-.p{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
 .p.m{border-color:var(--orange);background:var(--orange-h)} .p.k{border-color:var(--rot);background:var(--rot-h)}
 .p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -65,17 +65,39 @@ details.nv .nvwahl{margin-top:8px}
 .pflicht.fehlt{background:var(--rot-h);color:var(--rot);border:1px solid var(--rot)}
 .pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
 #f_teil.fehlt{border-color:var(--rot);background:var(--rot-h)}
+#liste > *{flex:none}
+.p .frist{font-size:12px;color:var(--gruen);margin-top:2px}
+.w{grid-template-columns:repeat(6,1fr)!important}
+.w button.fr{border-color:#6b5bd2;color:#6b5bd2}
+.w button.fr.an{background:#6b5bd2;color:#fff}
+.p.frage{box-shadow:inset 4px 0 0 #6b5bd2}
+details.kopfbox{flex:none}
+details.kopfbox>summary{list-style:none;cursor:pointer;font-size:13px;color:var(--grau);padding:6px 10px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.kopfbox>summary::-webkit-details-marker{display:none}
+details.kopfbox[open]>summary{display:none}
+#schnell{position:fixed;inset:0;z-index:50;background:var(--grund);display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:10px 14px}
+#schnell[hidden]{display:none}
+#schnell h2{margin:0;font:600 20px Georgia,serif;color:var(--gruen)}
+.sm-kopf{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.sm-kopf img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--linie)}
+.sm-kopf button{height:64px;width:64px;border:1px dashed var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:12px;cursor:pointer}
+#smListe{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;align-content:start;min-height:0}
+#smListe button{min-height:48px;padding:6px 8px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;color:var(--text)}
+#smListe button small{display:block;color:var(--grau);font-size:11.5px}
+.sm-fuss{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-fuss button{height:44px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer}
+footer .mangel{background:var(--orange);border-color:var(--orange);color:#fff}
 .trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
 .abschluss{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
 .abschluss textarea{height:110px}
 canvas{width:100%;height:150px;background:var(--flaeche);border:1px dashed var(--grau);border-radius:8px;touch-action:none}
-footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center}
 footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 footer .haupt{background:var(--gruen);color:#fff}
 #status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:1fr auto auto}header b{display:none}footer{grid-template-columns:1fr 1fr}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:1fr auto auto auto}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:repeat(3,minmax(0,1fr))}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -85,24 +107,34 @@ footer .haupt{background:var(--gruen);color:#fff}
     <select id="standortWahl" title="Gespeicherte Standorte"></select>
     <span id="uhr">00:00</span>
     <button id="laden" type="button" title="Gesicherte Begehung (JSON) wieder einlesen">Laden</button>
-    <button id="neu" type="button">Neuer Standort</button>
+    <button id="neu" type="button" title="Neuer Standort">+ Neu</button>
   </header>
   <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
+  <details class="kopfbox" id="kopfBox" open><summary id="kopfSumm"></summary>
   <div class="kopf">
     <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
     <input id="f_lf" placeholder="LF-Nr. #1571">
     <input id="f_datum" type="date">
     <input id="f_teil" placeholder="Teilnehmer/-in (Pflicht)">
     <input id="f_pos" placeholder="Position">
-  </div>
+  </div></details>
   <nav id="nav"></nav>
   <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
   <div id="liste"></div>
   <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
+  <input type="file" accept="image/*" capture="environment" id="smKamera" hidden>
+  <div id="schnell" hidden>
+    <h2 id="smTitel">Mangel erfassen</h2>
+    <div class="sm-kopf"><button type="button" id="smFoto">Foto</button><input id="smNotiz" placeholder="Kurze Notiz (optional), z. B. hinterer Ausgang zugestellt"></div>
+    <input id="smSuche" type="search" placeholder="Stichwort suchen: Notausgang, Kanister, Leiter …" autocomplete="off">
+    <div id="smListe"></div>
+    <div class="sm-fuss"><button type="button" id="smSpaeter">Später zuordnen</button><button type="button" id="smZu">Abbrechen</button></div>
+  </div>
   <footer>
     <span id="status">Alles steht auf „ok“. Nur Abweichungen antippen. Speichert automatisch im Browser.</span>
-    <button id="allesOk" type="button">Reiter: alles ok</button>
-    <button id="export" type="button">Sichern / Teilen</button>
+    <button id="mangelNeu" class="mangel" type="button">+ Mangel / Foto</button>
+    <button id="allesOk" type="button">Alles ok</button>
+    <button id="export" type="button">Sichern</button>
     <button id="weiter" class="haupt" type="button">Weiter →</button>
   </footer>
   <div class="recht"><a href="https://www.oak-engineering.de/impressum.html">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html">Datenschutz</a><span style="color:var(--grau)">Daten bleiben auf diesem Gerät.</span></div>
@@ -301,6 +333,25 @@ const PL_LISTE = {};
   const mass = doku ? PL_DOKU[+nr.slice(-1)-1] : (art==="PO" && nr.startsWith("4.") ? "Mangel im Umfeld des Playlands beseitigen." : PL_GERAET);
   return [art.toLowerCase()+"_"+nr, nr+" "+txt, art==="PI"?"Playland innen":"Playland außen", art+" "+nr, mass, PL_JN[art].includes(nr)]; }); });
 BEREICHE.push(["playland", "Playland", [...PL_LISTE.PI, ...PL_LISTE.PO]]);
+// Burger King: Abschnitte 14 Fritteusen / 15 Grill sind in Lumiform Pflicht (markenabhängig)
+const BK_K = " Rechtliche Grundlagen: § 5 ArbSchG, DGUV-R 110-001.";
+BEREICHE[0][2].push(
+  ["as_14.01","14.01 Frittierkörbe gefahrlos handhabbar","14 Fritteusen (BK)","AS 14.01","Frittierkörbe instand setzen bzw. ersetzen, sichere Handhabung sicherstellen."+BK_K],
+  ["as_14.02","14.02 Stationäre Löscheinrichtung (Fritteusen)","14 Fritteusen (BK)","AS 14.02","Löscheinrichtung der Fritteusen durch einen Sachkundigen prüfen und instand setzen lassen."+BK_K],
+  ["as_14.03","14.03 Innenraum, Sichtprüfung (Verschmutzung)","14 Fritteusen (BK)","AS 14.03","Fritteuse reinigen und Reinigung im Reinigungsplan festlegen."+BK_K],
+  ["as_14.04","14.04 Anlage mit Fettfangfiltersystem","14 Fritteusen (BK)","AS 14.04","Fettfangfilter reinigen bzw. ersetzen."+BK_K],
+  ["as_14.05","14.05 Füllstandsmarkierung","14 Fritteusen (BK)","AS 14.05","Füllstandsmarkierung anbringen bzw. erneuern."+BK_K],
+  ["as_14.06","14.06 Korrekte Aufstellung / Installation","14 Fritteusen (BK)","AS 14.06","Gerät standsicher aufstellen und fachgerecht installieren lassen."+BK_K],
+  ["as_14.07","14.07 PSA vorhanden, sauber, vollständig","14 Fritteusen (BK)","AS 14.07","Persönliche Schutzausrüstung (Schürze, Handschuhe, Gesichtsschutz) bereitstellen."+BK_K],
+  ["as_15.01","15.01 Zangen zur Entnahme vorhanden","15 Grill / Toaster (BK)","AS 15.01","Zangen zur Entnahme bereitstellen."+BK_K],
+  ["as_15.02","15.02 Anlagen mit Fettfangfiltersystem","15 Grill / Toaster (BK)","AS 15.02","Fettfangfilter reinigen bzw. ersetzen."+BK_K],
+  ["as_15.03","15.03 Geräteteile ordnungsgemäß eingehängt/befestigt","15 Grill / Toaster (BK)","AS 15.03","Geräteteile ordnungsgemäß einhängen bzw. befestigen."+BK_K]);
+// Alltagswörter für die Suche (offline)
+const SYN = {"as_5.08":"notausgang fluchtweg ausgang hinterausgang zugestellt versperrt verstellt abgeschlossen","as_5.07":"brandschutztür tür keil verkeilt schließt","as_4.06":"feuerlöscher löscher prüfung","as_5.12":"feuerlöscher schild kennzeichnung","as_5.11":"feuerlöscher löschmittel","as_5.13":"feuerlöscher halterung umfallen","as_4.13":"leiter tritt stehleiter prüfung plakette","as_7.03":"leiter tritt","as_7.02":"leiter tritt aufstieg","as_4.14":"hubwagen ameise stapler flurförderzeug","as_7.11":"hubwagen ameise","as_1.14":"lager kartons kisten boden weg verkehrsweg zugestellt","as_7.01":"regal lager lastschild überladen","as_9.03":"kanister putzmittel reiniger chemie reinigungsmittel auffangwanne gasflasche","as_9.02":"betriebsanweisung sdb sicherheitsdatenblatt chemie","as_9.01":"gefahrstoffverzeichnis kataster chemie","as_1.20":"steckdose cee","as_1.21":"kabel leitung verlängerung mehrfachsteckdose","as_4.10":"plakette e-check elektroprüfung dguv v3 gerät prüfung","as_1.18":"elektro gerät defekt","as_1.24":"schaltschrank sicherungskasten verteiler offen","as_1.25":"tür tor kaputt defekt angel reparatur wartung","as_1.19":"licht lampe beleuchtung dunkel","as_7.04":"lampe schutzkorb kühlraum","as_7.05":"kühlraum tiefkühl notöffner kühlzelle eingesperrt","as_7.08":"eis vereist verdampfer kühlraum","as_7.07":"eis glatt kühlraum boden","as_8.02":"co2 gaswarner warnanlage alarm","as_8.04":"co2 flasche kohlensäure stickstoff gesichert kette","as_8.08":"bulk co2 tank","as_8.10":"co2 schild warnung kennzeichnung","as_1.04":"asa ausschuss protokoll","as_1.08":"gbu gefährdungsbeurteilung aktuell","as_1.09":"gbu wirksamkeit","as_1.10":"unterweisung schulung","as_3.01":"pausenraum sozialraum zugestellt lager","as_3.07":"umkleide toilette wc","as_11.01":"müll abfall container tonne","as_2.05":"dach","as_2.06":"dach dachaufstieg leiter","as_2.08":"dach absturz geländer","as_4.18":"dachleiter ausstiegsleiter","as_4.05":"ansul löschanlage fritteuse","as_4.09":"fettabluft dunstabzug haube filter reinigung","as_13.05":"dunstabzug haube fett","as_5.06":"rettungsplan fluchtplan plan","as_5.17":"notbeleuchtung fluchtwegschild notleuchte rettungszeichen","as_4.04":"notbeleuchtung notlicht","as_1.17":"boden rutsch stolper nass fliese","as_12.05":"messer","as_12.09":"gemüseschneider tomatenschneider","as_4.01":"brandmelder bma rauchmelder entrauchung","as_4.02":"brandschutztür tor feststellanlage automatiktür","as_5.01":"brandschutzhelfer","as_5.02":"brandschutzhelfer fortbildung","as_6.01":"hausanschluss har","am_7.05":"verbandkasten erste hilfe pflaster","am_7.01":"ersthelfer erste hilfe","am_7.03":"verbandbuch meldeblock","am_4.02":"hautschutz hautschutzplan","am_4.03":"handcreme hautschutz","as_14.01":"fritteuse frittierkorb","as_14.07":"fritteuse schürze gesichtsschutz psa"};
+// Prüffristen als Wissenshilfe vor Ort (nur gesicherte Angaben, sonst Verweis auf Hersteller/GBU)
+const FRIST = {"as_4.01":"BMA: Inspektion vierteljährlich, Wartung jährlich (DIN 14675, DIN VDE 0833); RWA jährlich (DIN 18232-2)","as_4.02":"Kraftbetätigte Türen/Tore jährlich (ASR A1.7); Feststellanlagen jährlich (DIN 14677); Brandschutztür ohne Feststellanlage: Funktion regelmäßig kontrollieren, Wartung nach Hersteller","as_4.03":"Schankanlage: Fristen nach GBU des Betreibers (BetrSichV, DGUV-R 110-007)","as_4.04":"Sicherheitsbeleuchtung: Funktion monatlich, Betriebsdauer jährlich (DIN EN 50172)","as_4.05":"Ansul/Fettbrandlöschanlage: halbjährlich nach Herstellervorgabe","as_4.06":"Feuerlöscher: alle 2 Jahre (ASR A2.2, DIN 14406-4)","as_4.07":"Stationäre Löschanlage: nach Hersteller/Errichter","as_4.08":"Nach Hersteller bzw. Prüfplakette","as_4.09":"Fettabluft: Reinigung nach Verschmutzung, in Küchen meist halbjährlich bis jährlich (VDI 2052)","as_4.10":"Ortsveränderliche Geräte: Richtwert 6 Monate bis 1 Jahr, ortsfeste Anlagen 4 Jahre (DGUV V3)","as_4.11":"CO2-Gaswarnanlage: Wartung jährlich (DGUV-I 213-056); Schankanlage nach GBU","as_4.13":"Leitern/Tritte: regelmäßig nach GBU, üblich jährlich (TRBS 2121-2, DGUV-I 208-016)","as_4.14":"Hubwagen: jährlich durch befähigte Person (DGUV-V 68 § 37)","as_4.15":"Klimaanlage: Dichtheit nach F-Gase-VO bzw. Hersteller","as_4.16":"Lüftung: Wartung nach Hersteller, Hygiene nach VDI 6022","as_4.17":"Kälteanlage: Dichtheit nach F-Gase-VO bzw. Hersteller","as_4.18":"Ausstiegsleiter: wie Leitern, üblich jährlich","as_4.19":"Flüssigkeitsstrahler: jährlich (DGUV-R 100-500 Kap. 2.36)","as_4.20":"Aufzug: Hauptprüfung alle 2 Jahre, dazwischen Zwischenprüfung (BetrSichV Anhang 2 Abschnitt 2)","as_4.21":"Müllpresse: nach Hersteller/GBU, üblich jährlich","as_4.12":"Flüssiggasanlage: nach BetrSichV, Frist laut Prüfplakette/Prüfbescheinigung"};
+// Schnellerfassung: häufige Mängel als Kacheln (Stichwort -> Lumiform-Punkt)
+const KACHELN = [["Fluchtweg / Notausgang verstellt","as_5.08","Fluchtweg verstellt"],["Notausgang verschlossen","as_5.08","Notausgang verschlossen"],["Brandschutztür verkeilt / defekt","as_5.07","Brandschutztür verkeilt bzw. schließt nicht"],["Feuerlöscher fehlt / Prüfung abgelaufen","as_4.06",""],["Feuerlöscher nicht gekennzeichnet / verstellt","as_5.12",""],["Fluchtwegschild / Notleuchte","as_5.17",""],["Flucht- und Rettungsplan fehlt","as_5.06","Hängt nicht aus"],["Leiter / Tritt ungeprüft oder defekt","as_4.13","Leiter ohne Prüfkennzeichnung"],["Hubwagen ohne Prüfung","as_4.14","Hubwagen ohne Prüfplakette"],["Hubwagen defekt","as_7.11",""],["Lager unordentlich / Ware am Boden","as_1.14","Material am Boden, Verkehrsweg eingeengt"],["Regal überladen / Lastschild","as_7.01",""],["Stolperstelle / Boden beschädigt","as_1.17",""],["Kanister / Chemie falsch gelagert","as_9.03","Gefahrstoffe ohne Auffangwanne bzw. neben Lebensmitteln"],["Betriebsanweisung Gefahrstoff fehlt","as_9.02",""],["Steckdose defekt","as_1.20",""],["Kabel beschädigt","as_1.21",""],["Gerät ohne Prüfplakette","as_4.10",""],["Schaltschrank offen / zugestellt","as_1.24",""],["Tür / Tor defekt","as_1.25",""],["Beleuchtung defekt","as_1.19",""],["Kühlraum: Notöffner defekt","as_7.05",""],["Kühlraum / Verdampfer vereist","as_7.08","Verdampfer vereist"],["CO2-Flaschen nicht gesichert","as_8.04","Flaschen nicht gegen Umfallen gesichert"],["CO2-Warnanlage / Kennzeichnung","as_8.02",""],["Erste Hilfe unvollständig","am_7.05",""],["Hautschutzplan fehlt","am_4.02",""],["Sozialraum zugestellt","as_3.01","Sozialraum als Lager genutzt"],["Müllbereich","as_11.01",""],["Dach / Absturzsicherung","as_2.08",""],["Messer / Schneidgeräte","as_12.05",""],["Gemüseschneider","as_12.09",""],["Fritteuse (BK)","as_14.01",""],["Grill / Toaster (BK)","as_15.03",""]];
 const NV = [["aufzug", "Aufzug", "AS 4.20"], ["muell", "Müllpresse", "AS 4.21"], ["gas", "Flüssiggas", "AS 4.12"], ["dach", "Dachaufstieg", "AS 2.05 2.06 2.07 2.08 4.18"], ["bulk", "CO2-Bulk", "AS 8.08"], ["tank", "CO2-Tank", "AS 8.05"], ["klima", "Klimaanlage", "AS 4.15"], ["ansul", "Ansul", "AS 4.05"], ["schank", "Schankanlage", "AS 4.03 8.07"], ["kuehl", "Kühlzelle", "AS 7.05 7.06 7.07 7.08 7.09 7.10"], ["schneider", "Gemüseschneider", "AS 12.09"], ["dusche", "Duschen", "AS 3.09"], ["hubwagen", "Hubwagen", "AS 4.14 7.11"], ["strahler", "Flüssigkeitsstrahler", "AS 4.19"]];
 const PUNKTE = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}));
 const KEY = "oak_schnellbegehung_v1";
@@ -315,7 +366,9 @@ let reiter = "as";
 function status(t){ $("status").textContent = t; }
 const esc = t => String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).value = s[k] || ""); }
+function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).value = s[k] || "");
+  $("kopfSumm").textContent = [s.standort || "Standort fehlt", s.lf, s.teil ? "Teiln.: " + s.teil : "Teilnehmer fehlt"].filter(Boolean).join(" · ") + "  (antippen zum Ändern)";
+  if (!S()._kopfGesehen && s.standort && s.teil) { $("kopfBox").open = false; S()._kopfGesehen = true; } }
 ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
 function standortListe(){ $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
 $("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
@@ -362,13 +415,17 @@ function listeZeichnen(){
   const L = $("liste"), s = S();
   if (reiter === "abschluss" && !($("suche").value||"").trim()) {
     const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
-    L.innerHTML = `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
+    const fr = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.frage);
+    const offen = s.offen || [];
+    L.innerHTML = (offen.length ? `<div class="trenner">Noch zuordnen (${offen.length})</div>` + offen.map((o,i) => `<div class="p m spring" data-zuordnen="${i}"><div><div class="t">${esc(o.notiz || "Foto ohne Notiz")}</div><div class="h">${o.foto ? "mit Foto · " : ""}antippen und Punkt wählen</div></div><div class="h">offen</div></div>`).join("") : "")
+      + (fr.length ? `<div class="trenner">Bitte prüfen (${fr.length}) – nicht im Protokoll</div>` + fr.map(([id,v]) => `<div class="p frage spring" data-spring="${id}"><div><div class="t">${esc(PUNKTE[id].t)}</div><div class="h">${esc(v.frageText || "ohne Text")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") : "")
+      + `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
       + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
          <div class="pflicht" id="pflichtHinweis"></div>
          <div class="abschluss"><label>Unterschrift Teilnehmer/-in (Pflicht)<canvas id="sig"></canvas></label>
          <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
-           ${[["fotosVorjahr","Vorjahresprotokoll"],["fotosAllg","Allgemein / Eingang / Ordner"]].map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("")}
+           ${[["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"],["fotosAllg","Allgemein / Ordner"]].map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("")}
            <input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>
            <button type="button" id="sigLeer" style="height:40px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:inherit;cursor:pointer">Unterschrift löschen</button><span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
     $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
@@ -385,7 +442,7 @@ function listeZeichnen(){
   let liste = (BEREICHE.find(b => b[0]===reiter) || [0,0,[]])[2];
   const q = ($("suche").value || "").trim().toLowerCase();
   if (q) {
-    liste = BEREICHE.flatMap(b => b[2]).filter(p => /^\d+(\.\d*)?$/.test(q) ? (p[1].startsWith(q.includes(".") ? q : q + ".")) : (p[1] + " " + p[2] + " " + p[3] + " " + p[4]).toLowerCase().includes(q));
+    liste = BEREICHE.flatMap(b => b[2]).filter(p => /^\d+(\.\d*)?$/.test(q) ? (p[1].startsWith(q.includes(".") ? q : q + ".")) : (p[1] + " " + p[2] + " " + p[3] + " " + p[4] + " " + (SYN[p[0]]||"")).toLowerCase().includes(q));
     if (!liste.length) { L.innerHTML = `<div class="p"><div class="t">Nichts gefunden für „${esc(q)}“</div></div>`; return; }
   }
   let kopf = "";
@@ -404,9 +461,10 @@ function listeZeichnen(){
     const trenner = (i===0 || PUNKTE[liste[i-1][0]].h!==PUNKTE[id].h) ? `<div class="trenner abschnitt" data-anker="${esc(PUNKTE[id].h)}">${esc(PUNKTE[id].h)}</div>` : "";
     const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label></div>` : "";
     const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
+    const frage = v.frage ? `<div class="det" style="grid-template-columns:1fr"><label>Bitte prüfen (Rückfrage, kommt NICHT ins Protokoll)<textarea data-feld="frageText" data-id="${id}" placeholder="z. B. Prüfung 05/24 – reicht das?">${esc(v.frageText)}</textarea></label></div>` : "";
     const nf = (v.fotos||[]).length;
-    return trenner + `<div class="p ${v.s==="ok"?"":v.s}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[3])}</div></div>
-      <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}</div>`; }).join("");
+    return trenner + `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}"><div><div class="t">${esc(p[1])}</div><div class="h">${esc(p[3])}</div>${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
+      <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="fr${v.frage?" an":""}" data-frage="${id}" title="Bitte prüfen (Rückfrage)">?</button><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}${frage}</div>`; }).join("");
 }
 $("liste").addEventListener("click", e => {
   const sm = e.target.closest("details.nv summary");
@@ -422,11 +480,14 @@ $("liste").addEventListener("click", e => {
     speichern(); navZeichnen(); listeZeichnen(); return; }
   const pl = e.target.closest("[data-pl]");
   if (pl) { S().play = pl.dataset.pl; speichern(); listeZeichnen(); return; }
+  const fr = e.target.closest("[data-frage]");
+  if (fr) { const s = S(), id = fr.dataset.frage, v = s.w[id] || (s.w[id] = {s:"ok"}); v.frage = !v.frage; if (!v.frage && v.s==="ok" && !(v.fotos||[]).length && !v.frageText) delete s.w[id]; speichern(); listeZeichnen();
+    if (v.frage) { const ta = document.querySelector(`textarea[data-feld=frageText][data-id="${id}"]`); if (ta) ta.focus(); } return; }
   const kam = e.target.closest("[data-kam]");
   if (kam) { kameraFuer = kam.dataset.kam; $("kamera").value = ""; $("kamera").click(); return; }
   const b = e.target.closest(".w button"); if (!b || !b.dataset.s) return;
   const id = b.parentNode.dataset.id, s = S(), k = b.dataset.s;
-  if (k === "ok") { if (s.w[id] && (s.w[id].fotos||[]).length) s.w[id].s = "ok"; else delete s.w[id]; } else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
+  if (k === "ok") { if (s.w[id] && ((s.w[id].fotos||[]).length || s.w[id].frage)) s.w[id].s = "ok"; else delete s.w[id]; } else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
   speichern(); navZeichnen(); listeZeichnen();
   if (k==="m"||k==="k") { const t = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (t) t.focus(); }
 });
@@ -460,6 +521,7 @@ function pflichtFehlt(s){
   if (!(s.standort||"").trim()) f.push("Standort");
   if (!(s.teil||"").trim()) f.push("Teilnehmer (Name)");
   if (!s.sig) f.push("Unterschrift Teilnehmer");
+  if (!(s.fotosStandort||[]).length) f.push("Standortfoto");
   return f;
 }
 function pflichtZeigen(){
@@ -489,10 +551,10 @@ async function inEingang(name, blob){
 }
 async function exportDaten(s){
   const fotos = {};
-  const keys = [...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || [])];
+  const keys = [...(s.fotosStandort || []), ...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || []), ...(s.offen || []).map(o => o.foto).filter(Boolean)];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
   const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
-  const daten = {werkzeug:"OAK Schnellbegehung", version:3, ...s, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
+  const daten = {werkzeug:"OAK Schnellbegehung", version:4, ...s, standortfoto:(s.fotosStandort||[])[0] || s.standortfoto || null, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
   const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
   return {name, blob:new Blob([JSON.stringify(daten)], {type:"application/json"})};
 }
@@ -508,6 +570,8 @@ window.addEventListener("online", nachsenden);
 $("export").onclick = async () => {
   const s = S(); const fehlt = pflichtFehlt(s);
   if (fehlt.length) { reiter = "abschluss"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
+  s.ende = Date.now(); speichern();
+  if ((s.offen||[]).length) status("Hinweis: " + s.offen.length + " Foto(s) noch nicht zugeordnet – werden mitgesichert.");
   status("Wird in den Eingang gesendet …");
   const {name, blob} = await exportDaten(s);
   let erg = "fehler"; try { erg = await inEingang(name, blob); } catch(e) {}
@@ -521,6 +585,36 @@ $("export").onclick = async () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   status("Gesichert in Downloads: " + name);
 };
+// ---------- Schnellerfassung „+ Mangel / Foto“: Foto -> Stichwort -> fertig (ohne KI) ----------
+let SM = {foto:null, idx:null};
+function smOeffnen(idx){ SM = {foto:null, idx:(idx===undefined?null:idx)}; const o = idx!=null ? (S().offen||[])[idx] : null;
+  $("smTitel").textContent = o ? "Punkt zuordnen" : "Mangel erfassen"; $("smNotiz").value = o ? (o.notiz||"") : ""; $("smSuche").value = "";
+  $("smFoto").textContent = o && o.foto ? "Foto ✓" : "Foto"; $("smFoto").style.display = o ? "none" : ""; $("smSpaeter").style.display = o ? "none" : "";
+  $("schnell").hidden = false; smZeichnen(); }
+function smZeichnen(){
+  const q = ($("smSuche").value||"").trim().toLowerCase();
+  let k = KACHELN.filter(([n,id]) => PUNKTE[id]).map(([n,id,b]) => ({n, id, b}));
+  if (q) { const treffer = k.filter(x => (x.n + " " + PUNKTE[x.id].t + " " + (SYN[x.id]||"")).toLowerCase().includes(q));
+    const weitere = BEREICHE.flatMap(b => b[2]).filter(p => !treffer.some(x => x.id===p[0]) && (p[1] + " " + p[2] + " " + (SYN[p[0]]||"")).toLowerCase().includes(q)).slice(0, 30).map(p => ({n:p[1], id:p[0], b:""}));
+    k = [...treffer, ...weitere]; }
+  $("smListe").innerHTML = k.length ? k.map(x => `<button type="button" data-sm="${x.id}" data-smb="${esc(x.b)}">${esc(x.n)}<small>${esc(PUNKTE[x.id].lf)} · ${esc(PUNKTE[x.id].h)}</small></button>`).join("") : `<button type="button" disabled>Nichts gefunden – „Später zuordnen“ nehmen</button>`; }
+$("mangelNeu").onclick = () => smOeffnen();
+$("smZu").onclick = () => { $("schnell").hidden = true; };
+$("smSuche").addEventListener("input", smZeichnen);
+$("smFoto").onclick = () => { $("smKamera").value = ""; $("smKamera").click(); };
+$("smKamera").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { SM.foto = await fotoSpeichern(f); $("smFoto").textContent = "Foto ✓"; } catch(err) { status("Foto konnte nicht gespeichert werden."); } };
+$("smListe").onclick = e => { const b = e.target.closest("[data-sm]"); if (!b) return;
+  const s = S(), id = b.dataset.sm, notiz = $("smNotiz").value.trim();
+  let foto = SM.foto, befund = notiz || b.dataset.smb || "";
+  if (SM.idx != null) { const o = s.offen[SM.idx]; foto = o.foto; befund = notiz || o.notiz || befund; s.offen.splice(SM.idx, 1); }
+  const v = s.w[id] || (s.w[id] = {s:"m"});
+  if (v.s !== "k") v.s = "m";
+  if (befund) v.befund = v.befund ? (v.befund.includes(befund) ? v.befund : v.befund + "; " + befund) : befund;
+  if (foto) (v.fotos = v.fotos || []).push(foto);
+  speichern(); $("schnell").hidden = true; navZeichnen(); listeZeichnen(); status("Mangel bei " + PUNKTE[id].t + " eingetragen."); };
+$("smSpaeter").onclick = () => { const notiz = $("smNotiz").value.trim(); if (!SM.foto && !notiz) { status("Erst Foto oder Notiz."); return; }
+  const s = S(); (s.offen = s.offen || []).push({foto:SM.foto, notiz, zeit:Date.now()}); speichern(); $("schnell").hidden = true; navZeichnen(); listeZeichnen(); status("Gemerkt – im Abschluss unter „Noch zuordnen“."); };
+$("liste").addEventListener("click", e => { const z = e.target.closest("[data-zuordnen]"); if (z) smOeffnen(+z.dataset.zuordnen); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 setInterval(() => { const m = Math.floor((Date.now() - (S().start || Date.now())) / 60000); $("uhr").textContent = String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); $("uhr").style.color = m >= 45 ? "var(--rot)" : ""; }, 5000);
 function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); }
