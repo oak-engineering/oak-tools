@@ -7,697 +7,194 @@
 <meta name="theme-color" content="#2D6A4F">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* Offline-Werkzeug (file://): 30 Kernpunkte in 45 Min. Kopf · Reiter · Liste (scrollt innen) · Fußleiste. */
+/* v29 (Nik 04.12.): Foto + ok/Mangel/kritisch + kurzer Text. Zuordnung zu den Lumiform-Punkten macht Claude.
+   Abarbeitungsliste nur zur Orientierung. Start- und Endzeit von Hand. */
 :root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
-.app>*{flex:none}.app>#liste{flex:1 1 auto}.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto auto;gap:8px;align-items:center}
-header b{font:600 22px Georgia,serif;color:var(--gruen)}
+.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.app>*{flex:none}.app>#liste{flex:1 1 auto}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+header b{font:600 22px Georgia,serif;color:var(--gruen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uhr{font:600 15px "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:14px;background:var(--hell);color:var(--gruen);white-space:nowrap}
+#uhr.knapp{background:var(--orange-h);color:var(--orange)} #uhr.drueber{background:var(--rot);color:#fff}
+button{font-family:inherit}
+header button,footer button{height:40px;padding:0 14px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+footer .haupt{background:var(--gruen);color:#fff}
 input,select,textarea{font:inherit;color:var(--text);background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-width:0}
-input,select{height:36px;padding:0 8px}
+input{height:40px;padding:0 10px;width:100%}
 textarea{width:100%;padding:8px;resize:none}
-#standortWahl{display:none}
-.kopf{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1.4fr;gap:8px}
-.kopf input{width:100%}
-nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}
-nav button{flex:none;padding:0 12px!important;height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+nav button{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;border:1px solid var(--linie);border-radius:19px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 nav button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
-nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
-#liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
-.p{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
-.p.m{border-color:var(--orange);background:var(--orange-h)} .p.k{border-color:var(--rot);background:var(--rot-h)}
-.p>div{min-width:0} .p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.w button.kam{border-color:var(--gruen);color:var(--gruen)}
-.w button.kam.hat{background:var(--hell)}
-.sprung{display:flex;flex-wrap:nowrap;gap:5px;flex:none;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.sprung::-webkit-scrollbar{display:none}
-details.nv{flex:none;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);padding:6px 10px}
-details.nv summary{cursor:pointer;font-size:13px;color:var(--grau)}
-details.nv .nvwahl{margin-top:8px}
-.sprung button{height:30px;padding:0 10px;border:1px solid var(--gruen);border-radius:15px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
-.nvwahl{display:flex;flex-wrap:wrap;gap:6px;flex:none}
-.nvwahl button{height:32px;padding:0 12px;border:1px solid var(--linie);border-radius:16px;background:var(--flaeche);font:inherit;font-size:13px;cursor:pointer;color:var(--text);white-space:nowrap}
-.nvwahl button.an{background:var(--grau);color:#fff;border-color:var(--grau)}
-.plwahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
-.plwahl button{height:36px;border:1px solid var(--linie);border-radius:18px;background:var(--flaeche);font:inherit;cursor:pointer;color:var(--text)}
-.plwahl button.an{background:var(--gruen);color:#fff;border-color:var(--gruen)}
-.w button{height:34px;border:1px solid var(--linie);border-radius:7px;background:var(--flaeche);font:13px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
-.w button.an[data-s=ok]{background:var(--gruen);color:#fff;border-color:var(--gruen)}
-.w button.an[data-s=m]{background:var(--orange);color:#fff;border-color:var(--orange)}
-.w button.an[data-s=k]{background:var(--rot);color:#fff;border-color:var(--rot)}
-.w button.an[data-s=nz]{background:var(--grau);color:#fff;border-color:var(--grau)}
-.det{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.det textarea{height:58px}
-.foto{grid-column:1/-1}
-.fotozeile{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:13px;color:var(--text)}
-.fotozeile button{height:34px;padding:0 10px;border:1px solid var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:13px;cursor:pointer}
-.fotoknopf{display:flex;align-items:center;justify-content:center;height:38px;border:1px solid var(--gruen);border-radius:8px;color:var(--gruen);background:var(--flaeche);cursor:pointer;font-size:14px}
-.recht{display:flex;gap:12px;font-size:11px}.recht a{color:var(--grau)}
-.det label{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:3px}
-.suchzeile{display:grid;grid-template-columns:1fr 40px;gap:6px}
-.suchzeile input{height:36px;padding:0 10px;width:100%}
-.suchzeile button{height:36px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font-size:18px;cursor:pointer;color:var(--grau)}
-.p.spring{cursor:pointer}
-.p.blink{outline:3px solid var(--gruen);outline-offset:2px}
-.pflicht{flex:none;font-size:13px;padding:8px 10px;border-radius:8px}
-.pflicht.fehlt{background:var(--rot-h);color:var(--rot);border:1px solid var(--rot)}
-.pflicht.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
-.p.notiert{border-left:4px solid var(--grau)}
-.w .mgk.an{background:var(--orange);border-color:var(--orange);color:#fff}
-#liste > *{flex:none}
-#updateFenster{position:fixed;inset:0;z-index:90;background:rgba(20,30,25,.72);display:flex;align-items:center;justify-content:center;padding:20px}
-#updateFenster[hidden]{display:none}
-#updateFenster div{background:var(--flaeche);border-radius:14px;padding:22px;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center}
-#updateFenster b{font:600 19px Georgia,serif;color:var(--gruen)}
-#updateFenster button{height:50px;border:0;border-radius:10px;background:var(--gruen);color:#fff;font:600 16px inherit;font-family:inherit}
-.login{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
-.login input{height:40px;width:100%}
-.login button{height:40px;padding:0 12px;border:1px solid var(--gruen);border-radius:8px;background:var(--gruen);color:#fff;font:inherit}
-@media (max-width:760px){.login{grid-template-columns:1fr}}
-details.akk{border:1px solid var(--linie);border-radius:9px;background:var(--flaeche)}
-details.akk>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;cursor:pointer;font-weight:600}
-details.akk>summary::-webkit-details-marker{display:none}
-details.akk>summary .zahl{font-weight:500;font-size:12.5px;color:var(--grau)}
-details.akk>summary .zahl b{color:var(--orange)}
-details.akk>summary::after{content:"▸";color:var(--gruen);font-size:18px;grid-column:2;grid-row:1}
-details.akk[open]>summary::after{content:"▾"}
-details.akk>summary span:first-child{grid-column:1;grid-row:1}
-details.akk>summary .zahl{grid-column:1}
-details.akk .inhalt{display:flex;flex-direction:column;gap:6px;padding:0 6px 8px}
-.p .erkl{font-size:12px;color:var(--grau);font-style:italic;margin-top:2px}
+nav .z{flex:none;margin-left:2px;padding:0 6px;border-radius:9px;background:var(--orange);color:#fff;font-size:12px}
+#liste{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;padding-right:2px}
+#liste>*{flex:none}
+.trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
+.karte{padding:10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:9px}
+.raster2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.raster3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.feld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--grau);min-width:0}
+.zeit{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:6px}
+.zeit input{font-size:18px;height:44px}
+.zeit button,.klein{height:44px;border:1px solid var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer}
 .wahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.wahl button{min-height:40px;border:1px solid var(--linie);border-radius:9px;background:var(--flaeche);font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+.wahl button{height:40px;border:1px solid var(--linie);border-radius:20px;background:var(--flaeche);font:inherit;font-size:13.5px;cursor:pointer;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .wahl button.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
-#sigVoll{position:fixed;inset:0;z-index:70;background:#fff;display:grid;grid-template-rows:auto 1fr auto}
-#sigVoll[hidden]{display:none}
-#sigVoll .kopfz{padding:10px 14px;font-size:14px;color:var(--grau)}
-#sigVoll canvas{width:100%;height:100%;border:0;border-top:1px dashed var(--grau);border-bottom:1px dashed var(--grau);border-radius:0;background:#fff}
-#sigVoll .fussz{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
-#sigVoll .fussz button{height:48px;border:1px solid var(--gruen);border-radius:10px;background:#fff;color:var(--gruen);font:500 15px inherit;font-family:inherit}
-#sigVoll .fussz .haupt{background:var(--gruen);color:#fff}
-#sigVorschau{width:100%;height:120px;border:1px dashed var(--grau);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--grau);cursor:pointer;font-size:15px}
-#sigVorschau img{max-width:100%;max-height:100%}
-.kern{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--rot-h);color:var(--rot);font-size:11.5px;font-weight:600;vertical-align:middle}
-.p.istkern{border-left:4px solid var(--rot)}
+.fotozeile{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;gap:6px;align-items:center;font-size:13.5px;color:var(--text)}
+.fotozeile button{height:40px;border:1px solid var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:13.5px;cursor:pointer}
+.fotozeile.pflicht span{color:var(--rot)}
+.hinweis{font-size:13px;color:var(--grau)}
+.pflicht-box{font-size:13px;padding:9px 10px;border-radius:8px}
+.pflicht-box.fehlt{background:var(--rot-h);color:var(--rot);border:1px solid var(--rot)}
+.pflicht-box.ok{background:var(--hell);color:var(--gruen);border:1px solid var(--gruen)}
+/* Befunde */
+.bf{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px;background:var(--flaeche);border:1px solid var(--linie);border-left:5px solid var(--linie);border-radius:9px}
+.bf.s-ok{border-left-color:var(--gruen)} .bf.s-m{border-left-color:var(--orange);background:var(--orange-h)} .bf.s-k{border-left-color:var(--rot);background:var(--rot-h)}
+.bf.offen{border-style:dashed;border-color:var(--orange)}
+.bilder{display:grid;grid-template-columns:1fr 1fr;gap:3px;align-content:start}
+.bilder img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--grund)}
+.bilder img:only-child{grid-column:1/-1}
+.bilder .leer{grid-column:1/-1;aspect-ratio:1;border:1px dashed var(--linie);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grau);text-align:center}
+.bf .rechts{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bf .kopfz{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grau)}
+.stufe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stufe button{height:38px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
+.stufe button.an[data-s=ok]{background:var(--gruen);border-color:var(--gruen);color:#fff}
+.stufe button.an[data-s=m]{background:var(--orange);border-color:var(--orange);color:#fff}
+.stufe button.an[data-s=k]{background:var(--rot);border-color:var(--rot);color:#fff}
+.bf textarea{height:52px}
+.bf .aktion{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.bf .aktion button{height:34px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px;cursor:pointer}
+.bf .aktion button.weg.sicher{background:var(--rot);border-color:var(--rot);color:#fff}
+.neu{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.neu button{height:56px;border:1px solid var(--gruen);border-radius:12px;background:var(--flaeche);color:var(--gruen);font:600 16px inherit;font-family:inherit;cursor:pointer}
+.neu button.haupt{background:var(--gruen);color:#fff;font-size:18px}
+/* Abarbeitungsliste */
+details.akk{border:1px solid var(--linie);border-radius:9px;background:var(--flaeche)}
+details.akk>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;align-items:center;padding:12px;cursor:pointer;font-weight:600}
+details.akk>summary::-webkit-details-marker{display:none}
+details.akk>summary::after{content:"▸";color:var(--gruen);font-size:18px}
+details.akk[open]>summary::after{content:"▾"}
+details.akk>summary .zahl{font-weight:500;font-size:12.5px;color:var(--grau)}
+details.akk>summary .zahl.fertig{color:var(--gruen)}
+details.akk .inhalt{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 8px 10px}
+.pkt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;height:40px;padding:0 10px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);cursor:pointer;font-size:14px;text-align:left;color:var(--text)}
+.pkt span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkt .hk{width:20px;height:20px;border:2px solid var(--linie);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.pkt.an{background:var(--hell);border-color:var(--gruen);color:var(--grau)}
+.pkt.an .hk{background:var(--gruen);border-color:var(--gruen)}
+.login{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
+.login button{height:40px;padding:0 12px;border:1px solid var(--gruen);border-radius:8px;background:var(--gruen);color:#fff;font:inherit}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recht{display:flex;gap:12px;font-size:11px}.recht a{color:var(--grau)}
 #cam{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:1fr auto}
 #cam[hidden]{display:none}
 #cam video{width:100%;height:100%;object-fit:cover;min-height:0}
 .cam-fuss{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px))}
 .cam-fuss button#camZu{justify-self:start;height:44px;padding:0 14px;border:1px solid #fff;border-radius:22px;background:transparent;color:#fff;font:inherit}
 .cam-fuss .ausl{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #000;cursor:pointer}
-#uhr{font:600 17px "Segoe UI",system-ui,sans-serif!important;padding:4px 10px;border-radius:14px;background:var(--hell);color:var(--gruen)!important;white-space:nowrap}
-#uhr.knapp{background:var(--orange-h);color:var(--orange)!important}
-#uhr.drueber{background:var(--rot);color:#fff!important}
-.raeume{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
-.raeume button{height:34px!important;padding:0 10px;border:1px solid var(--gruen);border-radius:17px!important;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:13px;cursor:pointer}
-.raeume button.an{background:var(--gruen);color:#fff}
-#toolNotiz{height:40px;padding:0 10px;border:1px dashed var(--grau);border-radius:9px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px;cursor:pointer}
-.sprung button.ok{background:var(--gruen);color:#fff}
-.sprung button.mg{background:var(--orange);border-color:var(--orange);color:#fff}
-.trenner.abschnitt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
-.trenner .geprueft{height:32px;padding:0 12px;border:1px solid var(--gruen);border-radius:16px;background:var(--flaeche);color:var(--gruen);font:500 13px inherit;font-family:inherit;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}
-.trenner .geprueft.an{background:var(--gruen);color:#fff}
-#fotoBanner{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;grid-auto-rows:auto;gap:8px;align-items:center;padding:6px 8px;border:2px solid var(--orange);border-radius:9px;background:var(--orange-h);font-size:13.5px}
-#fotoBanner[hidden]{display:none}
-#fotoBanner img{width:48px;height:48px;object-fit:cover;border-radius:6px}
-#fotoBanner button{height:36px;padding:0 10px;border:1px solid var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-.p .frist{font-size:12px;color:var(--gruen);margin-top:2px}
-.w{grid-template-columns:repeat(6,1fr)!important}
-.w button.fr{border-color:#6b5bd2;color:#6b5bd2}
-.w button.fr.an{background:#6b5bd2;color:#fff}
-.p.frage{box-shadow:inset 4px 0 0 #6b5bd2}
-details.kopfbox{flex:none}
-details.kopfbox>summary{list-style:none;cursor:pointer;font-size:13px;color:var(--grau);padding:6px 10px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-details.kopfbox>summary::-webkit-details-marker{display:none}
-details.kopfbox[open]>summary{display:none}
-#schnell{position:fixed;inset:0;z-index:50;background:var(--grund);display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:10px 14px}
-#schnell[hidden]{display:none}
-#schnell h2{margin:0;font:600 20px Georgia,serif;color:var(--gruen)}
-.sm-kopf{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
-.sm-kopf img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--linie)}
-.sm-kopf button{height:64px;width:64px;border:1px dashed var(--gruen);border-radius:8px;background:var(--flaeche);color:var(--gruen);font:inherit;font-size:12px;cursor:pointer}
-#smListe{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;align-content:start;min-height:0}
-#smListe button{min-height:48px;padding:6px 8px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;color:var(--text)}
-#smListe button small{display:block;color:var(--grau);font-size:11.5px}
-.sm-fuss{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sm-fuss button{height:44px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer}
-footer .mangel{background:var(--orange);border-color:var(--orange);color:#fff}
-.trenner{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gruen);font-weight:600;padding:4px 2px 0}
-.abschluss{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
-.abschluss label,.abschluss .feld{font-size:12px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
-.abschluss textarea{height:110px}
-canvas{width:100%;height:150px;background:var(--flaeche);border:1px dashed var(--grau);border-radius:8px;touch-action:none}
-footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
-footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gruen);border-radius:9px;background:var(--flaeche);color:var(--gruen);font:500 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-footer .haupt{background:var(--gruen);color:#fff}
-#status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:minmax(0,1fr) auto auto auto}header b{display:none!important}#uhr{justify-self:start}#laden{display:none}#standortWahl{display:none}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:1fr 2fr}#weiter{height:48px;font-size:15px}#zurueck{height:48px}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:minmax(0,1fr)}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+#gross{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+#gross[hidden]{display:none}
+#gross img{max-width:100%;max-height:100%}
+#updateFenster{position:fixed;inset:0;z-index:90;background:rgba(20,30,25,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#updateFenster[hidden]{display:none}
+#updateFenster div{background:var(--flaeche);border-radius:14px;padding:22px;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#updateFenster b{font:600 19px Georgia,serif;color:var(--gruen)}
+#updateFenster button{height:50px;border:0;border-radius:10px;background:var(--gruen);color:#fff;font:600 16px inherit;font-family:inherit}
+@media (max-width:760px){
+  .app{padding:8px 10px}
+  header b{font-size:18px}
+  header button{height:36px;padding:0 10px}
+  nav button{font-size:12.5px;padding:0 4px}
+  nav .z{font-size:11px;padding:0 5px}
+  .raster2,.raster3{grid-template-columns:1fr}
+  .wahl{grid-template-columns:1fr 1fr}
+  .bf{grid-template-columns:76px minmax(0,1fr)}
+  details.akk .inhalt{grid-template-columns:1fr}
+  .login{grid-template-columns:1fr}
+  footer{grid-template-columns:1fr 2fr}
+  #status{grid-column:1/-1}
+  footer button{height:48px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <b>Schnellbegehung</b>
-    <select id="standortWahl" title="Gespeicherte Standorte"></select>
-    <span id="uhr">00:00</span>
-    <button id="laden" type="button" title="Gesicherte Begehung (JSON) wieder einlesen">Laden</button>
+    <b id="titel">Schnellbegehung</b>
+    <span id="uhr">–</span>
     <button id="aktualisieren" type="button" title="Neueste Version laden">↻</button>
-    <button id="toolNotiz" type="button" title="Notiz zur Verbesserung des Tools (nur für Claude, nie im Protokoll)">Notiz</button>
     <button id="neu" type="button" title="Neuer Standort">+ Neu</button>
   </header>
-  <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
-  <details class="kopfbox" id="kopfBox" open><summary id="kopfSumm"></summary>
-  <div class="kopf">
-    <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
-    <input id="f_lf" placeholder="LF-Nr. #1571">
-    <input id="f_datum" type="date">
-  </div></details>
   <nav id="nav"></nav>
-  <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
-  <div id="fotoBanner" hidden><img id="fbBild" alt=""><span>Foto bereit: Punkt suchen und dort <b>Foto</b> antippen</span><button type="button" id="fbSpaeter">Später zuordnen</button><button type="button" id="fbWeg">×</button><div class="raeume" id="raeume"></div></div>
   <div id="liste"></div>
-  <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span>Bitte jetzt aktualisieren. Deine erfassten Daten bleiben erhalten.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
-  <div id="sigVoll" hidden><div class="kopfz">Unterschrift Teilnehmer/-in – Handy quer halten</div><canvas id="sigGross"></canvas><div class="fussz"><button type="button" id="sgAbbr">Abbrechen</button><button type="button" id="sgLeer">Löschen</button><button type="button" id="sgOk" class="haupt">Übernehmen</button></div></div>
-  <div id="cam" hidden><video id="camVideo" playsinline muted autoplay></video><div class="cam-fuss"><button type="button" id="camZu">Abbrechen</button><button type="button" id="camAus" class="ausl" aria-label="Auslösen"></button><span></span></div></div>
-  <input type="file" accept="image/*" capture="environment" id="kamera" hidden>
-  <input type="file" accept="image/*" capture="environment" id="smKamera" hidden>
-
   <footer>
-    <span id="status">Foto, Notiz, Mangel. Rest = in Ordnung.</span>
-    <button id="mangelNeu" type="button" hidden>Foto</button>
-    <button id="allesOk" type="button" hidden>Alles ok</button>
+    <span id="status">Foto, Bewertung, kurzer Text. Zuordnung macht Claude.</span>
     <button id="zurueck" type="button">← Zurück</button>
-    <button id="export" type="button" hidden>Sichern</button>
     <button id="weiter" class="haupt" type="button">Weiter →</button>
   </footer>
   <div class="recht"><a href="https://www.oak-engineering.de/impressum.html">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html">Datenschutz</a><span style="color:var(--grau)">Daten bleiben auf diesem Gerät.</span></div>
 </div>
+<div id="cam" hidden><video id="camVideo" playsinline muted autoplay></video><div class="cam-fuss"><button type="button" id="camZu">Abbrechen</button><button type="button" id="camAus" class="ausl" aria-label="Auslösen"></button><span></span></div></div>
+<div id="gross" hidden><img id="grossBild" alt=""></div>
+<div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span>Bitte jetzt aktualisieren. Deine erfassten Daten bleiben erhalten.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
+<input type="file" accept="image/*" capture="environment" id="kamera" hidden>
+<input type="file" accept="image/*" multiple id="galerie" hidden>
+<input type="file" accept=".json,application/json" id="ladenDatei" hidden>
 <script>
-// Kernpunkte: [id, Titel, worauf achten, Lumiform-Nummern, Maßnahmen-Baustein]
-const PRUEF = "Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten.";
-const BEREICHE = [
- ["as", "AS", [
-  ["as_1.01","1.01 Sicherheitsfachkraft bestellt","1 Organisation","AS 1.01","Sicherheitsfachkraft schriftlich bestellen und Bestellung im Arbeitssicherheitsordner ablegen."],
-  ["as_1.02","1.02 Betriebsarzt bestellt","1 Organisation","AS 1.02","Betriebsarzt schriftlich bestellen und Bestellung im Arbeitssicherheitsordner ablegen."],
-  ["as_1.03","1.03 Sicherheitsbeauftragte/r benannt","1 Organisation","AS 1.03","Sicherheitsbeauftragte/n benennen und Benennung dokumentieren."],
-  ["as_1.04","1.04 Arbeitsschutzausschuss","1 Organisation","AS 1.04","Arbeitsschutzausschuss mindestens vierteljährlich einberufen und Protokolle im Ordner ablegen. Rechtliche Grundlagen: § 11 ASiG."],
-  ["as_1.05","1.05 Unternehmerpflichten schriftlich übertragen","1 Organisation","AS 1.05","Unternehmerpflichten schriftlich auf die Restaurantleitung übertragen, unterschreiben lassen und im Arbeitssicherheitsordner ablegen. Rechtliche Grundlagen: § 13 Abs. 2 ArbSchG, § 13 DGUV-V1."],
-  ["as_1.06","1.06 GBU nebst Zusätzen vorhanden","1 Organisation","AS 1.06","Gefährdungsbeurteilung für den Standort erstellen (Tätigkeiten, Arbeitsmittel, Gefahrstoffe, psychische Belastung). Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
-  ["as_1.07","1.07 GBU bearbeitet","1 Organisation","AS 1.07","Gefährdungsbeurteilung standortbezogen bearbeiten, Maßnahmen mit Verantwortlichen und Terminen festlegen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
-  ["as_1.08","1.08 GBU aktualisiert","1 Organisation","AS 1.08","Gefährdungsbeurteilung aktualisieren (Änderungen an Geräten, Abläufen und Personal einarbeiten), mit Datum und Unterschrift versehen. Rechtliche Grundlagen: §§ 5, 6 ArbSchG."],
-  ["as_1.09","1.09 GBU Wirksamkeitskontrolle","1 Organisation","AS 1.09","Wirksamkeit der festgelegten Maßnahmen prüfen und das Ergebnis in der Gefährdungsbeurteilung dokumentieren. Rechtliche Grundlagen: § 3 Abs. 1 ArbSchG."],
-  ["as_1.10","1.10 Regelm. Unterweisung dokumentiert","1 Organisation","AS 1.10","Unterweisung aller Beschäftigten mindestens jährlich durchführen und mit Unterschrift dokumentieren. Rechtliche Grundlagen: § 12 ArbSchG, § 4 DGUV-V1."],
-  ["as_1.11","1.11 DGUVen u. Betriebsanweisungen vorhanden","1 Organisation","AS 1.11","Betriebsanweisungen für Geräte und Tätigkeiten vervollständigen und an den Arbeitsplätzen bereitstellen. Rechtliche Grundlagen: § 9 BetrSichV, § 14 GefStoffV."],
-  ["as_1.12","1.12 Gesetzliche Aushänge vorhanden","1 Organisation","AS 1.12","Gesetzliche Aushänge vollständig und in aktueller Fassung aushängen. Rechtliche Grundlagen: ArbZG, MuSchG, JArbSchG, AGG."],
-  ["as_1.13","1.13 Kennzeichnung von Gefahrenstellen","1 Organisation","AS 1.13","Gefahrenstellen (Stufen, Kanten, Quetschstellen) dauerhaft kennzeichnen. Rechtliche Grundlagen: ASR A1.3."],
-  ["as_1.14","1.14 Sicher begehbare Verkehrswege","1 Organisation","AS 1.14","Verkehrswege freiräumen und dauerhaft freihalten. Rechtliche Grundlagen: ASR A1.8."],
-  ["as_1.15","1.15 Geeignetes Schuhwerk wird getragen","1 Organisation","AS 1.15","Beschäftigte zum Tragen geschlossener, rutschhemmender Schuhe anweisen und die Einhaltung kontrollieren."],
-  ["as_1.16","1.16 Arbeitsmittel vor Gebrauch geprüft","1 Organisation","AS 1.16","Sichtprüfung der Arbeitsmittel vor Gebrauch in die Unterweisung aufnehmen und einfordern."],
-  ["as_1.17","1.17 Fußböden rutschhemmend, ohne Stolperstellen","1 Organisation","AS 1.17","Stolperstellen beseitigen bzw. beschädigten Bodenbelag instand setzen lassen. Rechtliche Grundlagen: ASR A1.5."],
-  ["as_1.18","1.18 Elektr. Anlagen/Betriebsmittel intakt und geprüft","1 Organisation","AS 1.18","Beschädigte elektrische Betriebsmittel sofort außer Betrieb nehmen und durch eine Elektrofachkraft instand setzen oder ersetzen lassen. Rechtliche Grundlagen: DGUV-V3, § 14 BetrSichV."],
-  ["as_1.19","1.19 Lichtstärke an Arbeitsbereichen","1 Organisation","AS 1.19","Defekte Leuchtmittel ersetzen, ausreichende Beleuchtung der Arbeitsbereiche herstellen. Rechtliche Grundlagen: ASR A3.4."],
-  ["as_1.20","1.20 Steckdosen intakt","1 Organisation","AS 1.20","Beschädigte Steckdosen durch eine Elektrofachkraft austauschen lassen."],
-  ["as_1.21","1.21 Verkabelungen intakt","1 Organisation","AS 1.21","Beschädigte Leitungen außer Betrieb nehmen und ersetzen; Mehrfachsteckdosen nicht hintereinander stecken."],
-  ["as_1.22","1.22 Ausreichend Toiletten","1 Organisation","AS 1.22","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_1.23","1.23 Toiletten nach Geschlechtern getrennt","1 Organisation","AS 1.23","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_1.24","1.24 Schaltschrank","1 Organisation","AS 1.24","Schaltschrank verschließen, Zugang freihalten, keine Lagerung davor. Rechtliche Grundlagen: DGUV-V3."],
-  ["as_1.25","1.25 Instandhaltung/Wartungen durchgeführt","1 Organisation","AS 1.25","Wartungen nach Herstellervorgaben durchführen lassen und Nachweise ablegen."],
-  ["as_1.26","1.26 Playlandbetreuung","1 Organisation","AS 1.26","Regelmäßige Kontrolle des Playlands festlegen und im Prüfbuch dokumentieren."],
-  ["as_2.01","2.01 Warnweste steht zur Verfügung","2 Arbeiten im Freien / Dach","AS 2.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_2.02","2.02 Schutzschuhe stehen zur Verfügung","2 Arbeiten im Freien / Dach","AS 2.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_2.03","2.03 Gesichtsschutz steht zur Verfügung","2 Arbeiten im Freien / Dach","AS 2.03","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_2.04","2.04 Gehörschutz steht zur Verfügung","2 Arbeiten im Freien / Dach","AS 2.04","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_2.05","2.05 Arbeiten auf dem Dach","2 Arbeiten im Freien / Dach","AS 2.05","Keine Arbeiten auf dem Dach, bis der Aufstieg instand gesetzt ist. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
-  ["as_2.06","2.06 Sicheres Aufsteigen","2 Arbeiten im Freien / Dach","AS 2.06","Sicheren Aufstieg herstellen (Leiter instand setzen oder erneuern). Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
-  ["as_2.07","2.07 Sicherer Ausstieg auf das Dach","2 Arbeiten im Freien / Dach","AS 2.07","Sicheren Ausstieg auf das Dach herstellen. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
-  ["as_2.08","2.08 Absturzsicherung vorhanden","2 Arbeiten im Freien / Dach","AS 2.08","Absturzsicherung prüfen und falls nicht vorhanden nachrüsten. Rechtliche Grundlagen: TRBS 2121, DGUV-I 208-032."],
-  ["as_3.01","3.01 Sozialraum: Größe ausreichend","3 Sozialraum","AS 3.01","Mangel beseitigen und Beseitigung dokumentieren. Rechtliche Grundlagen: § 6 ArbStättV, ASR A4.2."],
-  ["as_3.02","3.02 Tageslicht nach Möglichkeit","3 Sozialraum","AS 3.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_3.03","3.03 Sitzgelegenheit","3 Sozialraum","AS 3.03","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_3.04","3.04 Koch-/Aufwärmmöglichkeit","3 Sozialraum","AS 3.04","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_3.05","3.05 Für Mitarbeiter gut erreichbar","3 Sozialraum","AS 3.05","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_3.06","3.06 Von Arbeitsbereichen getrennt","3 Sozialraum","AS 3.06","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_3.07","3.07 Sanitäranlagen/Umkleiden","3 Sozialraum","AS 3.07","Umkleide- und Sanitärbereich in ausreichender Größe bereitstellen bzw. instand setzen. Rechtliche Grundlagen: ASR A4.1."],
-  ["as_3.08","3.08 Spinde ausreichend","3 Sozialraum","AS 3.08","Abschließbare Spinde in ausreichender Anzahl bereitstellen. Rechtliche Grundlagen: ASR A4.1."],
-  ["as_3.09","3.09 Duschen, sofern notwendig","3 Sozialraum","AS 3.09","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_4.01","4.01 Prüfung Entrauchungs-/Brandmeldeanlage","4 Prüfungen (Nachweise)","AS 4.01","Wiederkehrende Prüfung der Entrauchungs- und Brandmeldeanlage veranlassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: Prüfverordnungen der Länder, DIN VDE 0833, DGUV-V1, ArbSchG."],
-  ["as_4.02","4.02 Prüfung kraftbet. Türen/Tore, Brandschutztüren","4 Prüfungen (Nachweise)","AS 4.02","Kraftbetätigte Türen und Tore sowie Brandschutztüren mindestens jährlich sachkundig prüfen lassen und Ergebnis dokumentieren. Rechtliche Grundlagen: BetrSichV, DGUV-V1, ASR A1.7, DGUV-I 208-022."],
-  ["as_4.03","4.03 Prüfung Schankanlage","4 Prüfungen (Nachweise)","AS 4.03","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.04","4.04 Prüfung Notbeleuchtung","4 Prüfungen (Nachweise)","AS 4.04","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.05","4.05 Prüfung Ansulanlage","4 Prüfungen (Nachweise)","AS 4.05","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten. Rechtliche Grundlagen: Herstellervorgaben, DGUV-I 205-001."],
-  ["as_4.06","4.06 Prüfung Feuerlöscher","4 Prüfungen (Nachweise)","AS 4.06","Feuerlöscher durch einen Sachkundigen prüfen lassen (Prüfplakette), Nachweis ablegen. Rechtliche Grundlagen: ASR A2.2, DIN 14406-4."],
-  ["as_4.07","4.07 Prüfung stationäre Löscheinrichtungen","4 Prüfungen (Nachweise)","AS 4.07","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.08","4.08 Prüfung sonstige Brandschutzeinrichtungen","4 Prüfungen (Nachweise)","AS 4.08","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.09","4.09 Fettkanalreinigung inkl. Filter","4 Prüfungen (Nachweise)","AS 4.09","Fettabluftanlage einschließlich Filter durch einen Fachbetrieb reinigen lassen und Nachweis ablegen. Rechtliche Grundlagen: ArbSchG, DGUV-V1, VDI 2052, ArbStättV, ASR A3.6."],
-  ["as_4.10","4.10 Prüfung elektr. Anlagen/Betriebsmittel","4 Prüfungen (Nachweise)","AS 4.10","Prüfung der ortsfesten und ortsveränderlichen elektrischen Anlagen und Betriebsmittel durch eine Elektrofachkraft veranlassen und Prüfprotokoll ablegen. Rechtliche Grundlagen: DGUV-V3, § 14 BetrSichV."],
-  ["as_4.11","4.11 Prüfung CO2-Anlage / CO2-Warnanlage","4 Prüfungen (Nachweise)","AS 4.11","Prüfung der CO2-Anlage einschließlich Gaswarnanlage durch eine befähigte Person veranlassen und Nachweis ablegen. Rechtliche Grundlagen: BetrSichV, DGUV-R 110-007."],
-  ["as_4.12","4.12 Prüfung Flüssiggastank","4 Prüfungen (Nachweise)","AS 4.12","Wiederkehrende Prüfung des Flüssiggastanks veranlassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: BetrSichV, TRF 2012, DGUV-V1."],
-  ["as_4.13","4.13 Prüfung Leitern und Tritte","4 Prüfungen (Nachweise)","AS 4.13","Leitern und Tritte durch eine befähigte Person prüfen lassen, Prüfung kennzeichnen und dokumentieren. Rechtliche Grundlagen: BetrSichV, TRBS 2121, DGUV-V1, DGUV-I 208-016."],
-  ["as_4.14","4.14 Prüfung Hubwagen","4 Prüfungen (Nachweise)","AS 4.14","Hubwagen durch eine befähigte Person prüfen lassen (mindestens jährlich) und dokumentieren. Rechtliche Grundlagen: DGUV-V1, BetrSichV, DGUV-V 68, FEM 4.004."],
-  ["as_4.15","4.15 Prüfung Klimaanlage","4 Prüfungen (Nachweise)","AS 4.15","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.16","4.16 Prüfung Lüftung","4 Prüfungen (Nachweise)","AS 4.16","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.17","4.17 Prüfung Kälteanlage","4 Prüfungen (Nachweise)","AS 4.17","Kälteanlage regelmäßig von befähigter Person prüfen lassen und Prüfprotokolle vorhalten. Rechtliche Grundlagen: BetrSichV, TRBS 1201, DIN EN 378-1."],
-  ["as_4.18","4.18 Prüfung Ausstiegsleitern","4 Prüfungen (Nachweise)","AS 4.18","Ausstiegsleiter instand setzen, danach jährliche Prüfung durch befähigte Person. Kein Aufstieg aufs Dach vor Instandsetzung."],
-  ["as_4.19","4.19 Prüfung Flüssigkeitsstrahler","4 Prüfungen (Nachweise)","AS 4.19","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.20","4.20 Prüfung Aufzug","4 Prüfungen (Nachweise)","AS 4.20","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_4.21","4.21 Prüfung Müllpresse","4 Prüfungen (Nachweise)","AS 4.21","Wiederkehrende Prüfung durch eine befähigte Person bzw. einen Sachkundigen veranlassen. Prüfung konnte nicht eingesehen werden, Prüfprotokolle vorhalten."],
-  ["as_5.01","5.01 Ausreichend Brandschutzhelfer","5 Brandschutz","AS 5.01","Brandschutzhelfer in ausreichender Anzahl je Schicht benennen und ausbilden lassen. Rechtliche Grundlagen: DGUV-V1, ArbStättV, ASR A2.2, DGUV-I 205-023."],
-  ["as_5.02","5.02 Fortbildung Brandschutzhelfer","5 Brandschutz","AS 5.02","Fortbildung der Brandschutzhelfer veranlassen und dokumentieren. Rechtliche Grundlagen: ASR A2.2, DGUV-I 205-023."],
-  ["as_5.03","5.03 Brandschutzunterweisung","5 Brandschutz","AS 5.03","Brandschutzunterweisung aller Beschäftigten durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.2."],
-  ["as_5.04","5.04 Löschübung","5 Brandschutz","AS 5.04","Löschübung mit den Beschäftigten durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.2."],
-  ["as_5.05","5.05 Evakuierungsübung","5 Brandschutz","AS 5.05","Räumungsübung durchführen und dokumentieren. Rechtliche Grundlagen: ASR A2.3."],
-  ["as_5.06","5.06 Flucht- und Rettungsplan","5 Brandschutz","AS 5.06","Flucht- und Rettungsplan erstellen bzw. aktualisieren und aushängen. Rechtliche Grundlagen: ASR A2.3."],
-  ["as_5.07","5.07 Brandschutztüren","5 Brandschutz","AS 5.07","Brandschutztüren nicht verkeilen, Selbstschließung wiederherstellen. Rechtliche Grundlagen: Bauordnungen der Länder (MBO), DGUV-V1, ArbStättV, ASR A2.2."],
-  ["as_5.08","5.08 Fluchtwege/Notausgänge nicht verstellt","5 Brandschutz","AS 5.08","Fluchtwege und Notausgänge sofort freiräumen und dauerhaft freihalten. Rechtliche Grundlagen: ASR A2.3."],
-  ["as_5.09","5.09 Treppen frei von Brandlasten","5 Brandschutz","AS 5.09","Brennbare Gegenstände aus Treppenräumen entfernen."],
-  ["as_5.10","5.10 Verlassen der Räume ohne Gefahr","5 Brandschutz","AS 5.10","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_5.11","5.11 Ausreichend Löschmittel je Brandklasse","5 Brandschutz","AS 5.11","Feuerlöscher in ausreichender Anzahl und passend zu den Brandklassen bereitstellen (Küche: Fettbrandlöscher Klasse F). Rechtliche Grundlagen: ASR A2.2."],
-  ["as_5.12","5.12 Feuerlöscherstandorte gekennzeichnet","5 Brandschutz","AS 5.12","Feuerlöscherstandorte mit Brandschutzzeichen kennzeichnen. Rechtliche Grundlagen: ASR A1.3, ASR A2.2."],
-  ["as_5.13","5.13 Feuerlöscher gegen Umfallen gesichert","5 Brandschutz","AS 5.13","Feuerlöscher in Halterung gegen Umfallen sichern. Rechtliche Grundlagen: ASR A2.2."],
-  ["as_5.14","5.14 Brandschutzzeichen gut sichtbar","5 Brandschutz","AS 5.14","Brandschutzzeichen gut sichtbar anbringen und freihalten. Rechtliche Grundlagen: ASR A1.3."],
-  ["as_5.15","5.15 Wanddurchführungen abgeschottet","5 Brandschutz","AS 5.15","Offene Wanddurchführungen durch einen Fachbetrieb brandschutztechnisch abschotten lassen."],
-  ["as_5.16","5.16 Kabel mit Brandschutzbeschichtung","5 Brandschutz","AS 5.16","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_5.17","5.17 Notausgangsbeschilderung/-beleuchtung","5 Brandschutz","AS 5.17","Notausgangskennzeichnung ergänzen bzw. defekte Rettungszeichenleuchten instand setzen lassen. Rechtliche Grundlagen: ASR A2.3, ASR A3.4/7."],
-  ["as_6.01","6.01 HAR: keine brennbaren Materialien","6 Hausanschlussraum","AS 6.01","Brennbare Materialien aus dem Hausanschlussraum entfernen. Rechtliche Grundlagen: § 4 ArbStättV."],
-  ["as_6.02","6.02 HAR: Absperrhähne frei zugänglich","6 Hausanschlussraum","AS 6.02","Absperrhähne freiräumen und frei zugänglich halten."],
-  ["as_7.01","7.01 Regale: Benutzung und Kennzeichnung","7 Lager / Kühlräume","AS 7.01","Regale bestimmungsgemäß beladen (schwere Ware unten), zulässige Fachlast kennzeichnen, Beschädigungen beseitigen. Rechtliche Grundlagen: BetrSichV, DGUV-R 108-007."],
-  ["as_7.02","7.02 Geeignete Aufstiegshilfen","7 Lager / Kühlräume","AS 7.02","Geeignete Aufstiegshilfe (Tritt, Stufenleiter) bereitstellen; Steigen auf Kisten und Regale untersagen. Rechtliche Grundlagen: TRBS 2121-2."],
-  ["as_7.03","7.03 Leitern/Tritte sicher begehbar","7 Lager / Kühlräume","AS 7.03","Beschädigte Leitern und Tritte aussondern und ersetzen. Rechtliche Grundlagen: TRBS 2121-2, DGUV-I 208-016."],
-  ["as_7.04","7.04 Beleuchtung mit Gehäuse/Schutzkorb","7 Lager / Kühlräume","AS 7.04","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_7.05","7.05 Notöffner Kühlräume intakt","7 Lager / Kühlräume","AS 7.05","Notöffner der Kühlzelle instand setzen lassen und Funktion regelmäßig prüfen. Rechtliche Grundlagen: DGUV-R 110-001."],
-  ["as_7.06","7.06 Kennzeichnung Notöffner","7 Lager / Kühlräume","AS 7.06","Notöffner auch bei Dunkelheit erkennbar kennzeichnen. Rechtliche Grundlagen: ASR A1.3."],
-  ["as_7.07","7.07 Fußboden nicht vereist","7 Lager / Kühlräume","AS 7.07","Vereisung beseitigen, Ursache (Tür, Dichtung) durch Kältefachbetrieb prüfen lassen."],
-  ["as_7.08","7.08 Verdampfer eisfrei","7 Lager / Kühlräume","AS 7.08","Verdampfer abtauen lassen, ggf. Kältefachbetrieb beauftragen."],
-  ["as_7.09","7.09 Rahmenheizung funktioniert","7 Lager / Kühlräume","AS 7.09","Rahmenheizung durch Kältefachbetrieb instand setzen lassen."],
-  ["as_7.10","7.10 Ausgleichsklappe eisfrei","7 Lager / Kühlräume","AS 7.10","Ausgleichsklappe enteisen, ggf. Kältefachbetrieb beauftragen."],
-  ["as_7.11","7.11 Hubwagen intakt","7 Lager / Kühlräume","AS 7.11","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_7.12","7.12 PSA Lager vorhanden und intakt","7 Lager / Kühlräume","AS 7.12","Persönliche Schutzausrüstung (Kälteschutz, Sicherheitsschuhe) vollständig und intakt bereitstellen."],
-  ["as_7.13","7.13 Unterweisung Transport/Lasten/Ergonomie","7 Lager / Kühlräume","AS 7.13","Unterweisung Transport, Lastenhandhabung und Ergonomie durchführen und dokumentieren."],
-  ["as_8.01","8.01 CO2: ausreichende Belüftung","8 CO2 / Schankanlage","AS 8.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_8.02","8.02 CO2: Gaswarnanlage intakt","8 CO2 / Schankanlage","AS 8.02","Gaswarnanlage durch einen Fachbetrieb instand setzen und prüfen lassen. Rechtliche Grundlagen: DGUV-R 110-007."],
-  ["as_8.03","8.03 CO2: Kennzeichnung der Anlage","8 CO2 / Schankanlage","AS 8.03","Anlage kennzeichnen, Warnhinweis Erstickungsgefahr an den Zugängen anbringen."],
-  ["as_8.04","8.04 CO2/N2-Flaschen aufgestellt/angeschlossen","8 CO2 / Schankanlage","AS 8.04","CO2-Flaschen mit Kette oder Halterung gegen Umfallen sichern. Rechtliche Grundlagen: DGUV-R 110-007, TRGS 510."],
-  ["as_8.05","8.05 CO2/N2-Tank aufgestellt/angeschlossen","8 CO2 / Schankanlage","AS 8.05","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_8.06","8.06 CO2: Betriebsanweisungen vorhanden","8 CO2 / Schankanlage","AS 8.06","Betriebsanweisung CO2/Schankanlage erstellen und aushängen. Rechtliche Grundlagen: DGUV-R 110-007."],
-  ["as_8.07","8.07 Schankanlage intakt","8 CO2 / Schankanlage","AS 8.07","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_8.08","8.08 Bulk intakt","8 CO2 / Schankanlage","AS 8.08","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_8.09","8.09 Unterweisung Gaswarner/Bulk/Flaschen/Schank","8 CO2 / Schankanlage","AS 8.09","Unterweisung Gaswarngerät, Flaschenwechsel und Schankanlage durchführen und dokumentieren."],
-  ["as_8.10","8.10 Kennzeichnung CO2-gefährdete Bereiche","8 CO2 / Schankanlage","AS 8.10","CO2-gefährdete Bereiche mit Warnzeichen kennzeichnen. Rechtliche Grundlagen: ASR A1.3, DGUV-R 110-007."],
-  ["as_9.01","9.01 Gefahrstoffkataster angelegt/aktuell","9 Gefahrstoffe","AS 9.01","Gefahrstoffverzeichnis erstellen bzw. aktualisieren. Rechtliche Grundlagen: § 6 Abs. 12 GefStoffV, TRGS 510."],
-  ["as_9.02","9.02 Betriebsanweisungen u. SDB vorhanden","9 Gefahrstoffe","AS 9.02","Aktuelle Sicherheitsdatenblätter vorhalten und Betriebsanweisungen für Gefahrstoffe erstellen. Rechtliche Grundlagen: § 14 GefStoffV."],
-  ["as_9.03","9.03 Gefahrstoffe: Aufbewahrung/Lagerung","9 Gefahrstoffe","AS 9.03","Gefahrstoffe in Originalgebinden, getrennt von Lebensmitteln und über Auffangwanne lagern. Rechtliche Grundlagen: TRGS 510."],
-  ["as_9.04","9.04 Unterweisung Gefahrstoffe","9 Gefahrstoffe","AS 9.04","Unterweisung zum Umgang mit Gefahrstoffen durchführen und dokumentieren. Rechtliche Grundlagen: § 14 GefStoffV."],
-  ["as_9.05","9.05 PSA Gefahrstoffe vorhanden und intakt","9 Gefahrstoffe","AS 9.05","Schutzbrille und chemikalienbeständige Handschuhe bereitstellen. Rechtliche Grundlagen: § 8 GefStoffV, PSA-BV."],
-  ["as_9.06","9.06 Verwendung lt. SDB","9 Gefahrstoffe","AS 9.06","Reinigungsmittel nur nach Herstellerangaben dosieren; nicht in Getränke- oder unbeschriftete Behälter umfüllen."],
-  ["as_10.01","10.01 Regelmäßige Reinigung der Räume","10 Hygiene / Reinigung","AS 10.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_10.02","10.02 Sozialräume mit Waschgelegenheit","10 Hygiene / Reinigung","AS 10.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_10.03","10.03 Reinigungs(mittel)plan erstellt","10 Hygiene / Reinigung","AS 10.03","Reinigungs- und Desinfektionsplan erstellen und aushängen. Rechtliche Grundlagen: ASR A4.1."],
-  ["as_11.01","11.01 Lagerung des Abfalls","11 Abfall / Müll","AS 11.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_11.02","11.02 Trennung des Abfalls","11 Abfall / Müll","AS 11.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_11.03","11.03 Entsorgungszyklus","11 Abfall / Müll","AS 11.03","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_11.04","11.04 Prävention Stich-/Schnittverletzungen","11 Abfall / Müll","AS 11.04","Scharfe und spitze Abfälle in stichfesten Behältern sammeln."],
-  ["as_11.05","11.05 Geruchsbelästigung","11 Abfall / Müll","AS 11.05","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_12.01","12.01 Ablauföffnungen im Boden","12 Küche","AS 12.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_12.02","12.02 PSA Reinigung/Desinfektion","12 Küche","AS 12.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_12.03","12.03 Schnittschutzhandschuhe","12 Küche","AS 12.03","Schnittschutzhandschuhe bereitstellen und Tragen anweisen. Rechtliche Grundlagen: PSA-BV, DGUV-R 110-001."],
-  ["as_12.04","12.04 Aufstellung der Küchengeräte","12 Küche","AS 12.04","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_12.05","12.05 Messer und Schneidwerkzeuge","12 Küche","AS 12.05","Beschädigte Messer aussondern; Messer sicher aufbewahren."],
-  ["as_12.06","12.06 Unterweisung Lasten/Transport/Ergonomie (Küche)","12 Küche","AS 12.06","Unterweisung Lastenhandhabung, Transport und Ergonomie durchführen und dokumentieren."],
-  ["as_12.07","12.07 Arbeitsumgebung entspricht Vorgaben","12 Küche","AS 12.07","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_12.08","12.08 Betriebsanweisungen gefahrbringende Arbeitsmittel","12 Küche","AS 12.08","Betriebsanweisungen für gefahrbringende Arbeitsmittel erstellen und an den Geräten bereitstellen. Rechtliche Grundlagen: § 12 BetrSichV."],
-  ["as_12.09","12.09 Tomaten-/Gemüseschneider intakt, standsicher","12 Küche","AS 12.09","Gemüseschneider standsicher aufstellen, Schutzeinrichtungen instand setzen."],
-  ["as_13.01","13.01 Küchenmaschinen: sichere Benutzung","13 Küchenmaschinen","AS 13.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["as_13.02","13.02 Schutzabdeckung angebracht","13 Küchenmaschinen","AS 13.02","Fehlende Schutzabdeckung anbringen bzw. ersetzen lassen."],
-  ["as_13.03","13.03 Mobile Maschinen fixiert","13 Küchenmaschinen","AS 13.03","Mobile Geräte gegen Wegrollen und Verschieben sichern."],
-  ["as_13.04","13.04 Befestigung der Gasverrohrung","13 Küchenmaschinen","AS 13.04","Gasleitungen fest verlegen bzw. Anschlussschlauch durch Fachbetrieb prüfen lassen. Rechtliche Grundlagen: DVGW G 631, DGUV-R 110-001."],
-  ["as_13.05","13.05 Dunstabzug/Fettauffang-/Fettablass","13 Küchenmaschinen","AS 13.05","Dunstabzug, Fettauffang und Fettablass reinigen bzw. instand setzen lassen."],
-  ["as_13.06","13.06 Eiswürfelmaschine","13 Küchenmaschinen","AS 13.06","Eiswürfelmaschine reinigen bzw. instand setzen lassen."]
- ]],
- ["am", "AM", [
-  ["am_1.01","1.01 Alleinarbeit: gefährliche Arbeiten nicht allein","1 Arbeitsbedingungen","AM 1.01","Alleinarbeit bei gefährlichen Tätigkeiten regeln (Zweitperson in Reichweite bzw. Überwachung) und unterweisen."],
-  ["am_2.01","2.01 Schwere körperliche Arbeit (Heben, Tragen, Bücken)","2 Arbeitsumgebung","AM 2.01","Hebe- und Transporthilfen bereitstellen, Lasten aufteilen, rückengerechtes Heben unterweisen."],
-  ["am_2.02","2.02 Beleuchtungssituation","2 Arbeitsumgebung","AM 2.02","Beleuchtung der Arbeitsbereiche instand setzen bzw. verbessern."],
-  ["am_2.03","2.03 Ergonomie","2 Arbeitsumgebung","AM 2.03","Arbeitsplätze ergonomisch einrichten (Arbeitshöhe, Greifräume) und unterweisen."],
-  ["am_3.01","3.01 Lärm vorhanden","3 Äußere Einflüsse","AM 3.01","Lärmquellen ermitteln und mindern, bei Bedarf Gehörschutz bereitstellen."],
-  ["am_3.02","3.02 Klima 20–22 °C","3 Äußere Einflüsse","AM 3.02","Maßnahmen gegen zu hohe bzw. zu niedrige Raumtemperatur festlegen (Lüftung, Beschattung, Entwärmung, Trinkwasser)."],
-  ["am_4.01","4.01 Hautbelastung durch Reinigungsmittel","4 Gefahrstoffe / Haut","AM 4.01","Hautschutzmaßnahmen festlegen: geeignete Schutzhandschuhe, Hautschutz- und Pflegemittel, Unterweisung."],
-  ["am_4.02","4.02 Hautschutzplan vorhanden","4 Gefahrstoffe / Haut","AM 4.02","Hautschutzplan erstellen und an den Handwaschplätzen aushängen."],
-  ["am_4.03","4.03 Hautmittel vorhanden","4 Gefahrstoffe / Haut","AM 4.03","Hautschutz-, Hautreinigungs- und Hautpflegemittel bereitstellen."],
-  ["am_4.04","4.04 Arbeiten im feuchten Milieu","4 Gefahrstoffe / Haut","AM 4.04","Feuchtarbeit begrenzen, geeignete Schutzhandschuhe mit Unterziehhandschuhen bereitstellen, Hautschutzplan anwenden. Bei mehr als zwei Stunden Feuchtarbeit Vorsorge anbieten, ab vier Stunden veranlassen (ArbMedVV)."],
-  ["am_4.05","4.05 Gesundheitsgefahren durch Arbeitsstoffe","4 Gefahrstoffe / Haut","AM 4.05","Gefährdung durch Arbeitsstoffe in der Gefährdungsbeurteilung bewerten und Schutzmaßnahmen festlegen."],
-  ["am_5.01","5.01 Ausliefern","5 Psychische Belastungen","AM 5.01","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["am_5.02","5.02 Bildschirmarbeit","5 Psychische Belastungen","AM 5.02","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["am_5.03","5.03 Homeoffice","5 Psychische Belastungen","AM 5.03","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["am_5.04","5.04 Schulung Raubüberfälle/aggressive Kunden","5 Psychische Belastungen","AM 5.04","Schulung zum Verhalten bei Raubüberfällen und aggressiven Kunden durchführen und dokumentieren."],
-  ["am_5.05","5.05 Frühzeitige Einsatzplanung","5 Psychische Belastungen","AM 5.05","Dienstpläne frühzeitig erstellen und bekanntgeben."],
-  ["am_5.06","5.06 Nacht- und Schichtarbeit","5 Psychische Belastungen","AM 5.06","Nacht- und Schichtarbeit in der Gefährdungsbeurteilung berücksichtigen, Schichtpläne nach arbeitswissenschaftlichen Erkenntnissen gestalten."],
-  ["am_5.07","5.07 Infektionsgefahr","5 Psychische Belastungen","AM 5.07","Hygienemaßnahmen gegen Infektionsgefahren festlegen und unterweisen."],
-  ["am_5.08","5.08 Corona","5 Psychische Belastungen","AM 5.08","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["am_5.09","5.09 Regelmäßige Weiterbildung","5 Psychische Belastungen","AM 5.09","Mangel beseitigen und Beseitigung dokumentieren."],
-  ["am_6.01","6.01 Abfallentsorgung","6 Infektionsgefahr","AM 6.01","Abfälle sicher sammeln und regelmäßig entsorgen."],
-  ["am_6.02","6.02 Entsorgung von Körperflüssigkeiten","6 Infektionsgefahr","AM 6.02","Verfahren zur Entsorgung von Körperflüssigkeiten festlegen (Handschuhe, Bindemittel, Desinfektion)."],
-  ["am_7.01","7.01 Genügend Ersthelfer ausgebildet","7 Erste Hilfe","AM 7.01","Ersthelfer in ausreichender Anzahl je Schicht ausbilden lassen."],
-  ["am_7.02","7.02 Ersthelfer-Fortbildung","7 Erste Hilfe","AM 7.02","Fortbildung der Ersthelfer (alle 2 Jahre) veranlassen."],
-  ["am_7.03","7.03 Meldeblock/Verbandbuch vorhanden","7 Erste Hilfe","AM 7.03","Verbandbuch bzw. Meldeblock bereitlegen."],
-  ["am_7.04","7.04 Verbandbuch ordnungsgemäß geführt","7 Erste Hilfe","AM 7.04","Jede Erste-Hilfe-Leistung im Verbandbuch dokumentieren, Aufzeichnungen 5 Jahre aufbewahren, Datenschutz beachten. Rechtliche Grundlagen: § 24 Abs. 6 DGUV-V1, DGUV-I 204-020."],
-  ["am_7.05","7.05 Erste-Hilfe-Material vollständig","7 Erste Hilfe","AM 7.05","Erste-Hilfe-Material vervollständigen (Verbandkasten nach DIN 13157)."],
-  ["am_7.06","7.06 Verbandmaterial nicht abgelaufen","7 Erste Hilfe","AM 7.06","Abgelaufenes Verbandmaterial ersetzen und regelmäßige Kontrolle festlegen."],
-  ["am_8.01","8.01 Mutterschutz","8 Schützenswerte Personen","AM 8.01","Gefährdungsbeurteilung Mutterschutz anlassunabhängig erstellen und Beschäftigte informieren."],
-  ["am_8.02","8.02 Jugendarbeitsschutz","8 Schützenswerte Personen","AM 8.02","Vorgaben Jugendarbeitsschutz umsetzen (Aushang, Unterweisung, Arbeitszeiten)."],
-  ["am_9.01","9.01 Vorsorge Feuchtarbeit","9 Arbeitsmedizinische Vorsorge","AM 9.01","Angebotsvorsorge Feuchtarbeit anbieten und dokumentieren."],
-  ["am_9.02","9.02 Vorsorge Nacht- und Schichtarbeit","9 Arbeitsmedizinische Vorsorge","AM 9.02","Arbeitsmedizinische Untersuchung für Nachtarbeitnehmer anbieten und dokumentieren."],
-  ["am_9.03","9.03 Vorsorge sonstige","9 Arbeitsmedizinische Vorsorge","AM 9.03","Erforderliche arbeitsmedizinische Vorsorge ermitteln und veranlassen."]
- ]]
+const VERSION = "oak-schnell-v29";
+const KEY = "oak_schnellbegehung_v29";
+// Abarbeitungsliste: nur Orientierung, kurz. Bewertet wird über Foto + Text, die Zuordnung zu den Lumiform-Punkten macht Claude.
+const LISTE = [
+ ["ordner", "Ordner / Nachweise", ["Bestellung Sifa, Betriebsarzt, SiBe", "Pflichtenübertragung", "ASA-Protokolle (vierteljährlich)", "GBU vorhanden, bearbeitet, aktuell", "Wirksamkeitskontrolle GBU", "Unterweisungen mit Unterschrift", "Betriebsanweisungen Geräte", "Gefahrstoffverzeichnis + SDB", "Betriebsanweisungen Gefahrstoffe", "Ersthelfer / Brandschutzhelfer", "Evakuierungsübung", "Vorsorge (Feuchtarbeit, Nacht)", "Mutterschutz / Jugendliche", "Verbandbuch", "Gesetzliche Aushänge"]],
+ ["kueche", "Küche / Spüle", ["Boden rutschfest, Abläufe", "Schuhwerk Mitarbeitende", "Fritteuse / Grill / Herd", "Dunstabzug, Fettfilter", "Fettkanalreinigung", "Ansul / Löschanlage", "Messer, Schnittschutz", "Gemüse-/Tomatenschneider", "Geräte standsicher", "PSA Reinigung (Brille, Handschuhe)", "Reinigungsmittel richtig gelagert", "Erste-Hilfe-Kasten"]],
+ ["kuehl", "Kühlraum / Lager", ["Notöffner + Kennzeichnung", "Verdampfer eisfrei", "Boden nicht vereist", "Beleuchtung mit Schutzkorb", "Regale: Traglast, Zustand", "Leitern / Tritte", "Hubwagen (Plakette)", "Kälteanlage (Plakette)", "Kälteschutzkleidung"]],
+ ["co2", "CO2 / Schankanlage", ["Gaswarnanlage (Prüfung)", "Belüftung", "Flaschen gesichert", "Kennzeichnung / Warnschild", "Betriebsanweisung CO2", "Schankanlage (Prüfung)"]],
+ ["elektro", "Elektrik", ["Schaltschrank zu, frei", "Steckdosen, Kabel intakt", "Mehrfachsteckdosen", "Prüfung ortsveränderlich (Plakette)", "Prüfung ortsfest", "Beleuchtung ausreichend", "Lüftung / Klima (Prüfung)"]],
+ ["brand", "Brandschutz", ["Feuerlöscher: Prüfung, Halterung", "Löscherstandort gekennzeichnet", "Fluchtwege frei", "Notausgänge frei, Beschilderung", "Flucht- und Rettungsplan", "Brandschutztüren, Feststeller", "Notbeleuchtung", "Brandmeldeanlage", "Kabeldurchführungen abgeschottet"]],
+ ["sozial", "Sozialraum / Erste Hilfe", ["Pausenraum", "Umkleide, Spinde", "Toiletten, Waschgelegenheit", "Verbandkasten vollständig", "Verbandmaterial nicht abgelaufen"]],
+ ["aussen", "Außenbereich", ["Verkehrswege, Stolperstellen", "Beleuchtung außen", "Flüssiggastank", "Fettabscheider"]],
+ ["dach", "Dach", ["Aufstieg / Leiter", "Ausstieg aufs Dach", "Absturzsicherung", "PSA (Warnweste, Schuhe, Gehörschutz)"]],
+ ["muell", "Müll", ["Müllpresse (Prüfung)", "Lagerung, Trennung", "Stich-/Schnittschutz"]],
+ ["play", "Playland", ["Hauptprüfung (jährlich)", "Tägliche/wöchentliche Kontrolle", "Fallschutz, Polster", "Beschädigungen, Quetschstellen", "Hygiene, Sauberkeit"]],
 ];
-// Playland-Fragen 1:1 wie in Lumiform; je Standort innen (PI) oder außen (PO)
-const PL_GERAET = "Mangel am Spielgerät durch einen Fachbetrieb beseitigen lassen, betroffenen Bereich bis dahin sperren. Rechtliche Grundlagen: DIN EN 1176, BGB § 823.";
-const PL_DOKU = ["Prüfbuch für das Playland führen.", "Regelmäßige Sichtkontrollen festlegen und im Prüfbuch dokumentieren.", "Jährliche Hauptinspektion durch eine befähigte Person veranlassen und dokumentieren (DIN EN 1176-7).", "Prüftestat beim Prüfer anfordern und im Ordner ablegen."];
-const PL_GEM = [["1.01","Korrosion an den Stützen (Boden/Luft)"],["1.02","Korrosion an anderen Bauteilen"],["1.03","Feste Verbindung mit dem Untergrund"],["1.04","Frei von scharfen Ecken und Kanten"],["1.05","Oberfläche ohne Splitter / vorstehende Teile"],["1.06","Befestigungselemente"],["1.07","Fangstellen (Kordeln, Schals)"],["1.08","Klemmstellen (Finger, Hand, Fuß)"],
- ["2.01","Fallraumzonen nicht überschritten"],["2.02","Fallraum frei von Gegenständen"],["2.03","Fallraum 2/3 Fallhöhe + 50 cm"],["2.04","Fallschutzboden (DIN EN 1177)"],["2.05","Absturzsicherung"],["2.06","Kopfmaße (<100 / >230 mm)"],["2.07","Halsmaße (<45 mm)"],["2.08","Fingermaße (<8 / >25 mm)"],
- ["3.01","Rutschenaufstieg"],["3.02","Rutschenanfang (Einsitzbereich)"],["3.03","Rutschenauslauf"],["3.04","Rutsche Außenwände ≥ 15 cm"]];
-const PL = {
- PI: [...PL_GEM, ["4.01","Prüfbuch geführt"],["4.02","Sichtkontrollen regelmäßig"],["4.03","Prüfung durch befähigte Person"],["4.04","Testat liegt vor"],["5.01","Gesperrt wegen Mängeln?"],["5.02","Durch Betreiber gesperrt?"]],
- PO: [...PL_GEM, ["4.01","Umzäunung vorschriftsmäßig"],["4.02","Zugang zu Verkehrswegen"],["4.03","Keine Giftpflanzen"],["5.01","Prüfbuch geführt"],["5.02","Sichtkontrollen regelmäßig"],["5.03","Prüfung durch befähigte Person"],["5.04","Testat liegt vor"],["6.01","Gesperrt wegen Mängeln?"],["6.02","Durch Betreiber gesperrt?"]]
-};
-const PL_JN = {PI:["5.01","5.02"], PO:["6.01","6.02"]};
-const PL_LISTE = {};
-["PI","PO"].forEach(art => { PL_LISTE[art] = PL[art].map(([nr, txt]) => {
-  const doku = (art==="PI" && nr.startsWith("4.")) || (art==="PO" && nr.startsWith("5."));
-  const mass = doku ? PL_DOKU[+nr.slice(-1)-1] : (art==="PO" && nr.startsWith("4.") ? "Mangel im Umfeld des Playlands beseitigen." : PL_GERAET);
-  return [art.toLowerCase()+"_"+nr, nr+" "+txt, art==="PI"?"Playland innen":"Playland außen", art+" "+nr, mass, PL_JN[art].includes(nr)]; }); });
-BEREICHE.push(["playland", "Playland", [...PL_LISTE.PI, ...PL_LISTE.PO]]);
-// Burger King: Abschnitte 14 Fritteusen / 15 Grill sind in Lumiform Pflicht (markenabhängig)
-const BK_K = " Rechtliche Grundlagen: § 5 ArbSchG, DGUV-R 110-001.";
-BEREICHE[0][2].push(
-  ["as_14.01","14.01 Frittierkörbe gefahrlos handhabbar","14 Fritteusen (BK)","AS 14.01","Frittierkörbe instand setzen bzw. ersetzen, sichere Handhabung sicherstellen."+BK_K],
-  ["as_14.02","14.02 Stationäre Löscheinrichtung (Fritteusen)","14 Fritteusen (BK)","AS 14.02","Löscheinrichtung der Fritteusen durch einen Sachkundigen prüfen und instand setzen lassen."+BK_K],
-  ["as_14.03","14.03 Innenraum, Sichtprüfung (Verschmutzung)","14 Fritteusen (BK)","AS 14.03","Fritteuse reinigen und Reinigung im Reinigungsplan festlegen."+BK_K],
-  ["as_14.04","14.04 Anlage mit Fettfangfiltersystem","14 Fritteusen (BK)","AS 14.04","Fettfangfilter reinigen bzw. ersetzen."+BK_K],
-  ["as_14.05","14.05 Füllstandsmarkierung","14 Fritteusen (BK)","AS 14.05","Füllstandsmarkierung anbringen bzw. erneuern."+BK_K],
-  ["as_14.06","14.06 Korrekte Aufstellung / Installation","14 Fritteusen (BK)","AS 14.06","Gerät standsicher aufstellen und fachgerecht installieren lassen."+BK_K],
-  ["as_14.07","14.07 PSA vorhanden, sauber, vollständig","14 Fritteusen (BK)","AS 14.07","Persönliche Schutzausrüstung (Schürze, Handschuhe, Gesichtsschutz) bereitstellen."+BK_K],
-  ["as_15.01","15.01 Zangen zur Entnahme vorhanden","15 Grill / Toaster (BK)","AS 15.01","Zangen zur Entnahme bereitstellen."+BK_K],
-  ["as_15.02","15.02 Anlagen mit Fettfangfiltersystem","15 Grill / Toaster (BK)","AS 15.02","Fettfangfilter reinigen bzw. ersetzen."+BK_K],
-  ["as_15.03","15.03 Geräteteile ordnungsgemäß eingehängt/befestigt","15 Grill / Toaster (BK)","AS 15.03","Geräteteile ordnungsgemäß einhängen bzw. befestigen."+BK_K]);
-// Alltagswörter für die Suche (offline)
-const SYN = {"as_5.08":"notausgang fluchtweg ausgang hinterausgang zugestellt versperrt verstellt abgeschlossen","as_5.07":"brandschutztür tür keil verkeilt schließt","as_4.06":"feuerlöscher löscher prüfung","as_5.12":"feuerlöscher schild kennzeichnung","as_5.11":"feuerlöscher löschmittel","as_5.13":"feuerlöscher halterung umfallen","as_4.13":"leiter tritt stehleiter prüfung plakette","as_7.03":"leiter tritt","as_7.02":"leiter tritt aufstieg","as_4.14":"hubwagen ameise stapler flurförderzeug","as_7.11":"hubwagen ameise","as_1.14":"lager kartons kisten boden weg verkehrsweg zugestellt","as_7.01":"regal lager lastschild überladen","as_9.03":"kanister putzmittel reiniger chemie reinigungsmittel auffangwanne gasflasche","as_9.02":"betriebsanweisung sdb sicherheitsdatenblatt chemie","as_9.01":"gefahrstoffverzeichnis kataster chemie","as_1.20":"steckdose cee","as_1.21":"kabel leitung verlängerung mehrfachsteckdose","as_4.10":"plakette e-check elektroprüfung dguv v3 gerät prüfung","as_1.18":"elektro gerät defekt","as_1.24":"schaltschrank sicherungskasten verteiler offen","as_1.25":"tür tor kaputt defekt angel reparatur wartung","as_1.19":"licht lampe beleuchtung dunkel","as_7.04":"lampe schutzkorb kühlraum","as_7.05":"kühlraum tiefkühl notöffner kühlzelle eingesperrt","as_7.08":"eis vereist verdampfer kühlraum","as_7.07":"eis glatt kühlraum boden","as_8.02":"co2 gaswarner warnanlage alarm","as_8.04":"co2 flasche kohlensäure stickstoff gesichert kette","as_8.08":"bulk co2 tank","as_8.10":"co2 schild warnung kennzeichnung","as_1.04":"asa ausschuss protokoll","as_1.08":"gbu gefährdungsbeurteilung aktuell","as_1.09":"gbu wirksamkeit","as_1.10":"unterweisung schulung","as_3.01":"pausenraum sozialraum zugestellt lager","as_3.07":"umkleide toilette wc","as_11.01":"müll abfall container tonne","as_2.05":"dach","as_2.06":"dach dachaufstieg leiter","as_2.08":"dach absturz geländer","as_4.18":"dachleiter ausstiegsleiter","as_4.05":"ansul löschanlage fritteuse","as_4.09":"fettabluft dunstabzug haube filter reinigung","as_13.05":"dunstabzug haube fett","as_5.06":"rettungsplan fluchtplan plan","as_5.17":"notbeleuchtung fluchtwegschild notleuchte rettungszeichen","as_4.04":"notbeleuchtung notlicht","as_1.17":"boden rutsch stolper nass fliese","as_12.05":"messer","as_12.09":"gemüseschneider tomatenschneider","as_4.01":"brandmelder bma rauchmelder entrauchung","as_4.02":"brandschutztür tor feststellanlage automatiktür","as_5.01":"brandschutzhelfer","as_5.02":"brandschutzhelfer fortbildung","as_6.01":"hausanschluss har","am_7.05":"verbandkasten erste hilfe pflaster","am_7.01":"ersthelfer erste hilfe","am_7.03":"verbandbuch meldeblock","am_4.02":"hautschutz hautschutzplan","am_4.03":"handcreme hautschutz","as_14.01":"fritteuse frittierkorb","as_14.07":"fritteuse schürze gesichtsschutz psa"};
-// Prüffristen als Wissenshilfe vor Ort (nur gesicherte Angaben, sonst Verweis auf Hersteller/GBU)
-const FRIST = {"as_1.18":"Ortsveränderliche Elektrogeräte in Küchen: mindestens jährlich (DGUV V3, Richtwert); Plakette prüfen","as_1.16":"Sichtprüfung vor jeder Benutzung durch den Benutzer (BetrSichV § 4)","as_1.24":"Ortsfeste elektrische Anlage: alle 4 Jahre (DGUV V3)","as_1.20":"Teil der ortsfesten Anlage: alle 4 Jahre (DGUV V3)","as_5.11":"Feuerlöscher alle 2 Jahre (ASR A2.2); bei Fritteusen Fettbrandlöscher Klasse F erforderlich","as_5.12":"Feuerlöscher alle 2 Jahre (ASR A2.2, DIN 14406-4)","as_5.13":"Feuerlöscher alle 2 Jahre (ASR A2.2, DIN 14406-4)","as_5.07":"Feststellanlage jährlich (DIN 14677); ohne Feststellanlage Wartung nach Hersteller","as_5.17":"Sicherheitsbeleuchtung: Funktion monatlich, Betriebsdauer jährlich (DIN EN 50172)","as_7.03":"Leitern/Tritte: regelmäßig nach GBU, üblich jährlich (TRBS 2121-2)","as_7.11":"Hubwagen: jährlich (DGUV-V 68 § 37)","as_8.02":"CO2-Gaswarnanlage: Wartung jährlich (DGUV-I 213-056)","as_13.05":"Fettfangfilter: Reinigung nach Verschmutzung, meist wöchentlich (Reinigungsplan)","as_4.01":"BMA: Inspektion vierteljährlich, Wartung jährlich (DIN 14675, DIN VDE 0833); RWA jährlich (DIN 18232-2)","as_4.02":"Kraftbetätigte Türen/Tore jährlich (ASR A1.7); Feststellanlagen jährlich (DIN 14677); Brandschutztür ohne Feststellanlage: Funktion regelmäßig kontrollieren, Wartung nach Hersteller","as_4.03":"Schankanlage: Fristen nach GBU des Betreibers (BetrSichV, DGUV-R 110-007)","as_4.04":"Sicherheitsbeleuchtung: Funktion monatlich, Betriebsdauer jährlich (DIN EN 50172)","as_4.05":"Ansul/Fettbrandlöschanlage: halbjährlich nach Herstellervorgabe","as_4.06":"Feuerlöscher: alle 2 Jahre (ASR A2.2, DIN 14406-4)","as_4.07":"Stationäre Löschanlage: nach Hersteller/Errichter","as_4.08":"Nach Hersteller bzw. Prüfplakette","as_4.09":"Fettabluft: Reinigung nach Verschmutzung, in Küchen meist halbjährlich bis jährlich (VDI 2052)","as_4.10":"Ortsveränderliche Geräte: Richtwert 6 Monate bis 1 Jahr, ortsfeste Anlagen 4 Jahre (DGUV V3)","as_4.11":"CO2-Gaswarnanlage: Wartung jährlich (DGUV-I 213-056); Schankanlage nach GBU","as_4.13":"Leitern/Tritte: regelmäßig nach GBU, üblich jährlich (TRBS 2121-2, DGUV-I 208-016)","as_4.14":"Hubwagen: jährlich durch befähigte Person (DGUV-V 68 § 37)","as_4.15":"Klimaanlage: Dichtheit nach F-Gase-VO bzw. Hersteller","as_4.16":"Lüftung: Wartung nach Hersteller, Hygiene nach VDI 6022","as_4.17":"Kälteanlage: Dichtheit nach F-Gase-VO bzw. Hersteller","as_4.18":"Ausstiegsleiter: wie Leitern, üblich jährlich","as_4.19":"Flüssigkeitsstrahler: jährlich (DGUV-R 100-500 Kap. 2.36)","as_4.20":"Aufzug: Hauptprüfung alle 2 Jahre, dazwischen Zwischenprüfung (BetrSichV Anhang 2 Abschnitt 2)","as_4.21":"Müllpresse: nach Hersteller/GBU, üblich jährlich","as_4.12":"Flüssiggasanlage: nach BetrSichV, Frist laut Prüfplakette/Prüfbescheinigung"};
-// Schnellerfassung: häufige Mängel als Kacheln (Stichwort -> Lumiform-Punkt)
-const KACHELN = [["Fluchtweg / Notausgang verstellt","as_5.08","Fluchtweg verstellt"],["Notausgang verschlossen","as_5.08","Notausgang verschlossen"],["Brandschutztür verkeilt / defekt","as_5.07","Brandschutztür verkeilt bzw. schließt nicht"],["Feuerlöscher fehlt / Prüfung abgelaufen","as_4.06",""],["Feuerlöscher nicht gekennzeichnet / verstellt","as_5.12",""],["Fluchtwegschild / Notleuchte","as_5.17",""],["Flucht- und Rettungsplan fehlt","as_5.06","Hängt nicht aus"],["Leiter / Tritt ungeprüft oder defekt","as_4.13","Leiter ohne Prüfkennzeichnung"],["Hubwagen ohne Prüfung","as_4.14","Hubwagen ohne Prüfplakette"],["Hubwagen defekt","as_7.11",""],["Lager unordentlich / Ware am Boden","as_1.14","Material am Boden, Verkehrsweg eingeengt"],["Regal überladen / Lastschild","as_7.01",""],["Stolperstelle / Boden beschädigt","as_1.17",""],["Kanister / Chemie falsch gelagert","as_9.03","Gefahrstoffe ohne Auffangwanne bzw. neben Lebensmitteln"],["Betriebsanweisung Gefahrstoff fehlt","as_9.02",""],["Steckdose defekt","as_1.20",""],["Kabel beschädigt","as_1.21",""],["Gerät ohne Prüfplakette","as_4.10",""],["Schaltschrank offen / zugestellt","as_1.24",""],["Tür / Tor defekt","as_1.25",""],["Beleuchtung defekt","as_1.19",""],["Kühlraum: Notöffner defekt","as_7.05",""],["Kühlraum / Verdampfer vereist","as_7.08","Verdampfer vereist"],["CO2-Flaschen nicht gesichert","as_8.04","Flaschen nicht gegen Umfallen gesichert"],["CO2-Warnanlage / Kennzeichnung","as_8.02",""],["Erste Hilfe unvollständig","am_7.05",""],["Hautschutzplan fehlt","am_4.02",""],["Sozialraum zugestellt","as_3.01","Sozialraum als Lager genutzt"],["Müllbereich","as_11.01",""],["Dach / Absturzsicherung","as_2.08",""],["Messer / Schneidgeräte","as_12.05",""],["Gemüseschneider","as_12.09",""],["Fritteuse (BK)","as_14.01",""],["Grill / Toaster (BK)","as_15.03",""]];
-// Räume für die Zuordnung vor Ort (Lumiform-Nummer -> wo man es sieht)
-const RAEUME = [["kueche","Küche"],["kuehl","Kühlraum / Lager"],["co2","CO2 / Getränke"],["elektro","Elektro / Technik"],["brand","Brandschutz / Fluchtwege"],["sozial","Sozialräume / Erste Hilfe"],["aussen","Außen / Müll / Dach"],["allg","Allgemein"],["buero","Büro / Ordner"],["play","Playland"]];
-const RAUM_FEST = {
- // Prüfungen: im Raum des Geräts (Plakette/Aufkleber/Prüfbuch am Gerät)
- "as_4.05":"kueche","as_4.07":"kueche","as_4.09":"kueche","as_4.19":"kueche",
- "as_4.13":"kuehl","as_4.14":"kuehl","as_4.17":"kuehl",
- "as_4.03":"co2","as_4.11":"co2",
- "as_4.10":"elektro","as_4.15":"elektro","as_4.16":"elektro",
- "as_4.01":"brand","as_4.02":"brand","as_4.04":"brand","as_4.06":"brand","as_4.08":"brand",
- "as_4.12":"aussen","as_4.18":"aussen","as_4.21":"aussen","as_4.20":"allg",
- // Aushänge / sichtbar im Betrieb
- "as_5.06":"brand","as_8.06":"co2","as_10.03":"kueche","as_1.12":"allg","as_1.13":"brand","as_12.08":"kueche","as_9.02":"buero",
- // AM: beobachtbar
- "am_2.01":"kueche","am_2.02":"allg","am_2.03":"allg","am_3.01":"kueche","am_3.02":"allg","am_4.01":"sozial","am_4.02":"sozial","am_4.03":"sozial","am_4.04":"kueche","am_4.05":"kueche",
- "am_6.01":"aussen","am_6.02":"sozial","am_7.05":"sozial","am_7.06":"sozial"};
-function raumVon(id){
-  if (RAUM_FEST[id]) return RAUM_FEST[id];
-  const [b, nr] = id.split("_"); const [k, n] = nr.split(".").map(Number);
-  if (b === "pi" || b === "po") return "play";
-  if (b === "am") return "buero";
-  if ([12,13,14,15].includes(k)) return k === 12 && n === 6 ? "buero" : "kueche";
-  if (k === 7) return n === 13 ? "buero" : "kuehl";
-  if (k === 8) return n === 9 ? "buero" : "co2";
-  if (k === 6) return "elektro";
-  if (k === 3) return "sozial";
-  if (k === 2 || k === 11) return "aussen";
-  if (k === 4) return "buero";
-  if (k === 5) return n <= 5 ? "buero" : "brand";
-  if (k === 9) return [3,5,6].includes(n) ? "kuehl" : "buero";
-  if (k === 10) return n === 2 ? "sozial" : "allg";
-  if (k === 1) { if ([22,23].includes(n)) return "sozial"; if (n === 14) return "kuehl"; if (n === 17) return "kueche"; if ([18,19,20,21,24].includes(n)) return "elektro"; if ([15,16,25,26].includes(n)) return "allg"; return "buero"; }
-  return "allg"; }
-// Zusammengefasste Karten im Ordner: eine Zeile „alles ok“, bei Abweichung aufklappen
-const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02","as_1.03"]], ["Pflichtenübertragung", ["as_1.05"]], ["GBU (vorhanden, bearbeitet, aktuell, Wirksamkeit)", ["as_1.06","as_1.07","as_1.08","as_1.09"]],
-  ["Unterweisungen + BA (Betriebsanweisungen)", ["as_1.10","as_1.11","as_5.03","as_7.13","as_8.09","as_9.04","as_12.06"]], ["Brandschutzhelfer + Übungen", ["as_5.01","as_5.02","as_5.04","as_5.05"]],
-  ["Gefahrstoffverzeichnis + SDB", ["as_9.01","as_9.02"]], ["AM: Ersthelfer + Verbandbuch", ["am_7.01","am_7.02","am_7.03","am_7.04"]], ["AM: Vorsorge", ["am_9.01","am_9.02","am_9.03"]],
-  ["AM: Mutterschutz / Jugendliche", ["am_8.01","am_8.02"]], ["AM: Arbeitsorganisation (Alleinarbeit, Schicht, Belastung)", ["am_1.01","am_5.01","am_5.02","am_5.03","am_5.04","am_5.05","am_5.06","am_5.07","am_5.08","am_5.09"]]];
-const KARTE_VON = {}; KARTEN.forEach(([n, ids], i) => ids.forEach(id => KARTE_VON[id] = i));
-let RAUM = null;
-const ERKL = {"as_7.09":"Heizdraht im Türrahmen der Tiefkühlzelle – verhindert, dass die Tür festfriert.","as_7.10":"Druckausgleichsventil an der Tiefkühlzelle – lässt Luft nach, damit die Tür nach dem Schließen wieder aufgeht.","as_7.08":"Verdampfer = Kühlgerät mit Lüfter an der Decke der Kühlzelle; darf nicht vereist sein.","as_7.05":"Notöffner = Knauf/Hebel innen an der Kühlzellentür zum Öffnen von innen.","as_7.06":"Notöffner innen leuchtend/gut sichtbar gekennzeichnet?","as_4.12":"Flüssiggastank = Propan-/LPG-Tank für Gasgeräte (meist außen). NICHT der CO2-Tank.","as_8.05":"CO2-/N2-Tank = Druckbehälter für Kohlensäure/Stickstoff der Getränkeanlage.","as_8.08":"Bulk = großer stehender Flüssig-CO2-Tank (z. B. Nippon Gases, Carbo), wird von außen befüllt.","as_8.07":"Schankanlage = Zapfanlage für Getränke (Postmix/Bier) mit CO2-Druck.","as_4.03":"Schankanlage = Getränke-Zapfanlage mit CO2.","as_6.01":"HAR = Hausanschlussraum (Strom-, Gas-, Wasseranschluss des Gebäudes).","as_6.02":"Absperrhähne für Gas/Wasser im HAR erreichbar, nicht zugestellt.","as_4.05":"Ansul = automatische Fettbrand-Löschanlage über Fritteusen/Grill (Düsen in der Haube, Behälter im Schrank).","as_4.07":"Stationäre Löscheinrichtung = fest eingebaute Löschanlage (z. B. Ansul).","as_4.01":"Entrauchung (RWA) = Rauchabzug/Fenster, die im Brandfall öffnen; BMA = Brandmeldeanlage mit Meldern und Zentrale.","as_4.02":"Feststellanlage = Haftmagnet + Rauchmelder, der Brandschutztüren offen hält und im Brandfall schließt.","as_4.19":"Flüssigkeitsstrahler = Hochdruckreiniger bzw. Dampfstrahler.","as_4.16":"Lüftungsanlage (Zu-/Abluft), meist Wartungsaufkleber am Gerät.","as_4.17":"Kälteanlage = Kühlaggregat der Kühlzellen (oft außen/Dach).","as_4.18":"Ausstiegsleiter = fest montierte Leiter zum Dach/Dachluke.","as_5.15":"Wand-/Deckendurchführungen von Kabeln/Rohren mit Brandschott verschlossen.","as_5.16":"Kabelbündel mit Brandschutzanstrich (meist in Technik-/Kabelschächten).","as_12.01":"Bodenabläufe mit Abdeckung/Rost, keine Stolperstellen.","as_13.03":"Mobile Geräte (auf Rollen) gegen Wegrollen/Kippen gesichert.","as_13.04":"Gasleitungen zu den Geräten fest verlegt, Schläuche nicht geknickt/beschädigt.","as_13.05":"Haube über Fritteuse/Grill mit Fettfangfiltern und Fettauffangrinne.","as_1.24":"Elektro-Verteiler/Sicherungskasten geschlossen und frei zugänglich.","as_5.17":"Grüne Rettungszeichen über Notausgängen, beleuchtet/nachleuchtend.","as_7.04":"Lampen in Kühl-/Lagerräumen mit Schutzglas/-korb.","as_8.10":"Warnschild „CO2 – Erstickungsgefahr“ an Räumen mit CO2-Flaschen/Tank.","as_1.26":"Playlandbetreuung: Kontrolle/Sauberkeit des Spielbereichs geregelt.","as_14.02":"Löscheinrichtung an der Fritteuse (z. B. Ansul-Düse).","as_14.05":"Max./Min.-Markierung für den Fettstand in der Fritteuse."};
-// Kernpunkte: immer wirklich ansehen (risikoorientiert, Nik 03.12.)
-const KERN = new Set(["as_1.04","as_1.06","as_1.07","as_1.08","as_1.09","as_1.10","as_1.11","as_1.18","as_1.20","as_1.21","as_1.24","as_4.06","as_4.10","as_4.11","as_5.08","as_5.10","as_5.11","as_5.12","as_5.13","as_5.17","as_7.05","as_7.06","as_8.01","as_8.02","as_8.04","as_8.08"]);
-// Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
-const RUND = ["kueche","kuehl","co2","elektro","brand","sozial","aussen","allg"];
-const TABS = [["start","1 Start"],["ordner","2 Ordner"], ...RUND.map((r, i) => ["r_" + r, "3." + (i + 1) + " " + RAEUME.find(x => x[0] === r)[1]]), ["playland","4 Playland"],["abschluss","5 Abschluss"]];
-function tabVon(id){ const r = raumVon(id); return r === "play" ? "playland" : (r === "buero" ? "ordner" : "r_" + r); }
-function gruppe(id){ return (id.startsWith("am_") ? "AM · " : "") + PUNKTE[id].h; }
-function tabListe(tb){ const alle = BEREICHE.filter(b => b[0] !== "playland").flatMap(b => b[2]);
-  if (tb === "ordner") { const o = alle.filter(p => tabVon(p[0]) === "ordner"); return [...KARTEN.flatMap(([, ids]) => ids.map(id => o.find(p => p[0] === id)).filter(Boolean)), ...o.filter(p => KARTE_VON[p[0]] === undefined)]; }
-  if (tb.startsWith("r_")) return alle.filter(p => tabVon(p[0]) === tb);
-  if (tb === "playland") return BEREICHE.find(b => b[0] === "playland")[2];
-  return []; }
-const NV = [["aufzug", "Aufzug", "AS 4.20"], ["muell", "Müllpresse", "AS 4.21"], ["gas", "Flüssiggas", "AS 4.12"], ["dach", "Dachaufstieg", "AS 2.05 2.06 2.07 2.08 4.18"], ["bulk", "CO2-Bulk", "AS 8.08"], ["tank", "CO2-Tank", "AS 8.05"], ["klima", "Klimaanlage", "AS 4.15"], ["ansul", "Ansul", "AS 4.05"], ["schank", "Schankanlage", "AS 4.03 8.07"], ["kuehl", "Kühlzelle", "AS 7.05 7.06 7.07 7.08 7.09 7.10"], ["schneider", "Gemüseschneider", "AS 12.09"], ["dusche", "Duschen", "AS 3.09"], ["hubwagen", "Hubwagen", "AS 4.14 7.11"], ["strahler", "Flüssigkeitsstrahler", "AS 4.19"]];
-const PUNKTE = {}, PUNKTE_P = {}; BEREICHE.forEach(([b,,l]) => l.forEach(p => { PUNKTE[p[0]] = {b, t:p[1], h:p[2], lf:p[3], mass:p[4], jn:!!p[5]}; PUNKTE_P[p[0]] = p; }));
-const KEY = "oak_schnellbegehung_v1";
 let D = {aktuell:null, st:{}};
 try { D = JSON.parse(localStorage.getItem(KEY)) || D; } catch(e) {}
 const $ = id => document.getElementById(id);
-function speichern(){ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { status("Speichern im Browser fehlgeschlagen – bitte „Datei sichern“."); } }
-function neu(){ const id = "s" + Date.now(); D.st[id] = {standort:"", lf:"", datum:new Date().toISOString().slice(0,10), teil:"", pos:"", start:Date.now(), w:{}, vorjahr:"", bem:"", sig:null}; D.aktuell = id; speichern(); return id; }
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const heute = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const jetzt = () => new Date().toTimeString().slice(0,5);
+function speichern(){ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { status("Speichern im Browser fehlgeschlagen – bitte sofort in den Eingang senden."); } }
+function neu(){ const id = "s" + Date.now(); D.st[id] = {standort:"", lf:"", datum:heute(), startZeit:"", endeZeit:"", play:"", befunde:[], abgehakt:{}, fotosStandort:[], fotosVorjahr:[], fotosAllg:[], vorjahr:"", bem:"", eindruck:"", hilfe:"", sprache:""}; D.aktuell = id; speichern(); return id; }
 if (!D.aktuell || !D.st[D.aktuell]) neu();
 const S = () => D.st[D.aktuell];
-let reiter = "start";
+let schritt = "start";
+const SCHRITTE = [["start","Start"],["befunde","Befunde"],["liste","Liste"],["abschluss","Abschluss"]];
 function status(t){ $("status").textContent = t; }
-const esc = t => String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function kopfLaden(){ const s = S(); ["standort","lf","datum"].forEach(k => $("f_"+k).value = s[k] || "");
-  $("kopfSumm").textContent = [s.standort || "Standort fehlt", s.lf].filter(Boolean).join(" · ") + "  (antippen zum Ändern)";
-  $("kopfBox").open = (reiter === "start"); }
-function begehungStarten(){ const s = S(); s.start = Date.now(); s.startGedrueckt = true; speichern(); uhr(); listeZeichnen(); weiterText(); status("Begehung gestartet " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr."); }
-["standort","lf","datum"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
-
-function standortListe(){ const heute = new Date().toISOString().slice(0,10); $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().filter(id => id === D.aktuell || (D.st[id].datum||"") === heute || new Date(+id.slice(1)).toISOString().slice(0,10) === heute).map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
-$("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
-// Gesicherte Begehung (Export „Sichern / Teilen“) wieder einlesen: legt einen neuen Standort an, Fotos zurück in den Gerätespeicher
-$("laden").onclick = () => $("ladenDatei").click();
-$("ladenDatei").onchange = async e => {
-  const datei = e.target.files[0]; e.target.value = ""; if (!datei) return;
-  try {
-    const d = JSON.parse(await datei.text());
-    if (!d || !d.punkte) throw new Error("keine Schnellbegehung");
-    const {fotos = {}, punkte = {}, werkzeug, version, ...rest} = d;
-    for (const [k, v] of Object.entries(fotos)) if (v) await idbPut(k, v);
-    const w = {};
-    for (const [pid, v] of Object.entries(punkte)) {
-      if (!PUNKTE[pid]) continue;
-      const {titel, lumiform, ...werte} = v;
-      if (werte.mass === PUNKTE[pid].mass) delete werte.mass;
-      w[pid] = werte;
-    }
-    const id = "s" + Date.now();
-    D.st[id] = {standort:"", lf:"", datum:"", teil:"", pos:"", vorjahr:"", bem:"", sig:null, ...rest, w};
-    D.aktuell = id; speichern(); reiter = "abschluss"; alles();
-    status("Geladen: " + (D.st[id].standort || datei.name) + " – " + Object.keys(w).length + " Punkte, " + Object.keys(fotos).length + " Fotos.");
-  } catch(err) { status("Datei nicht lesbar: " + err.message); }
-};
-$("neu").onclick = () => { neu(); reiter = "start"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
-
-function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || tabVon(id)===b) && v.s !== "nz" && (v.s === "m" || v.s === "k" || (v.befund||"").trim())).length; }
-function navZeichnen(){
-  const s = S();
-  $("nav").innerHTML = TABS.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : (b==="start" ? 0 : zaehl(b)); const ok = (s.erledigt||{})[b]; return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${ok && b!==reiter ? "✓ " : ""}${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
-  const an = $("nav").querySelector("button.an"); if (an) an.scrollIntoView({inline:"center", block:"nearest"});
-}
-$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; reiter = b.dataset.b; $("suche").value = ""; alles(); };
-$("suche").addEventListener("input", () => { listeZeichnen(); $("liste").scrollTop = 0; });
-$("sucheLeer").onclick = () => { $("suche").value = ""; listeZeichnen(); };
-function springeZu(id){
-  $("suche").value = ""; reiter = tabVon(id); alles();
-  const w = document.querySelector(`.w[data-id="${id}"]`); if (!w) return;
-  const p = w.closest(".p"); p.scrollIntoView({block:"start"}); p.classList.add("blink"); setTimeout(() => p.classList.remove("blink"), 1500);
-  const ta = p.querySelector("textarea[data-feld=befund]"); if (ta) ta.focus({preventScroll:true});
-}
-
-function hatNotiz(v){ return !!(v && ((v.befund||"").trim() || (v.fotos||[]).length)); }
-function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, nf = (v.fotos||[]).length, nz = v.s === "nz";
-    const mg = v.s === "m" || v.s === "k", auf = v.notizAuf || (v.befund||"").trim() || mg;
-    const notiz = auf ? `<div class="det" style="grid-template-columns:1fr"><label>Notiz (was ist dir aufgefallen?)<textarea data-feld="befund" data-id="${id}" placeholder="Stichworte reichen, z. B. Plakette 05/24, Tür verkeilt">${esc(v.befund)}</textarea></label></div>` : "";
-    return `<div class="p ${nz ? "nz" : (mg ? "m" : (hatNotiz(v) ? "notiert" : ""))}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}${nz ? " · nicht vorhanden" : ""}</div>${ERKL[id] ? `<div class="erkl">${esc(ERKL[id])}</div>` : ""}${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
-      <div class="w" data-id="${id}" style="grid-template-columns:1fr 1fr 1fr!important"><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto">${nf ? "Foto " + nf : "Foto"}</button><button type="button" class="${auf && !mg?"an":""}" data-notiz="${id}">Notiz</button><button type="button" class="mgk${mg?" an":""}" data-mangel="${id}">Mangel</button></div>${notiz}</div>`; }
-function fotoZeilen(arten){ const s = S(); return arten.map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("") + `<input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>`; }
-function fotoKnoepfe(){ const s = S(); let ziel = null;
-  document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { ziel = b.dataset.fk;
-    if (b.dataset.quelle === "kamera") { const z = ziel; kameraAuf(k => { (s[z] = s[z] || []).push(k); speichern(); listeZeichnen(); pflichtZeigen(); status("Foto gespeichert."); }, $("fkKamera")); return; }
-    const i = $("fkGalerie"); i.value = ""; i.click(); });
-  const aufnehmen = async e => { const fs = [...e.target.files]; if (!fs.length || !ziel) return; status(fs.length + " Foto(s) werden gespeichert …");
-    for (const f of fs) { try { const k = await fotoSpeichern(f); (s[ziel] = s[ziel] || []).push(k); } catch(err) {} }
-    speichern(); listeZeichnen(); pflichtZeigen(); status(fs.length + " Foto(s) gespeichert."); };
-  if ($("fkKamera")) { $("fkKamera").onchange = aufnehmen; $("fkGalerie").onchange = aufnehmen; } }
-function listeZeichnen(){
-  const L = $("liste"), s = S();
-  if (reiter === "start" && !RAUM && !($("suche").value||"").trim()) {
-    const lf_ = laeuft(s);
-    L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Nur Fotos und Notizen – Bewertung macht Claude</div><div class="h" style="white-space:normal">Raum für Raum: Foto, Notiz oder Mangel zum Punkt, alles andere gilt als in Ordnung. Teilnehmer, Zeiten und Unterschriften trägst du in Lumiform ein. Am Ende sofort sichern, dann wird der Entwurf vorbereitet.</div></div></div>
-      <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>
-      ${uplSitzung() ? `<div class="h" style="color:var(--gruen)">✓ Direkt-Upload in den Eingang aktiv</div>` : `<div class="trenner">Einmalig anmelden (Sichern direkt in den Eingang)</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail (Cockpit-Login)" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}
-      ${(() => { const heute = new Date().toISOString().slice(0,10); const alt = Object.entries(D.st).filter(([id, x]) => id !== D.aktuell && (x.standort || Object.keys(x.w||{}).length) && ((x.datum||"") === heute || new Date(+id.slice(1)).toISOString().slice(0,10) === heute));
-        return alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="p"><div><div class="t">${esc(x.standort || "(ohne Standort)")} · ${Object.values(x.w||{}).filter(v => (v.befund||"").trim()).length} Notizen</div><div class="h">${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</div></div></div>`).join("") + `<button type="button" id="alleSenden" style="height:46px;border:0;border-radius:10px;background:var(--orange);color:#fff;font:600 15px inherit;font-family:inherit">Alle von heute in den Eingang senden</button>` : ""; })()}
-      <button type="button" id="kamModus" style="height:40px;border:1px dashed var(--grau);border-radius:9px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px">${localStorage.getItem("oak_kamera_extern")==="1" ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>`;
-    if ($("lgOk")) $("lgOk").onclick = async () => { status("Anmeldung …");
-      try { const r = await fetch(UPL.url + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:UPL.anon, "Content-Type":"application/json"}, body:JSON.stringify({email:$("lgMail").value.trim(), password:$("lgPw").value})});
-        if (!r.ok) throw new Error(r.status === 400 ? "E-Mail oder Passwort falsch" : "Server " + r.status);
-        const d = await r.json(); localStorage.setItem(UPL.key, JSON.stringify({access_token:d.access_token, refresh_token:d.refresh_token, bis:Date.now() + (d.expires_in || 3600) * 900}));
-        status("Angemeldet – Sichern geht jetzt direkt in den Eingang."); listeZeichnen(); nachsenden();
-      } catch(e) { status("Anmeldung fehlgeschlagen: " + e.message); } };
-    if ($("alleSenden")) $("alleSenden").onclick = async () => {
-      if (!uplSitzung()) { status("Bitte zuerst oben anmelden."); return; }
-      const heute = new Date().toISOString().slice(0,10); let ok = 0, fehl = 0;
-      for (const [id, x] of Object.entries(D.st)) { if (id === D.aktuell || !(x.standort || Object.keys(x.w||{}).length)) continue;
-        if ((x.datum||"") !== heute && new Date(+id.slice(1)).toISOString().slice(0,10) !== heute) continue;
-        status("Sende " + (x.standort || id) + " …");
-        try { const {name, blob} = await exportDaten(x); const n2 = name.replace(".json", "_" + id.slice(-6) + ".json");
-          if (await inEingang(n2, blob) === "ok") { x.hochgeladen = Date.now(); x.uploadOffen = false; ok++; } else fehl++; } catch(e) { fehl++; } }
-      speichern(); listeZeichnen(); status(ok + " Begehung(en) im Eingang" + (fehl ? ", " + fehl + " fehlgeschlagen" : "") + "."); };
-    fotoKnoepfe(); $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", localStorage.getItem("oak_kamera_extern")==="1" ? "0" : "1"); } catch(e) {} listeZeichnen(); }; $("startKnopf").onclick = () => { if (!laeuft(s) || confirm("Startzeit auf jetzt zurücksetzen?")) begehungStarten(); }; return;
-  }
-  if (reiter === "abschluss" && !RAUM && !($("suche").value||"").trim()) {
-    const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.s !== "nz" && (hatNotiz(v) || v.s === "m" || v.s === "k"));
-    const fr = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.frage);
-    const offenAbschn = TABS.filter(([b]) => b !== "abschluss" && b !== "playland" && !(s.erledigt||{})[b]).map(x => x[1]);
-    const offen = s.offen || [];
-    L.innerHTML = (offenAbschn.length ? `<div class="trenner">Noch nicht erledigte Schritte (${offenAbschn.length})</div><div class="p"><div class="h" style="white-space:normal">${offenAbschn.map(esc).join(" · ")}</div></div>` : `<div class="trenner">Alle Schritte erledigt ✓</div>`) + (offen.length ? `<div class="trenner">Noch zuordnen (${offen.length})</div>` + offen.map((o,i) => `<div class="p m spring" data-zuordnen="${i}"><div><div class="t">${esc(o.notiz || "Foto ohne Notiz")}</div><div class="h">${o.foto ? "mit Foto · " : ""}antippen und Punkt wählen</div></div><div class="h">offen</div></div>`).join("") : "")
-      + (fr.length ? `<div class="trenner">Bitte prüfen (${fr.length}) – nicht im Protokoll</div>` + fr.map(([id,v]) => `<div class="p frage spring" data-spring="${id}"><div><div class="t">${esc(PUNKTE[id].t)}</div><div class="h">${esc(v.frageText || "ohne Text")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") : "")
-      + `<div class="trenner">Notizen und Fotos (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p m spring" data-spring="${id}" title="Zum Punkt springen"><div><div class="t">${esc(PUNKTE[id].t)}${v.s === "m" || v.s === "k" ? " · Mangel" : ""}</div><div class="h">${esc(v.befund||"nur Foto")}${(v.fotos||[]).length ? " · " + v.fotos.length + " Foto(s)" : ""}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Nichts notiert – alles in Ordnung</div></div>`)
-      + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen? (Abgleich mit den Vorjahresfotos)<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
-         <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
-         <div class="feld" style="font-size:12px;color:var(--grau)">Nicht vorhanden (setzt alle zugehörigen Fragen auf n. z.)<div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></div>
-         <div class="feld" style="font-size:12px;color:var(--grau)">Gesamteindruck<div class="wahl" data-wahl="eindruck">${["sehr gut","gut","befriedigend","mangelhaft"].map(x => `<button type="button" data-w="${x}" class="${s.eindruck===x?"an":""}">${x}</button>`).join("")}</div></div>
-         <div class="feld" style="font-size:12px;color:var(--grau)">Mitarbeitende<div class="wahl" data-wahl="hilfe">${["sehr hilfsbereit","hilfsbereit","wenig Zeit","ohne Begleitung"].map(x => `<button type="button" data-w="${x}" class="${s.hilfe===x?"an":""}">${x}</button>`).join("")}</div></div>
-         <div class="feld" style="font-size:12px;color:var(--grau)">Verständigung<div class="wahl" data-wahl="sprache" style="grid-template-columns:1fr 1fr">${["problemlos","Verständigungsschwierigkeiten"].map(x => `<button type="button" data-w="${x}" class="${s.sprache===x?"an":""}">${x}</button>`).join("")}</div></div>
-         <label class="feld" style="font-size:12px;color:var(--grau)">Ende der Begehung (Uhrzeit, Pflicht)<input id="endeZeit" type="time" value="${esc(s.endeZeit||"")}" style="height:44px;font-size:18px;max-width:180px"></label>
-         <div class="pflicht" id="pflichtHinweis"></div>
-         <div class="abschluss"><div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
-           ${fotoZeilen([["fotosAllg","Allgemein"]])}
-  <span class="h">Teilnehmer, Unterschriften und Personendaten trägst du direkt in Lumiform ein.</span></div></div>`;
-    $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
-    $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
-    $("endeZeit").oninput = e => { s.endeZeit = e.target.value; speichern(); pflichtZeigen(); };
-    document.querySelectorAll("[data-wahl]").forEach(g => g.onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; s[g.dataset.wahl] = s[g.dataset.wahl] === b.dataset.w ? "" : b.dataset.w; speichern(); g.querySelectorAll("button").forEach(x => x.classList.toggle("an", x.dataset.w === s[g.dataset.wahl])); });
-    fotoKnoepfe();
-    return;
-  }
-  let liste = tabListe(reiter);
-  const q = ($("suche").value || "").trim().toLowerCase();
-  if (RAUM && !q) {
-    liste = BEREICHE.flatMap(b => b[2]).filter(p => raumVon(p[0]) === RAUM && (!p[0].startsWith("p") || (s.play||"").includes(p[0].slice(0,2).toUpperCase())));
-    L.innerHTML = `<div class="trenner">${esc(RAEUME.find(r => r[0]===RAUM)[1])} – ${liste.length} Punkte</div>` + liste.map(p => zeile(p, s)).join("");
-    return;
-  }
-  if (q) {
-    liste = BEREICHE.flatMap(b => b[2]).filter(p => /^\d+(\.\d*)?$/.test(q) ? (p[1].startsWith(q.includes(".") ? q : q + ".")) : (p[1] + " " + p[2] + " " + p[3] + " " + p[4] + " " + (SYN[p[0]]||"")).toLowerCase().includes(q));
-    if (!liste.length) { L.innerHTML = `<div class="p"><div class="t">Nichts gefunden für „${esc(q)}“</div></div>`; return; }
-  }
-  let kopf = "";
-  if (reiter === "playland" && !q) {
-    kopf = `<div class="plwahl">${[["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]].map(([k,n]) => `<button type="button" data-pl="${k}" class="${(s.play||"")===k?"an":""}">${n}</button>`).join("")}</div>`;
-    liste = liste.filter(p => (s.play||"").includes(p[0].slice(0,2).toUpperCase()));
-    if (!liste.length) { L.innerHTML = kopf + `<div class="p"><div class="t">Kein Playland gewählt</div><div class="h">Abgebaut oder nicht vorhanden: „kein Playland“ lassen und in den Bemerkungen notieren.</div></div>`; return; }
-  }
-  if ((reiter === "ordner" || reiter.startsWith("r_")) && !q) {
-    const abschn = [...new Set(liste.map(p => gruppe(p[0])))];
-    kopf = (reiter === "ordner" ? `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosAllg","Fotos Ordner / Nachweise"]])}</div></div>` : "") + (reiter !== "ordner" ? "" : `<div class="sprung">${abschn.map(a => { const mg = liste.some(p => gruppe(p[0])===a && s.w[p[0]] && (s.w[p[0]].s==="m"||s.w[p[0]].s==="k")); return `<button type="button" data-abschnitt="${esc(a)}" class="${mg?"mg":""}">${esc(a)}</button>`; }).join("")}</div>`);
-    if (reiter.startsWith("r_")) kopf += `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosRaum_" + reiter.slice(2), "Fotos ohne Punkt"]])}<textarea id="raumNotiz" style="min-height:56px;height:56px" placeholder="Notiz zum Raum (alles, was keinem Punkt zugeordnet ist)">${esc((s.raumNotiz||{})[reiter]||"")}</textarea></div></div>`;
-    if (["r_aussen","r_co2","r_elektro","r_kuehl","r_kueche"].includes(reiter)) { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
-      kopf += `<details class="nv"${s.nvOffen?" open":""}><summary>Nicht vorhanden (setzt n. z.)${nvAn.length ? ": " + esc(nvAn.join(", ")) : " – antippen zum Öffnen"}</summary><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></details>`; }
-  }
-  if (reiter === "ordner" && !q) {
-    const offenK = s.kartenOffen || {}; let html = "", gesehen = new Set();
-    liste.forEach(p => { const ki = KARTE_VON[p[0]];
-      if (ki === undefined) { html += zeile(p, s); return; }
-      if (gesehen.has(ki)) return; gesehen.add(ki);
-      const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || hatNotiz(s.w[id]) || s.w[id].notizAuf));
-      const auf = offenK[ki] || abw.length;
-      const kk_ = ids.some(id => KERN.has(id));
-      html += `<div class="p karte${abw.some(id => hatNotiz(s.w[id])) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t" title="${esc(KARTEN[ki][0])}">${esc(KARTEN[ki][0].replace(/ \(.*\)$/, ""))}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " notiert" : " · alles ok"}</div></div>
-        <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "Foto / Notiz"}</button></div></div>`;
-      if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
-    L.innerHTML = kopf + html; fotoKnoepfe(); return;
-  }
-  if (!q && (reiter.startsWith("r_") || reiter === "playland")) {
-    const gr = []; liste.forEach(p => { const g = gruppe(p[0]); if (!gr.length || gr[gr.length-1][0] !== g) gr.push([g, []]); gr[gr.length-1][1].push(p); });
-    const offen = s.akkOffen || {};
-    L.innerHTML = kopf + gr.map(([g, ps]) => { const key = reiter + "|" + g, mg = ps.filter(p => s.w[p[0]] && s.w[p[0]].s !== "nz" && hatNotiz(s.w[p[0]])).length, kern = ps.some(p => KERN.has(p[0]));
-      const auf = gr.length === 1 || offen[key] || mg;
-      return `<details class="akk" data-akk="${esc(key)}"${auf ? " open" : ""}><summary><span>${esc(({"1 Organisation":"Allgemein","4 Prüfungen (Nachweise)":"Prüfungen (Plakette am Gerät)"})[g] || g.replace(/^\d+ /, ""))}${kern ? '<span class="kern">Kernpunkt</span>' : ""}</span><span class="zahl">${ps.length} ${ps.length===1?"Punkt":"Punkte"}${mg ? ` · <b>${mg} notiert</b>` : ""}</span></summary><div class="inhalt">${ps.map(p => zeile(p, s)).join("")}</div></details>`; }).join("");
-    fotoKnoepfe(); return;
-  }
-  L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
-    const h_ = q ? PUNKTE[id].h : gruppe(id), gp = (s.gep||{})[h_];
-    const trenner = (i===0 || (q ? PUNKTE[liste[i-1][0]].h : gruppe(liste[i-1][0]))!==h_) ? `<div class="trenner abschnitt" data-anker="${esc(h_)}"><span>${esc(h_)}</span></div>` : "";
-    return trenner + zeile(p, s); }).join("");
-  if (reiter === "ordner" && !q) fotoKnoepfe();
-}
-$("liste").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.akk")) return; const s = S(); s.akkOffen = s.akkOffen || {}; s.akkOffen[d.dataset.akk] = d.open; speichern(); }, true);
-$("liste").addEventListener("click", e => {
-  const sm = e.target.closest("details.nv summary");
-  if (sm) { S().nvOffen = !sm.parentNode.open; speichern(); return; }
-  const ka = e.target.closest("[data-karte-auf]");
-  if (ka) { const s = S(); s.kartenOffen = s.kartenOffen || {}; const k = ka.dataset.karteAuf; s.kartenOffen[k] = !s.kartenOffen[k]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
-  const kk = e.target.closest("[data-karte]");
-  if (kk) { const s = S(), ki = +kk.dataset.karte; KARTEN[ki][1].forEach(id => { const v = s.w[id]; if (!v) return; if ((v.fotos||[]).length || v.frage) { v.s = "ok"; } else delete s.w[id]; }); if (s.kartenOffen) s.kartenOffen[ki] = false; speichern(); navZeichnen(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
-  const gb = e.target.closest("[data-gep]");
-  if (gb) { const s = S(); s.gep = s.gep || {}; s.gep[gb.dataset.gep] = !s.gep[gb.dataset.gep]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; return; }
-  const ab = e.target.closest("[data-abschnitt]");
-  if (ab) { const z = [...document.querySelectorAll(".abschnitt")].find(x => x.dataset.anker === ab.dataset.abschnitt); if (z) z.scrollIntoView({block:"start"}); return; }
-  const sp = e.target.closest("[data-spring]");
-  if (sp) { springeZu(sp.dataset.spring); return; }
-  const nvk = e.target.closest("[data-nv]");
-  if (nvk) { const s = S(); s.nv = s.nv || {}; const k = nvk.dataset.nv, an = !s.nv[k]; s.nv[k] = an;
-    const nrs = NV.find(x => x[0]===k)[2].split(" ").slice(1);
-    nrs.forEach(nr => { const id = "as_" + nr; if (!PUNKTE[id]) return; if (an) s.w[id] = Object.assign(s.w[id]||{}, {s:"nz"}); else if (s.w[id] && s.w[id].s==="nz") { if ((s.w[id].fotos||[]).length) s.w[id].s="ok"; else delete s.w[id]; } });
-    speichern(); navZeichnen(); listeZeichnen(); return; }
-  const pl = e.target.closest("[data-pl]");
-  if (pl) { S().play = pl.dataset.pl; speichern(); listeZeichnen(); return; }
-  const mk = e.target.closest("[data-mangel]");
-  if (mk) { const s = S(), id = mk.dataset.mangel, v = s.w[id] || (s.w[id] = {s:"ok"}); v.s = (v.s === "m" || v.s === "k") ? "ok" : "m"; if (v.s === "m") { v.notizAuf = true; fotoAnhaengen(id); } else if (!hatNotiz(v)) delete s.w[id]; speichern(); navZeichnen(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y;
-    if (v.s === "m") { const ta = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (ta) ta.focus(); } return; }
-  const nt = e.target.closest("[data-notiz]");
-  if (nt) { const s = S(), id = nt.dataset.notiz, v = s.w[id] || (s.w[id] = {s:"ok"}); v.notizAuf = !(v.notizAuf || (v.befund||"").trim()); if (!v.notizAuf && !hatNotiz(v) && v.s === "ok") delete s.w[id]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y;
-    if (v.notizAuf) { const ta = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (ta) ta.focus(); } return; }
-  const fr = e.target.closest("[data-frage]");
-  if (fr) { const s = S(), id = fr.dataset.frage, v = s.w[id] || (s.w[id] = {s:"ok"}); v.frage = !v.frage; if (!v.frage && v.s==="ok" && !(v.fotos||[]).length && !v.frageText) delete s.w[id]; speichern(); listeZeichnen();
-    if (v.frage) { const ta = document.querySelector(`textarea[data-feld=frageText][data-id="${id}"]`); if (ta) ta.focus(); } return; }
-  const kam = e.target.closest("[data-kam]");
-  if (kam && fotoAnhaengen(kam.dataset.kam)) { listeZeichnen(); status("Foto angehängt (" + PUNKTE[kam.dataset.kam].t + ")."); return; }
-  if (kam) { kameraFuer = kam.dataset.kam; kameraAuf(k => { const s = S(), id = kameraFuer, v = s.w[id] || (s.w[id] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[id].t + ")."); }, $("kamera")); return; }
-  const b = e.target.closest(".w button"); if (!b || !b.dataset.s) return;
-  const id = b.parentNode.dataset.id, s = S(), k = b.dataset.s;
-  if (k === "ok") { if (s.w[id] && ((s.w[id].fotos||[]).length || s.w[id].frage)) s.w[id].s = "ok"; else delete s.w[id]; } else s.w[id] = Object.assign(s.w[id] || {}, {s:k});
-  if ((k === "m" || k === "k") && fotoAnhaengen(id)) status("Mangel mit Foto eingetragen (" + PUNKTE[id].t + ").");
-  speichern(); navZeichnen(); listeZeichnen();
-  if (k==="m"||k==="k") { const t = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (t) t.focus(); }
-});
-// Fotos: verkleinert (max. 1600 px) in IndexedDB, damit der Browser-Speicher reicht
+// ---------- Fotos: verkleinert in IndexedDB ----------
 let IDB = null;
 function idb(){ return IDB || (IDB = new Promise((ok, nein) => { const r = indexedDB.open("oak_schnell_fotos", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); })); }
 async function idbPut(k, v){ const db = await idb(); return new Promise((ok, nein) => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").put(v, k); tx.oncomplete = ok; tx.onerror = () => nein(tx.error); }); }
 async function idbGet(k){ const db = await idb(); return new Promise(ok => { const r = db.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
 function verkleinern(file){ return new Promise((ok, nein) => { const i = new Image(); i.onload = () => { const m = 1600, f = Math.min(1, m / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = Math.round(i.width * f); c.height = Math.round(i.height * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", .72)); }; i.onerror = nein; i.src = URL.createObjectURL(file); }); }
-async function fotoSpeichern(file){ const k = D.aktuell + "_" + Date.now(); await idbPut(k, await verkleinern(file)); return k; }
-let kameraFuer = null;
-// Kamera im Tool: einmal erlauben, danach öffnet „Foto“ sofort den Sucher
-let CAM = {strom:null, fertig:null, ersatz:null, wache:null};
-// Jedes Mal frischer Kamerastrom (wiederverwendete Ströme liefern auf manchen Handys nur Schwarz).
-// Kommt nach 2,5 s kein Bild, automatisch die normale Handy-Kamera öffnen.
-function stromStop(){ if (CAM.strom) { CAM.strom.getTracks().forEach(x => x.stop()); CAM.strom = null; } const v = $("camVideo"); if (v) v.srcObject = null; }
-function aufErsatz(){ stromStop(); $("cam").hidden = true; const i = CAM.ersatz; if (i) { i.value = ""; i.click(); } }
-async function kameraAuf(fertig, ersatzInput){
-  CAM.fertig = fertig; CAM.ersatz = ersatzInput;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || location.protocol === "file:" || localStorage.getItem("oak_kamera_extern") === "1") { ersatzInput.value = ""; ersatzInput.click(); return; }
+let ZAEHL = 0;
+const fotoKey = () => D.aktuell + "_" + Date.now() + "_" + (ZAEHL++);
+async function fotoSpeichern(file){ const k = fotoKey(); await idbPut(k, await verkleinern(file)); return k; }
+const VORSCHAU = {};
+async function bilderLaden(){ for (const img of document.querySelectorAll("img[data-foto]")) { const k = img.dataset.foto; if (!VORSCHAU[k]) VORSCHAU[k] = await idbGet(k); if (VORSCHAU[k]) img.src = VORSCHAU[k]; } }
+
+// ---------- Kamera im Tool (Ersatz: Handy-Kamera-App) ----------
+const CAM = {strom:null, fertig:null, wache:null};
+let ERSATZ = null;
+function stromStop(){ if (CAM.strom) { CAM.strom.getTracks().forEach(x => x.stop()); CAM.strom = null; } $("camVideo").srcObject = null; }
+function aufErsatz(){ stromStop(); $("cam").hidden = true; const i = $("kamera"); i.value = ""; i.click(); }
+async function kameraAuf(fertig){
+  CAM.fertig = fertig; ERSATZ = fertig;
+  let extern = false; try { extern = localStorage.getItem("oak_kamera_extern") === "1"; } catch(e) {}
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || location.protocol === "file:" || extern) { aufErsatz(); return; }
   try {
     stromStop();
     CAM.strom = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
@@ -713,83 +210,151 @@ $("camZu").onclick = kameraZu;
 $("camAus").onclick = async () => { const v = $("camVideo"); if (!v.videoWidth) { aufErsatz(); return; }
   const m = 1600, f = Math.min(1, m / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
   c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-  const k = D.aktuell + "_" + Date.now(); await idbPut(k, c.toDataURL("image/jpeg", 0.72)); const cb = CAM.fertig; kameraZu(); if (cb) cb(k); };
-// Ersatz-Kamera (Handy-App): Ergebnis an dieselbe Stelle wie die Tool-Kamera
-["kamera","smKamera","fkKamera"].forEach(id => { const el = document.getElementById(id); if (!el) return; });
-$("kamera").addEventListener("change", async e => { const f = e.target.files[0]; if (!f || !kameraFuer) return; status("Foto wird gespeichert …");
-  try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
-$("liste").addEventListener("input", e => { const t = e.target; if (t.id === "raumNotiz") { const s = S(); s.raumNotiz = s.raumNotiz || {}; s.raumNotiz[reiter] = t.value; speichern(); return; } if (!t.dataset.feld) return; const s = S(), v = s.w[t.dataset.id] || (s.w[t.dataset.id] = {s:"ok"}); v[t.dataset.feld] = t.value; speichern(); });
+  const k = fotoKey(); await idbPut(k, c.toDataURL("image/jpeg", 0.72)); const cb = CAM.fertig; kameraZu(); if (cb) cb([k]); };
+$("kamera").onchange = async e => { const f = e.target.files[0]; if (!f || !ERSATZ) return; status("Foto wird gespeichert …");
+  try { const k = await fotoSpeichern(f); ERSATZ([k]); } catch(err) { status("Foto konnte nicht gespeichert werden."); } };
+let GALERIE_ZIEL = null;
+function galerieAuf(ziel){ GALERIE_ZIEL = ziel; const i = $("galerie"); i.value = ""; i.click(); }
+$("galerie").onchange = async e => { const fs = [...e.target.files]; if (!fs.length || !GALERIE_ZIEL) return; status(fs.length + " Foto(s) werden gespeichert …");
+  const ks = []; for (const f of fs) { try { ks.push(await fotoSpeichern(f)); } catch(err) {} } GALERIE_ZIEL(ks); };
+$("gross").onclick = () => { $("gross").hidden = true; };
 
-// Unterschrift im Vollbild (quer), danach als Bild in der Vorschau
-let SG = null;
-async function sigVollAuf(){
-  const v = $("sigVoll"); v.hidden = false;
-  try { await v.requestFullscreen(); await screen.orientation.lock("landscape"); } catch(e) {}
-  setTimeout(sigVorbereiten, 350);
-}
-function sigVorbereiten(){
-  const c = $("sigGross"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1, ctx = c.getContext("2d");
-  c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10233f";
-  ctx.clearRect(0, 0, r.width, r.height); SG = {ctx, leer:true, striche:[], w:r.width, h:r.height};
-  let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
-  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); SG.striche.push([[lx, ly]]); };
-  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; SG.leer = false; SG.striche[SG.striche.length-1].push([x, y]); };
-  c.onpointerup = c.onpointercancel = () => { an = false; };
-}
-// Zurück ins Hochformat: erst aktiv auf Hochformat sperren (geht nur im Vollbild), dann Vollbild verlassen, dann freigeben.
-// Nur "unlock" reicht nicht – bei ausgeschalteter Auto-Drehung blieb das Handy quer (Nik 04.12.).
-async function hochformat(){
-  try { if (document.fullscreenElement) await screen.orientation.lock("portrait-primary"); } catch(e) {}
-  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {}
-  try { screen.orientation.unlock(); } catch(e) {}
-}
-async function sigVollZu(){ $("sigVoll").hidden = true; await hochformat(); }
-// Vollbild per Zurück-Taste verlassen: Fenster schließen und Hochformat herstellen
-document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !$("sigVoll").hidden) { $("sigVoll").hidden = true; try { screen.orientation.unlock(); } catch(e) {} } });
-$("sgAbbr").onclick = sigVollZu;
-$("sgLeer").onclick = sigVorbereiten;
-$("sgOk").onclick = async () => { if (SG && !SG.leer) { const c = $("sigGross"), z = document.createElement("canvas"); z.width = 900; z.height = Math.round(900 * c.height / c.width);
-    z.getContext("2d").drawImage(c, 0, 0, z.width, z.height); S().sig = z.toDataURL("image/png");
-    // echte Strichbewegungen (normiert auf die Tintenfläche) – damit Lumiform durchgehende Linien bekommt
-    const alle = SG.striche.flat(); const xs = alle.map(q => q[0]), ys = alle.map(q => q[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
-    S().sigStriche = SG.striche.filter(z => z.length > 1).map(z => z.map(([x, y]) => [+((x - x0) / bw).toFixed(4), +((y - y0) / bh).toFixed(4)]));
-    S().sigVerh = +(bw / bh).toFixed(3); speichern(); }
-  await sigVollZu(); listeZeichnen(); pflichtZeigen(); };
-function unterschrift(){
-  const c = $("sig"), ctx = c.getContext("2d"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-  c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#10233f";
-  if (S().sig) { const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = S().sig; }
-  let an = false, lx, ly; const pos = e => { const q = c.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
-  c.onpointerdown = e => { an = true; c.setPointerCapture(e.pointerId); [lx, ly] = pos(e); };
-  c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
-  c.onpointerup = c.onpointercancel = () => { if (an) { an = false; S().sig = c.toDataURL("image/png"); speichern(); pflichtZeigen(); } };
-  $("sigLeer").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); S().sig = null; speichern(); pflichtZeigen(); };
-}
+// ---------- Kopf, Uhr, Navigation ----------
+function zuMin(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; }
+function uhr(){ const s = S(), ziel = s.play ? 60 : 45, a = zuMin(s.startZeit), el = $("uhr");
+  if (a === null) { el.textContent = "Start fehlt"; el.className = "knapp"; return; }
+  const ende = zuMin(s.endeZeit), n = new Date(), jetztMin = n.getHours() * 60 + n.getMinutes();
+  const dauer = ende !== null ? ende - a : (s.datum === heute() ? jetztMin - a : null);
+  if (dauer === null || dauer < 0) { el.textContent = s.startZeit; el.className = ""; return; }
+  el.textContent = s.startZeit + " · " + dauer + "/" + ziel + " Min."; el.className = dauer >= ziel ? "drueber" : (dauer >= ziel - 5 ? "knapp" : ""); }
+setInterval(uhr, 20000);
+function offeneBewertung(s){ return (s.befunde || []).filter(b => !b.s).length; }
+function navZeichnen(){ const s = S(), nb = (s.befunde||[]).length, nm = (s.befunde||[]).filter(b => b.s === "m" || b.s === "k").length;
+  const sicht = LISTE.filter(g => g[0] !== "play" || s.play), alle = sicht.reduce((n, g) => n + g[2].length, 0), hk = sicht.reduce((n, g) => n + g[2].filter((_, i) => (s.abgehakt||{})[g[0] + i]).length, 0);
+  const zahl = {befunde: nb ? `<span class="z">${nb}</span>` : "", liste: hk ? `<span class="z" style="background:var(--gruen)">${hk}/${alle}</span>` : ""};
+  $("nav").innerHTML = SCHRITTE.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === schritt ? "an" : ""}">${n}${zahl[k] || ""}</button>`).join("");
+  $("titel").textContent = s.standort || "Schnellbegehung"; }
+$("nav").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; schritt = b.dataset.k; alles(); };
+function weiterText(){ const i = SCHRITTE.findIndex(x => x[0] === schritt);
+  $("zurueck").disabled = i === 0;
+  $("weiter").textContent = i < SCHRITTE.length - 1 ? "Weiter: " + SCHRITTE[i+1][1] : "In den Eingang senden"; }
+$("weiter").onclick = () => { const i = SCHRITTE.findIndex(x => x[0] === schritt); if (i < SCHRITTE.length - 1) { schritt = SCHRITTE[i+1][0]; alles(); } else senden(); };
+$("zurueck").onclick = () => { const i = SCHRITTE.findIndex(x => x[0] === schritt); if (i > 0) { schritt = SCHRITTE[i-1][0]; alles(); } };
 
-$("allesOk").onclick = () => { if (reiter==="abschluss" || reiter==="start") return; const s = S(); tabListe(reiter).forEach(p => { if (s.w[p[0]] && s.w[p[0]].s!=="nz") return; delete s.w[p[0]]; }); speichern(); alles(); status("Reiter auf ok gesetzt (Mängel bleiben)."); };
-function schrittIndex(){ return TABS.findIndex(x => x[0] === reiter); }
-function weiterText(){ const i = schrittIndex(); $("weiter").textContent = i < TABS.length - 1 ? "Weiter: " + TABS[i+1][1] : "Sichern ✓"; $("zurueck").disabled = i === 0; }
-$("weiter").onclick = () => { const s = S(), i = schrittIndex(); $("suche").value = "";
-  if (reiter === "start" && !laeuft(s)) begehungStarten();
-  if (i < TABS.length - 1) { (s.erledigt = s.erledigt || {})[reiter] = true; speichern(); reiter = TABS[i+1][0]; if (reiter === "playland" && !s.play && !(s.erledigt||{}).playland) { /* Playland zeigt Auswahl */ } alles(); $("liste").scrollTop = 0; }
-  else $("export").click(); };
-$("zurueck").onclick = () => { const i = schrittIndex(); if (i > 0) { reiter = TABS[i-1][0]; $("suche").value = ""; alles(); $("liste").scrollTop = 0; } };
-function pflichtFehlt(s){
-  const f = [];
+// ---------- Bausteine ----------
+function fotoZeile(k, n, pflicht){ const s = S(), z = (s[k] || []).length;
+  return `<div class="fotozeile${pflicht && !z ? " pflicht" : ""}"><span>${esc(n)}: ${z}</span><button type="button" data-fk="${k}" data-q="kamera">Kamera</button><button type="button" data-fk="${k}" data-q="galerie">Galerie</button></div>`; }
+function zeitFeld(id, label, wert){ return `<label class="feld">${esc(label)}<div class="zeit"><input id="${id}" type="time" value="${esc(wert)}"><button type="button" data-jetzt="${id}">jetzt</button></div></label>`; }
+function wahl(feld, label, werte){ const s = S(); return `<div class="feld">${esc(label)}<div class="wahl" data-wahl="${feld}" style="grid-template-columns:repeat(${werte.length > 2 ? 4 : 2},minmax(0,1fr))">${werte.map(([w, n]) => `<button type="button" data-w="${esc(w)}" class="${(s[feld]||"") === w ? "an" : ""}">${esc(n)}</button>`).join("")}</div></div>`; }
+function pflichtFehlt(s){ const f = [];
   if (!(s.standort||"").trim()) f.push("Standort");
   if (!(s.fotosStandort||[]).length) f.push("Standortfoto");
+  if (!s.startZeit) f.push("Startzeit");
   if (!s.endeZeit) f.push("Endzeit");
-  if (!s.startGedrueckt) f.push("Begehung starten");
-  return f;
-}
-function pflichtZeigen(){
-  const s = S(), f = pflichtFehlt(s), h = document.getElementById("pflichtHinweis");
-  if (h) { h.className = "pflicht " + (f.length ? "fehlt" : "ok"); h.textContent = f.length ? "Pflicht fehlt: " + f.join(", ") : "Pflichtangaben vollständig."; }
-}
+  const ob = offeneBewertung(s); if (ob) f.push(ob + " Befund(e) ohne Bewertung");
+  return f; }
+function pflichtBox(s){ const f = pflichtFehlt(s); return `<div class="pflicht-box ${f.length ? "fehlt" : "ok"}">${f.length ? "Es fehlt: " + esc(f.join(", ")) : "Alles vollständig, kann gesendet werden."}</div>`; }
+function befundKarte(b, nr){ const fotos = b.fotos || [];
+  return `<div class="bf ${b.s ? "s-" + b.s : "offen"}" data-bf="${b.id}">
+    <div class="bilder">${fotos.length ? fotos.slice(0, 4).map(k => `<img data-foto="${esc(k)}" alt="Foto">`).join("") : `<div class="leer">ohne Foto</div>`}</div>
+    <div class="rechts"><div class="kopfz"><span>Befund ${nr}${fotos.length > 1 ? " · " + fotos.length + " Fotos" : ""}</span><span>${b.s ? "" : "Bewertung fehlt"}</span></div>
+      <div class="stufe">${[["ok","ok"],["m","Mangel"],["k","kritisch"]].map(([k, n]) => `<button type="button" data-s="${k}" class="${b.s === k ? "an" : ""}">${n}</button>`).join("")}</div>
+      <textarea data-text="${b.id}" placeholder="Was ist gemeint? z. B. Löscher Plakette 05/24, Notausgang zugestellt">${esc(b.text)}</textarea>
+      <div class="aktion"><button type="button" data-plus="kamera">+ Foto</button><button type="button" data-plus="galerie">+ Galerie</button><button type="button" class="weg">Löschen</button></div></div></div>`; }
 
-// Direkt in den Eingang: gleiche Anmeldung wie die App „Festhalten“ (gleiche Adresse, gleicher Speicher).
-// Der Begehungsdienst holt _eingang/festhalten/Schnellbegehung_* jede Minute in den eingang/.
+// ---------- Ansichten ----------
+function listeZeichnen(){
+  const L = $("liste"), s = S();
+  if (schritt === "start") {
+    const alt = Object.entries(D.st).filter(([id, x]) => id !== D.aktuell && (x.standort || (x.befunde||[]).length) && x.datum === heute());
+    let extern = false; try { extern = localStorage.getItem("oak_kamera_extern") === "1"; } catch(e) {}
+    L.innerHTML = `<div class="karte raster3"><label class="feld">Standort<input id="f_standort" value="${esc(s.standort)}" placeholder="z. B. McD Riedlingen"></label><label class="feld">LF-Nr.<input id="f_lf" value="${esc(s.lf)}" placeholder="#1571"></label><label class="feld">Datum<input id="f_datum" type="date" value="${esc(s.datum)}"></label></div>
+      <div class="karte raster2">${zeitFeld("f_start", "Startzeit (Pflicht)", s.startZeit)}${wahl("play", "Playland", [["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]])}</div>
+      <div class="karte" style="display:flex;flex-direction:column;gap:6px">${fotoZeile("fotosStandort", "Standort außen (Pflicht)", true)}${fotoZeile("fotosVorjahr", "Vorjahresprotokoll (nur Abgleich)")}</div>
+      <div class="hinweis">Ablauf: Foto machen, ok / Mangel / kritisch wählen, kurz dazuschreiben. Die Liste ist nur Orientierung. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
+      ${uplSitzung() ? `<div class="hinweis" style="color:var(--gruen)">✓ Direkt-Upload in den Eingang aktiv</div>` : `<div class="trenner">Einmalig anmelden (Senden direkt in den Eingang)</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail (Cockpit-Login)" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}
+      ${alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="karte"><b>${esc(x.standort || "(ohne Standort)")}</b> <span class="hinweis">· ${(x.befunde||[]).length} Befunde · ${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</span></div>`).join("") + `<button type="button" class="klein" id="alleSenden">Alle von heute erneut in den Eingang senden</button>` : ""}
+      <button type="button" class="klein" id="kamModus" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">${extern ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>
+      <button type="button" class="klein" id="laden" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Gesicherte Begehung (Datei) wieder einlesen</button>`;
+    [["f_standort","standort"],["f_lf","lf"],["f_datum","datum"],["f_start","startZeit"]].forEach(([id, k]) => $(id).oninput = e => { s[k] = e.target.value; speichern(); navZeichnen(); uhr(); });
+    if ($("lgOk")) $("lgOk").onclick = anmelden;
+    if ($("alleSenden")) $("alleSenden").onclick = alleSenden;
+    $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", extern ? "0" : "1"); } catch(e) {} listeZeichnen(); };
+    $("laden").onclick = () => $("ladenDatei").click();
+  }
+  else if (schritt === "befunde") {
+    const bs = s.befunde || [];
+    L.innerHTML = `<div class="neu"><button type="button" class="haupt" id="neuFoto">+ Foto</button><button type="button" id="neuGalerie">Galerie</button><button type="button" id="neuText">ohne Foto</button></div>`
+      + (bs.length ? bs.map((b, i) => [b, i]).reverse().map(([b, i]) => befundKarte(b, i + 1)).join("") : `<div class="karte hinweis">Noch keine Befunde. Foto aufnehmen, dann ok, Mangel oder kritisch wählen und kurz dazuschreiben, was gemeint ist.</div>`);
+    $("neuFoto").onclick = () => kameraAuf(ks => befundNeu(ks));
+    $("neuGalerie").onclick = () => galerieAuf(ks => ks.forEach(k => befundNeu([k])));
+    $("neuText").onclick = () => befundNeu([]);
+    bilderLaden();
+  }
+  else if (schritt === "liste") {
+    const ab = s.abgehakt || {};
+    L.innerHTML = `<div class="hinweis">Nur zur Orientierung. Antippen = erledigt. Auffälligkeiten als Befund mit Foto erfassen.</div>` + LISTE.filter(g => g[0] !== "play" || s.play).map(([k, n, pkte]) => {
+      const fertig = pkte.filter((_, i) => ab[k + i]).length;
+      return `<details class="akk" data-akk="${k}"${(s.akkOffen||{})[k] ? " open" : ""}><summary><span>${esc(n)}</span><span class="zahl${fertig === pkte.length ? " fertig" : ""}">${fertig}/${pkte.length}</span></summary><div class="inhalt">${pkte.map((p, i) => `<button type="button" class="pkt${ab[k + i] ? " an" : ""}" data-hk="${k + i}"><span class="hk">${ab[k + i] ? "✓" : ""}</span><span title="${esc(p)}">${esc(p)}</span></button>`).join("")}</div></details>`; }).join("");
+  }
+  else {
+    L.innerHTML = `<div class="karte raster2">${zeitFeld("f_ende", "Endzeit (Pflicht)", s.endeZeit)}<div class="feld">Befunde<div class="hinweis" style="font-size:14px;padding-top:12px">${(s.befunde||[]).length} erfasst · ${(s.befunde||[]).filter(b => b.s === "m").length} Mangel · ${(s.befunde||[]).filter(b => b.s === "k").length} kritisch</div></div></div>
+      <div class="karte" style="display:flex;flex-direction:column;gap:8px">${wahl("eindruck", "Gesamteindruck", [["sehr gut","sehr gut"],["gut","gut"],["befriedigend","befriedigend"],["mangelhaft","mangelhaft"]])}${wahl("hilfe", "Mitarbeitende", [["sehr hilfsbereit","sehr hilfsbereit"],["hilfsbereit","hilfsbereit"],["wenig Zeit","wenig Zeit"],["ohne Begleitung","ohne Begleitung"]])}${wahl("sprache", "Verständigung", [["problemlos","problemlos"],["Verständigungsschwierigkeiten","schwierig"]])}</div>
+      <div class="raster2"><label class="feld">Vorjahresmängel: was ist noch offen?<textarea id="f_vorjahr" style="height:84px" placeholder="z. B. GBU, Hubwagen, Regale noch offen, Rest behoben">${esc(s.vorjahr)}</textarea></label><label class="feld">Allgemeine Bemerkung<textarea id="f_bem" style="height:84px" placeholder="z. B. Begehung ohne Begleitung, alle mit Gästen beschäftigt">${esc(s.bem)}</textarea></label></div>
+      <div class="karte">${fotoZeile("fotosAllg", "Fotos fürs Protokoll (allgemein)")}</div>
+      ${pflichtBox(s)}`;
+    $("f_ende").oninput = e => { s.endeZeit = e.target.value; speichern(); uhr(); pflichtNeu(); };
+    $("f_vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
+    $("f_bem").oninput = e => { s.bem = e.target.value; speichern(); };
+  }
+}
+function pflichtNeu(){ const b = document.querySelector(".pflicht-box"); if (b) b.outerHTML = pflichtBox(S()); }
+function befundNeu(fotos){ const s = S(); s.befunde = s.befunde || []; const b = {id:"b" + Date.now() + (ZAEHL++), s:"", text:"", fotos:fotos || []}; s.befunde.push(b); speichern();
+  if (schritt !== "befunde") schritt = "befunde"; alles(); $("liste").scrollTop = 0;
+  status(fotos && fotos.length ? "Foto gespeichert – jetzt bewerten und kurz beschreiben." : "Befund ohne Foto angelegt.");
+  const t = document.querySelector(`textarea[data-text="${b.id}"]`); if (t && !(fotos && fotos.length)) t.focus(); }
+function befund(id){ return (S().befunde || []).find(b => b.id === id); }
+
+// ---------- Ereignisse in der Liste ----------
+$("liste").addEventListener("click", e => {
+  const s = S();
+  const j = e.target.closest("[data-jetzt]");
+  if (j) { const f = $(j.dataset.jetzt); f.value = jetzt(); f.dispatchEvent(new Event("input")); return; }
+  const fk = e.target.closest("[data-fk]");
+  if (fk) { const k = fk.dataset.fk, rein = ks => { s[k] = (s[k] || []).concat(ks); speichern(); listeZeichnen(); status(ks.length + " Foto(s) gespeichert."); };
+    if (fk.dataset.q === "kamera") kameraAuf(rein); else galerieAuf(rein); return; }
+  const w = e.target.closest("[data-wahl] [data-w]");
+  if (w) { const f = w.closest("[data-wahl]").dataset.wahl; s[f] = (s[f] === w.dataset.w && f !== "play") ? "" : w.dataset.w; speichern(); listeZeichnen(); navZeichnen(); uhr(); return; }
+  const hk = e.target.closest("[data-hk]");
+  if (hk) { s.abgehakt = s.abgehakt || {}; s.abgehakt[hk.dataset.hk] = !s.abgehakt[hk.dataset.hk]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); navZeichnen(); $("liste").scrollTop = y; return; }
+  const karte = e.target.closest("[data-bf]"); if (!karte) return;
+  const b = befund(karte.dataset.bf); if (!b) return;
+  const img = e.target.closest("img[data-foto]");
+  if (img && img.src) { $("grossBild").src = img.src; $("gross").hidden = false; return; }
+  const st = e.target.closest(".stufe [data-s]");
+  if (st) { b.s = st.dataset.s; speichern(); karte.className = "bf s-" + b.s; karte.querySelectorAll(".stufe button").forEach(x => x.classList.toggle("an", x.dataset.s === b.s)); karte.querySelector(".kopfz span:last-child").textContent = ""; navZeichnen();
+    const t = karte.querySelector("textarea"); if (b.s !== "ok" && !t.value.trim()) t.focus(); return; }
+  const plus = e.target.closest("[data-plus]");
+  if (plus) { const rein = ks => { b.fotos = (b.fotos || []).concat(ks); speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y; status("Foto an Befund angehängt."); };
+    if (plus.dataset.plus === "kamera") kameraAuf(rein); else galerieAuf(rein); return; }
+  const weg = e.target.closest(".weg");
+  if (weg) { if (!weg.classList.contains("sicher")) { weg.classList.add("sicher"); weg.textContent = "Wirklich?"; setTimeout(() => { weg.classList.remove("sicher"); weg.textContent = "Löschen"; }, 3000); return; }
+    s.befunde = s.befunde.filter(x => x !== b); speichern(); listeZeichnen(); navZeichnen(); status("Befund gelöscht."); }
+});
+$("liste").addEventListener("input", e => { const t = e.target.closest("[data-text]"); if (!t) return; const b = befund(t.dataset.text); if (b) { b.text = t.value; speichern(); } });
+$("liste").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.akk")) return; const s = S(); s.akkOffen = s.akkOffen || {}; s.akkOffen[d.dataset.akk] = d.open; speichern(); }, true);
+
+// ---------- Neu / Laden ----------
+$("neu").onclick = () => { neu(); schritt = "start"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
+$("ladenDatei").onchange = async e => { const datei = e.target.files[0]; e.target.value = ""; if (!datei) return;
+  try { const d = JSON.parse(await datei.text()); if (!d || !Array.isArray(d.befunde)) throw new Error("keine Schnellbegehung ab v29");
+    const {fotos = {}, werkzeug, version, punkte, start, ...rest} = d;
+    for (const [k, v] of Object.entries(fotos)) if (v) await idbPut(k, v);
+    const id = "s" + Date.now(); D.st[id] = {abgehakt:{}, ...rest}; D.aktuell = id; speichern(); schritt = "abschluss"; alles();
+    status("Geladen: " + (rest.standort || datei.name) + " – " + rest.befunde.length + " Befunde.");
+  } catch(err) { status("Datei nicht lesbar: " + err.message); } };
+
+// ---------- Senden in den Eingang (gleiche Anmeldung wie „Festhalten“) ----------
 const UPL = {url:"https://ayieotppxrjrzdpeofkx.supabase.co", anon:"sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket:"kundendokumente", ordner:"_eingang/festhalten", key:"oak_festhalten_session"};
 function uplSitzung(){ try { return JSON.parse(localStorage.getItem(UPL.key) || "null"); } catch(e) { return null; } }
 async function uplZugang(){
@@ -802,6 +367,12 @@ async function uplZugang(){
   localStorage.setItem(UPL.key, JSON.stringify({access_token:d.access_token, refresh_token:d.refresh_token, bis:Date.now() + (d.expires_in || 3600) * 900}));
   return d.access_token;
 }
+async function anmelden(){ status("Anmeldung …");
+  try { const r = await fetch(UPL.url + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:UPL.anon, "Content-Type":"application/json"}, body:JSON.stringify({email:$("lgMail").value.trim(), password:$("lgPw").value})});
+    if (!r.ok) throw new Error(r.status === 400 ? "E-Mail oder Passwort falsch" : "Server " + r.status);
+    const d = await r.json(); localStorage.setItem(UPL.key, JSON.stringify({access_token:d.access_token, refresh_token:d.refresh_token, bis:Date.now() + (d.expires_in || 3600) * 900}));
+    status("Angemeldet – Senden geht jetzt direkt in den Eingang."); listeZeichnen(); nachsenden();
+  } catch(e) { status("Anmeldung fehlgeschlagen: " + e.message); } }
 async function inEingang(name, blob){
   const tk = await uplZugang(); if (!tk) return "keinzugang";
   const r = await fetch(`${UPL.url}/storage/v1/object/${UPL.bucket}/${UPL.ordner}/${encodeURIComponent(name)}`, {method:"POST", headers:{apikey:UPL.anon, Authorization:"Bearer " + tk, "Content-Type":"application/json", "x-upsert":"true"}, body:blob});
@@ -809,61 +380,52 @@ async function inEingang(name, blob){
 }
 async function exportDaten(s){
   const fotos = {};
-  const keys = [...(s.fotosStandort || []), ...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.keys(s).filter(k => k.startsWith("fotosRaum_")).flatMap(k => s[k] || []), ...Object.values(s.w).flatMap(v => v.fotos || []), ...(s.offen || []).map(o => o.foto).filter(Boolean)];
+  const keys = [...(s.fotosStandort || []), ...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...(s.befunde || []).flatMap(b => b.fotos || [])];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
-  const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
-  const daten = {werkzeug:"OAK Schnellbegehung", version:4, ...s, standortfoto:(s.fotosStandort||[])[0] || s.standortfoto || null, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
+  const ms = (t) => { const m = zuMin(t); if (m === null || !s.datum) return null; const [y, mo, d] = s.datum.split("-").map(Number); return new Date(y, mo - 1, d, Math.floor(m / 60), m % 60).getTime(); };
+  const {akkOffen, uploadOffen, ...rest} = s;
+  const daten = {werkzeug:"OAK Schnellbegehung", version:5, ...rest, start:ms(s.startZeit), ende:ms(s.endeZeit),
+    befunde:(s.befunde || []).map((b, i) => ({nr:i + 1, s:b.s, text:b.text, fotos:b.fotos || []})),
+    abgehakt:Object.fromEntries(LISTE.map(([k, n, p]) => [n, p.filter((_, i) => (s.abgehakt||{})[k + i])])), standortfoto:(s.fotosStandort||[])[0] || null, fotos, punkte:{}};
   const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
   return {name, blob:new Blob([JSON.stringify(daten)], {type:"application/json"})};
 }
-// Wartende Begehungen nachsenden, sobald Netz da ist
 async function nachsenden(){
   if (navigator.onLine === false) return;
-  const offen = Object.values(D.st).filter(s => s.uploadOffen);
-  for (const s of offen) {
+  for (const s of Object.values(D.st).filter(x => x.uploadOffen)) {
     try { const {name, blob} = await exportDaten(s); if (await inEingang(name, blob) === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); status("Nachgesendet in den Eingang: " + name); } } catch(e) {}
   }
 }
 window.addEventListener("online", nachsenden);
-function naechste(meldung){ neu(); uhr(); reiter = "start"; $("suche").value = ""; alles(); $("liste").scrollTop = 0; status(meldung + " – neue Begehung bereit."); }
-$("export").onclick = async () => {
-  const s = S(); const fehlt = pflichtFehlt(s);
-  if (fehlt.length) { reiter = fehlt.every(x => /Unterschrift|Endzeit/.test(x)) ? "abschluss" : "start"; alles(); pflichtZeigen(); status("Nicht gesichert – es fehlt: " + fehlt.join(", ")); return; }
+async function alleSenden(){
+  if (!uplSitzung()) { status("Bitte zuerst anmelden."); return; }
+  let ok = 0, fehl = 0;
+  for (const [id, x] of Object.entries(D.st)) { if (id === D.aktuell || x.datum !== heute() || !(x.standort || (x.befunde||[]).length)) continue;
+    status("Sende " + (x.standort || id) + " …");
+    try { const {name, blob} = await exportDaten(x); if (await inEingang(name.replace(".json", "_" + id.slice(-6) + ".json"), blob) === "ok") { x.hochgeladen = Date.now(); x.uploadOffen = false; ok++; } else fehl++; } catch(e) { fehl++; } }
+  speichern(); listeZeichnen(); status(ok + " Begehung(en) im Eingang" + (fehl ? ", " + fehl + " fehlgeschlagen" : "") + "."); }
+function naechste(meldung){ neu(); schritt = "start"; alles(); status(meldung + " – neue Begehung bereit."); }
+async function senden(){
+  const s = S(), fehlt = pflichtFehlt(s);
+  if (fehlt.length) { schritt = fehlt.some(x => /Standort|Startzeit/.test(x)) ? "start" : (fehlt.some(x => /Befund/.test(x)) ? "befunde" : "abschluss"); alles(); status("Nicht gesendet – es fehlt: " + fehlt.join(", ")); return; }
   s.gesichert = Date.now(); speichern();
-  if ((s.offen||[]).length) status("Hinweis: " + s.offen.length + " Foto(s) noch nicht zugeordnet – werden mitgesichert.");
   status("Wird in den Eingang gesendet …");
   const {name, blob} = await exportDaten(s);
   let erg = "fehler"; try { erg = await inEingang(name, blob); } catch(e) {}
   if (erg === "ok") { s.uploadOffen = false; s.hochgeladen = Date.now(); speichern(); naechste("Im Eingang: " + name); return; }
-  if (erg !== "keinzugang") { s.uploadOffen = true; speichern(); naechste("Kein Netz – wird automatisch nachgesendet, sobald Netz da ist. Daten bleiben im Gerät."); return; }
-  status("Nicht angemeldet: in „1 Start“ einmal anmelden, dann geht Sichern direkt in den Eingang. Jetzt per Teilen …");
+  if (erg !== "keinzugang") { s.uploadOffen = true; speichern(); naechste("Kein Netz – wird automatisch nachgesendet. Daten bleiben im Gerät."); return; }
+  status("Nicht angemeldet – Datei wird geteilt …");
   const datei = new File([blob], name, {type:"application/json"});
   if (navigator.canShare && navigator.canShare({files:[datei]})) {
-    try { await navigator.share({files:[datei], title:name}); naechste("Geteilt: " + name + " – am besten in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
+    try { await navigator.share({files:[datei], title:name}); naechste("Geteilt: " + name + " – bitte in Google Drive › OAK_engineering › eingang"); return; } catch(e) { if (e.name === "AbortError") { status("Teilen abgebrochen."); return; } }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   naechste("Gesichert in Downloads: " + name);
-};
-// ---------- Foto zuerst: Foto aufnehmen, dann in der normalen Liste den Punkt antippen (ein Weg, ohne KI) ----------
-let FOTO_BEREIT = null;
-$("toolNotiz").onclick = () => { const n = prompt("Notiz zur Verbesserung des Tools (nur für Claude, nie im Protokoll):"); if (!n || !n.trim()) return;
-  const s = S(); (s.toolNotizen = s.toolNotizen || []).push({zeit:new Date().toISOString(), reiter, text:n.trim()}); speichern(); status("Tool-Notiz gespeichert (" + s.toolNotizen.length + ")."); };
-function bannerZeigen(){ const b = $("fotoBanner"); b.hidden = !FOTO_BEREIT; if (!FOTO_BEREIT && RAUM) { RAUM = null; listeZeichnen(); }
-  $("raeume").innerHTML = RAEUME.filter(([k]) => k !== "play" || S().play).map(([k,n]) => `<button type="button" data-raum="${k}" class="${RAUM===k?"an":""}">${n}</button>`).join(""); if (FOTO_BEREIT) idbGet(FOTO_BEREIT).then(u => { if (u) $("fbBild").src = u; }); }
-$("mangelNeu").onclick = () => kameraAuf(k => { FOTO_BEREIT = k; bannerZeigen(); status("Foto bereit – Raum oder Suche wählen, dann Mangel oder Foto antippen."); }, $("smKamera"));
-$("smKamera").onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { FOTO_BEREIT = await fotoSpeichern(f); bannerZeigen(); status("Foto bereit – Punkt suchen und Mangel oder Foto antippen."); $("suche").focus(); } catch(err) { status("Foto konnte nicht gespeichert werden."); } };
-$("raeume").onclick = e => { const r = e.target.closest("[data-raum]"); if (!r) return; RAUM = RAUM === r.dataset.raum ? null : r.dataset.raum; $("suche").value = ""; bannerZeigen(); listeZeichnen(); $("liste").scrollTop = 0; };
-$("fbWeg").onclick = () => { FOTO_BEREIT = null; bannerZeigen(); status("Foto verworfen."); };
-$("fbSpaeter").onclick = () => { const s = S(); (s.offen = s.offen || []).push({foto:FOTO_BEREIT, notiz:($("suche").value||"").trim(), zeit:Date.now()}); FOTO_BEREIT = null; bannerZeigen(); speichern(); navZeichnen(); status("Gemerkt – im Abschluss unter „Noch zuordnen“."); };
-// Zuordnen im Abschluss: Foto wird wieder „bereit“, dann Punkt in der Liste antippen
-$("liste").addEventListener("click", e => { const z = e.target.closest("[data-zuordnen]"); if (!z) return; const s = S(), o = s.offen.splice(+z.dataset.zuordnen, 1)[0];
-  FOTO_BEREIT = o.foto || null; speichern(); reiter = "r_allg"; $("suche").value = o.notiz || ""; alles(); bannerZeigen(); status("Punkt suchen und Mangel oder Foto antippen."); });
-function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s.w[id] || (s.w[id] = {s:"ok"}); (v.fotos = v.fotos || []).push(FOTO_BEREIT); FOTO_BEREIT = null; bannerZeigen(); speichern(); return true; }
-// Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
+}
+
+// ---------- Version / Service Worker ----------
 history.pushState({app:1}, "");
-window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v28";
+window.addEventListener("popstate", () => { history.pushState({app:1}, ""); if (!$("gross").hidden) { $("gross").hidden = true; return; } if (!$("cam").hidden) { kameraZu(); return; } $("liste").scrollTop = 0; });
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
@@ -871,17 +433,12 @@ $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); aw
 setTimeout(updatePruefen, 1500); setInterval(updatePruefen, 5 * 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) updatePruefen(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
-  let neu = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (!neu) { neu = true; location.reload(); } });
+  let neuGeladen = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (!neuGeladen) { neuGeladen = true; location.reload(); } });
 }
 $("aktualisieren").onclick = async () => { status("Lade neueste Version …");
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); } catch(e) {}
   location.reload(); };
-function startPruefen(){}
-function laeuft(s){ return s.startGedrueckt && s.start && Date.now() - s.start < 12 * 3600e3; }
-function uhr(){ const s = S(); if (!laeuft(s)) { $("uhr").textContent = "0:00 / " + (s.play ? 60 : 45); $("uhr").className = ""; return; } const sek = Math.max(0, Math.floor((Date.now() - (s.start || Date.now())) / 1000)), m = Math.floor(sek / 60), ziel = s.play ? 60 : 45;
-  $("uhr").textContent = m + ":" + String(sek % 60).padStart(2, "0") + " / " + ziel; $("uhr").className = m >= ziel ? "drueber" : (m >= ziel - 5 ? "knapp" : ""); }
-setInterval(uhr, 1000); uhr();
-function alles(){ kopfLaden(); standortListe(); navZeichnen(); listeZeichnen(); pflichtZeigen(); weiterText(); }
+function alles(){ navZeichnen(); listeZeichnen(); weiterText(); uhr(); $("liste").scrollTop = 0; }
 alles();
 setTimeout(nachsenden, 2000);
 </script>
