@@ -27,7 +27,7 @@ nav .z{margin-left:6px;padding:0 6px;border-radius:9px;background:var(--orange);
 #liste{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:2px}
 .p{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:10px;align-items:center;padding:8px 10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px}
 .p.m{border-color:var(--orange);background:var(--orange-h)} .p.k{border-color:var(--rot);background:var(--rot-h)}
-.p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p>div{min-width:0} .p .t{font-weight:500} .p .h{font-size:12.5px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .w button.kam{border-color:var(--gruen);color:var(--gruen)}
 .w button.kam.hat{background:var(--hell)}
@@ -153,7 +153,7 @@ footer button,header button{height:40px;padding:0 14px;border:1px solid var(--gr
 footer .haupt{background:var(--gruen);color:#fff}
 #status{font-size:13px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uhr{font-variant-numeric:tabular-nums;color:var(--grau);font-size:14px}
-@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:minmax(0,1fr) auto auto auto}header b{display:none!important}#uhr{justify-self:start}#laden{display:none}#standortWahl{display:none}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:1fr 2fr}#weiter{height:48px;font-size:15px}#zurueck{height:48px}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:1fr}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
+@media (max-width:760px){nav{gap:4px}nav button{font-size:12px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}nav .z{margin-left:2px;padding:0 4px;font-size:11px}#f_pos{grid-column:1/-1}header{grid-template-columns:minmax(0,1fr) auto auto auto}header b{display:none!important}#uhr{justify-self:start}#laden{display:none}#standortWahl{display:none}header b{display:none}header button{height:36px;padding:0 10px}footer{grid-template-columns:1fr 2fr}#weiter{height:48px;font-size:15px}#zurueck{height:48px}footer button{padding:0 6px;font-size:13px}footer .mangel{grid-column:1/-1;height:46px;font-size:15px}#status{grid-column:1/-1}.app{padding:8px 10px}.kopf{grid-template-columns:1fr 1fr}.p{grid-template-columns:minmax(0,1fr)}.abschluss{grid-template-columns:1fr}.det{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -440,7 +440,7 @@ function raumVon(id){
   return "allg"; }
 // Zusammengefasste Karten im Ordner: eine Zeile „alles ok“, bei Abweichung aufklappen
 const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02","as_1.03"]], ["Pflichtenübertragung", ["as_1.05"]], ["GBU (vorhanden, bearbeitet, aktuell, Wirksamkeit)", ["as_1.06","as_1.07","as_1.08","as_1.09"]],
-  ["Unterweisungen + Betriebsanweisungen", ["as_1.10","as_1.11","as_5.03","as_7.13","as_8.09","as_9.04","as_12.06"]], ["Brandschutzhelfer + Übungen", ["as_5.01","as_5.02","as_5.04","as_5.05"]],
+  ["Unterweisungen + BA (Betriebsanweisungen)", ["as_1.10","as_1.11","as_5.03","as_7.13","as_8.09","as_9.04","as_12.06"]], ["Brandschutzhelfer + Übungen", ["as_5.01","as_5.02","as_5.04","as_5.05"]],
   ["Gefahrstoffverzeichnis + SDB", ["as_9.01","as_9.02"]], ["AM: Ersthelfer + Verbandbuch", ["am_7.01","am_7.02","am_7.03","am_7.04"]], ["AM: Vorsorge", ["am_9.01","am_9.02","am_9.03"]],
   ["AM: Mutterschutz / Jugendliche", ["am_8.01","am_8.02"]], ["AM: Arbeitsorganisation (Alleinarbeit, Schicht, Belastung)", ["am_1.01","am_5.01","am_5.02","am_5.03","am_5.04","am_5.05","am_5.06","am_5.07","am_5.08","am_5.09"]]];
 const KARTE_VON = {}; KARTEN.forEach(([n, ids], i) => ids.forEach(id => KARTE_VON[id] = i));
@@ -622,7 +622,7 @@ function listeZeichnen(){
       const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || s.w[id].frage || (s.w[id].fotos||[]).length));
       const auf = offenK[ki] || abw.length;
       const kk_ = ids.some(id => KERN.has(id));
-      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t">${esc(KARTEN[ki][0])}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
+      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t" title="${esc(KARTEN[ki][0])}">${esc(KARTEN[ki][0].replace(/ \(.*\)$/, ""))}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
         <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "einzeln / Mangel"}</button></div></div>`;
       if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
     L.innerHTML = kopf + html; fotoKnoepfe(); return;
@@ -851,7 +851,7 @@ function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
 window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v23";
+const VERSION = "oak-schnell-v24";
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
