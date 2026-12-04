@@ -173,7 +173,7 @@ footer .haupt{background:var(--gruen);color:#fff}
     <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
     <input id="f_lf" placeholder="LF-Nr. #1571">
     <input id="f_datum" type="date">
-    <input id="f_teil" placeholder="Teilnehmer/-in (Pflicht)">
+    <input id="f_teil" placeholder="Teilnehmer/-in (freiwillig, kommt in Lumiform)">
     <input id="f_pos" placeholder="Position">
   </div></details>
   <nav id="nav"></nav>
@@ -540,7 +540,7 @@ function listeZeichnen(){
   const L = $("liste"), s = S();
   if (reiter === "start" && !RAUM && !($("suche").value||"").trim()) {
     const lf_ = laeuft(s);
-    L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung · Teilnehmer oben eintragen</div><div class="h" style="white-space:normal">Unten „Weiter“ führt durch: 2 Ordner · 3.1–3.8 Rundgang nach Räumen · 4 Playland · 5 Abschluss.</div></div></div>
+    L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung (Teilnehmer später in Lumiform)</div><div class="h" style="white-space:normal">Unten „Weiter“ führt durch: 2 Ordner · 3.1–3.8 Rundgang nach Räumen · 4 Playland · 5 Abschluss.</div></div></div>
       <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>
       ${uplSitzung() ? `<div class="h" style="color:var(--gruen)">✓ Direkt-Upload in den Eingang aktiv</div>` : `<div class="trenner">Einmalig anmelden (Sichern direkt in den Eingang)</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail (Cockpit-Login)" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}
       ${(() => { const heute = new Date().toISOString().slice(0,10); const alt = Object.entries(D.st).filter(([id, x]) => id !== D.aktuell && (x.standort || Object.keys(x.w||{}).length) && ((x.datum||"") === heute || new Date(+id.slice(1)).toISOString().slice(0,10) === heute));
@@ -579,10 +579,10 @@ function listeZeichnen(){
          <div class="feld" style="font-size:12px;color:var(--grau)">Verständigung<div class="wahl" data-wahl="sprache" style="grid-template-columns:1fr 1fr">${["problemlos","Verständigungsschwierigkeiten"].map(x => `<button type="button" data-w="${x}" class="${s.sprache===x?"an":""}">${x}</button>`).join("")}</div></div>
          <label class="feld" style="font-size:12px;color:var(--grau)">Ende der Begehung (Uhrzeit, Pflicht)<input id="endeZeit" type="time" value="${esc(s.endeZeit||"")}" style="height:44px;font-size:18px;max-width:180px"></label>
          <div class="pflicht" id="pflichtHinweis"></div>
-         <div class="abschluss"><label>Unterschrift Teilnehmer/-in (Pflicht) – antippen, dann quer unterschreiben<div id="sigVorschau">${s.sig ? `<img src="${s.sig}" alt="Unterschrift">` : "Hier tippen zum Unterschreiben"}</div></label>
+         <div class="abschluss"><label>Unterschrift NICHT hier – Teilnehmer unterschreibt am Ende in Lumiform (wird nicht übertragen)<div id="sigVorschau">${s.sig ? `<img src="${s.sig}" alt="Unterschrift">` : "Hier tippen zum Unterschreiben"}</div></label>
          <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
            ${fotoZeilen([["fotosAllg","Allgemein"]])}
-  <span class="h">Ohne Teilnehmer: Feld leer lassen und in den Bemerkungen begründen.</span></div></div>`;
+  <span class="h">Teilnehmer, Unterschriften und Personendaten trägst du direkt in Lumiform ein.</span></div></div>`;
     $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
     $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
     $("endeZeit").oninput = e => { s.endeZeit = e.target.value; speichern(); pflichtZeigen(); };
@@ -772,8 +772,6 @@ $("zurueck").onclick = () => { const i = schrittIndex(); if (i > 0) { reiter = T
 function pflichtFehlt(s){
   const f = [];
   if (!(s.standort||"").trim()) f.push("Standort");
-  if (!(s.teil||"").trim()) f.push("Teilnehmer (Name)");
-  if (!s.sig) f.push("Unterschrift Teilnehmer");
   if (!(s.fotosStandort||[]).length) f.push("Standortfoto");
   if (!s.endeZeit) f.push("Endzeit");
   if (!s.startGedrueckt) f.push("Begehung starten");
@@ -860,7 +858,7 @@ function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
 window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v25";
+const VERSION = "oak-schnell-v26";
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
