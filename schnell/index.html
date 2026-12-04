@@ -173,12 +173,10 @@ footer .haupt{background:var(--gruen);color:#fff}
     <input id="f_standort" placeholder="Standort, z. B. McD Riedlingen">
     <input id="f_lf" placeholder="LF-Nr. #1571">
     <input id="f_datum" type="date">
-    <input id="f_teil" placeholder="Teilnehmer/-in (freiwillig, kommt in Lumiform)">
-    <input id="f_pos" placeholder="Position">
   </div></details>
   <nav id="nav"></nav>
   <div class="suchzeile"><input id="suche" type="search" placeholder="Suchen: Lager, Gefahrstoffe, Löscher, 4.13 …" autocomplete="off"><button type="button" id="sucheLeer">×</button></div>
-  <div id="fotoBanner" hidden><img id="fbBild" alt=""><span>Foto bereit: Punkt suchen und dort <b>Mangel</b> oder <b>Foto</b> antippen</span><button type="button" id="fbSpaeter">Später zuordnen</button><button type="button" id="fbWeg">×</button><div class="raeume" id="raeume"></div></div>
+  <div id="fotoBanner" hidden><img id="fbBild" alt=""><span>Foto bereit: Punkt suchen und dort <b>Foto</b> antippen</span><button type="button" id="fbSpaeter">Später zuordnen</button><button type="button" id="fbWeg">×</button><div class="raeume" id="raeume"></div></div>
   <div id="liste"></div>
   <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span>Bitte jetzt aktualisieren. Deine erfassten Daten bleiben erhalten.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
   <div id="sigVoll" hidden><div class="kopfz">Unterschrift Teilnehmer/-in – Handy quer halten</div><canvas id="sigGross"></canvas><div class="fussz"><button type="button" id="sgAbbr">Abbrechen</button><button type="button" id="sgLeer">Löschen</button><button type="button" id="sgOk" class="haupt">Übernehmen</button></div></div>
@@ -187,7 +185,7 @@ footer .haupt{background:var(--gruen);color:#fff}
   <input type="file" accept="image/*" capture="environment" id="smKamera" hidden>
 
   <footer>
-    <span id="status">Alles steht auf „ok“. Nur Abweichungen antippen. Speichert automatisch im Browser.</span>
+    <span id="status">Fotos + Notizen. Ohne Notiz = in Ordnung.</span>
     <button id="mangelNeu" type="button" hidden>Foto</button>
     <button id="allesOk" type="button" hidden>Alles ok</button>
     <button id="zurueck" type="button">← Zurück</button>
@@ -410,33 +408,36 @@ const FRIST = {"as_1.18":"Ortsveränderliche Elektrogeräte in Küchen: mindeste
 // Schnellerfassung: häufige Mängel als Kacheln (Stichwort -> Lumiform-Punkt)
 const KACHELN = [["Fluchtweg / Notausgang verstellt","as_5.08","Fluchtweg verstellt"],["Notausgang verschlossen","as_5.08","Notausgang verschlossen"],["Brandschutztür verkeilt / defekt","as_5.07","Brandschutztür verkeilt bzw. schließt nicht"],["Feuerlöscher fehlt / Prüfung abgelaufen","as_4.06",""],["Feuerlöscher nicht gekennzeichnet / verstellt","as_5.12",""],["Fluchtwegschild / Notleuchte","as_5.17",""],["Flucht- und Rettungsplan fehlt","as_5.06","Hängt nicht aus"],["Leiter / Tritt ungeprüft oder defekt","as_4.13","Leiter ohne Prüfkennzeichnung"],["Hubwagen ohne Prüfung","as_4.14","Hubwagen ohne Prüfplakette"],["Hubwagen defekt","as_7.11",""],["Lager unordentlich / Ware am Boden","as_1.14","Material am Boden, Verkehrsweg eingeengt"],["Regal überladen / Lastschild","as_7.01",""],["Stolperstelle / Boden beschädigt","as_1.17",""],["Kanister / Chemie falsch gelagert","as_9.03","Gefahrstoffe ohne Auffangwanne bzw. neben Lebensmitteln"],["Betriebsanweisung Gefahrstoff fehlt","as_9.02",""],["Steckdose defekt","as_1.20",""],["Kabel beschädigt","as_1.21",""],["Gerät ohne Prüfplakette","as_4.10",""],["Schaltschrank offen / zugestellt","as_1.24",""],["Tür / Tor defekt","as_1.25",""],["Beleuchtung defekt","as_1.19",""],["Kühlraum: Notöffner defekt","as_7.05",""],["Kühlraum / Verdampfer vereist","as_7.08","Verdampfer vereist"],["CO2-Flaschen nicht gesichert","as_8.04","Flaschen nicht gegen Umfallen gesichert"],["CO2-Warnanlage / Kennzeichnung","as_8.02",""],["Erste Hilfe unvollständig","am_7.05",""],["Hautschutzplan fehlt","am_4.02",""],["Sozialraum zugestellt","as_3.01","Sozialraum als Lager genutzt"],["Müllbereich","as_11.01",""],["Dach / Absturzsicherung","as_2.08",""],["Messer / Schneidgeräte","as_12.05",""],["Gemüseschneider","as_12.09",""],["Fritteuse (BK)","as_14.01",""],["Grill / Toaster (BK)","as_15.03",""]];
 // Räume für die Zuordnung vor Ort (Lumiform-Nummer -> wo man es sieht)
-const RAEUME = [["kueche","Küche"],["lager","Lager / Kühlraum"],["technik","Technik / CO2"],["sozial","Sozialräume / WC"],["aussen","Außen / Müll / Dach"],["brand","Brandschutz / Fluchtwege"],["buero","Büro / Ordner"],["erste","Erste Hilfe / Hautschutz"],["allg","Allgemein"],["play","Playland"]];
+const RAEUME = [["kueche","Küche"],["kuehl","Kühlraum / Lager"],["co2","CO2 / Getränke"],["elektro","Elektro / Technik"],["brand","Brandschutz / Fluchtwege"],["sozial","Sozialräume / Erste Hilfe"],["aussen","Außen / Müll / Dach"],["allg","Allgemein"],["buero","Büro / Ordner"],["play","Playland"]];
 const RAUM_FEST = {
- // Prüfungen, die am Objekt (Plakette/Aufkleber) sichtbar sind
- "as_4.02":"brand","as_4.04":"brand","as_4.06":"brand","as_4.08":"brand","as_4.05":"kueche","as_4.07":"kueche","as_4.09":"kueche","as_4.10":"kueche",
- "as_4.13":"lager","as_4.14":"lager","as_4.03":"technik","as_4.11":"technik","as_4.15":"technik","as_4.16":"technik","as_4.17":"technik",
- "as_4.12":"aussen","as_4.18":"aussen","as_4.21":"aussen","as_4.19":"allg","as_4.20":"allg",
+ // Prüfungen: im Raum des Geräts (Plakette/Aufkleber/Prüfbuch am Gerät)
+ "as_4.05":"kueche","as_4.07":"kueche","as_4.09":"kueche","as_4.19":"kueche",
+ "as_4.13":"kuehl","as_4.14":"kuehl","as_4.17":"kuehl",
+ "as_4.03":"co2","as_4.11":"co2",
+ "as_4.10":"elektro","as_4.15":"elektro","as_4.16":"elektro",
+ "as_4.01":"brand","as_4.02":"brand","as_4.04":"brand","as_4.06":"brand","as_4.08":"brand",
+ "as_4.12":"aussen","as_4.18":"aussen","as_4.21":"aussen","as_4.20":"allg",
  // Aushänge / sichtbar im Betrieb
- "as_5.06":"brand","as_8.06":"technik","as_10.03":"kueche","as_1.12":"allg","as_1.13":"brand","as_12.08":"kueche","as_9.02":"buero",
+ "as_5.06":"brand","as_8.06":"co2","as_10.03":"kueche","as_1.12":"allg","as_1.13":"brand","as_12.08":"kueche","as_9.02":"buero",
  // AM: beobachtbar
- "am_2.01":"kueche","am_2.02":"allg","am_2.03":"allg","am_3.01":"kueche","am_3.02":"allg","am_4.01":"erste","am_4.02":"erste","am_4.03":"erste","am_4.04":"kueche","am_4.05":"kueche",
- "am_6.01":"aussen","am_6.02":"erste","am_7.05":"erste","am_7.06":"erste"};
+ "am_2.01":"kueche","am_2.02":"allg","am_2.03":"allg","am_3.01":"kueche","am_3.02":"allg","am_4.01":"sozial","am_4.02":"sozial","am_4.03":"sozial","am_4.04":"kueche","am_4.05":"kueche",
+ "am_6.01":"aussen","am_6.02":"sozial","am_7.05":"sozial","am_7.06":"sozial"};
 function raumVon(id){
   if (RAUM_FEST[id]) return RAUM_FEST[id];
   const [b, nr] = id.split("_"); const [k, n] = nr.split(".").map(Number);
   if (b === "pi" || b === "po") return "play";
   if (b === "am") return "buero";
   if ([12,13,14,15].includes(k)) return k === 12 && n === 6 ? "buero" : "kueche";
-  if (k === 7) return n === 13 ? "buero" : "lager";
-  if (k === 8) return n === 9 ? "buero" : "technik";
-  if (k === 6) return "technik";
+  if (k === 7) return n === 13 ? "buero" : "kuehl";
+  if (k === 8) return n === 9 ? "buero" : "co2";
+  if (k === 6) return "elektro";
   if (k === 3) return "sozial";
   if (k === 2 || k === 11) return "aussen";
   if (k === 4) return "buero";
   if (k === 5) return n <= 5 ? "buero" : "brand";
-  if (k === 9) return [3,5,6].includes(n) ? "lager" : "buero";
+  if (k === 9) return [3,5,6].includes(n) ? "kuehl" : "buero";
   if (k === 10) return n === 2 ? "sozial" : "allg";
-  if (k === 1) { if ([22,23].includes(n)) return "sozial"; if (n === 14) return "lager"; if ([17,20,21].includes(n)) return "kueche"; if (n === 24) return "technik"; if (n === 19) return "brand"; if ([15,16,18,25,26].includes(n)) return "allg"; return "buero"; }
+  if (k === 1) { if ([22,23].includes(n)) return "sozial"; if (n === 14) return "kuehl"; if (n === 17) return "kueche"; if ([18,19,20,21,24].includes(n)) return "elektro"; if ([15,16,25,26].includes(n)) return "allg"; return "buero"; }
   return "allg"; }
 // Zusammengefasste Karten im Ordner: eine Zeile „alles ok“, bei Abweichung aufklappen
 const KARTEN = [["Bestellungen (Sifa, Betriebsarzt, SiBe)", ["as_1.01","as_1.02","as_1.03"]], ["Pflichtenübertragung", ["as_1.05"]], ["GBU (vorhanden, bearbeitet, aktuell, Wirksamkeit)", ["as_1.06","as_1.07","as_1.08","as_1.09"]],
@@ -449,7 +450,7 @@ const ERKL = {"as_7.09":"Heizdraht im Türrahmen der Tiefkühlzelle – verhinde
 // Kernpunkte: immer wirklich ansehen (risikoorientiert, Nik 03.12.)
 const KERN = new Set(["as_1.04","as_1.06","as_1.07","as_1.08","as_1.09","as_1.10","as_1.11","as_1.18","as_1.20","as_1.21","as_1.24","as_4.06","as_4.10","as_4.11","as_5.08","as_5.10","as_5.11","as_5.12","as_5.13","as_5.17","as_7.05","as_7.06","as_8.01","as_8.02","as_8.04","as_8.08"]);
 // Ablauf vor Ort (Nik 03.12.): 1 Start (Foto außen, Begrüßung, Teilnehmer) · 2 Ordner · 3 Rundgang · 4 Playland · 5 Abschluss
-const RUND = ["kueche","lager","technik","sozial","aussen","brand","erste","allg"];
+const RUND = ["kueche","kuehl","co2","elektro","brand","sozial","aussen","allg"];
 const TABS = [["start","1 Start"],["ordner","2 Ordner"], ...RUND.map((r, i) => ["r_" + r, "3." + (i + 1) + " " + RAEUME.find(x => x[0] === r)[1]]), ["playland","4 Playland"],["abschluss","5 Abschluss"]];
 function tabVon(id){ const r = raumVon(id); return r === "play" ? "playland" : (r === "buero" ? "ordner" : "r_" + r); }
 function gruppe(id){ return (id.startsWith("am_") ? "AM · " : "") + PUNKTE[id].h; }
@@ -472,11 +473,11 @@ let reiter = "start";
 function status(t){ $("status").textContent = t; }
 const esc = t => String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function kopfLaden(){ const s = S(); ["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).value = s[k] || "");
-  $("kopfSumm").textContent = [s.standort || "Standort fehlt", s.lf, s.teil ? "Teiln.: " + s.teil : "Teilnehmer fehlt"].filter(Boolean).join(" · ") + "  (antippen zum Ändern)";
+function kopfLaden(){ const s = S(); ["standort","lf","datum"].forEach(k => $("f_"+k).value = s[k] || "");
+  $("kopfSumm").textContent = [s.standort || "Standort fehlt", s.lf].filter(Boolean).join(" · ") + "  (antippen zum Ändern)";
   $("kopfBox").open = (reiter === "start"); }
 function begehungStarten(){ const s = S(); s.start = Date.now(); s.startGedrueckt = true; speichern(); uhr(); listeZeichnen(); weiterText(); status("Begehung gestartet " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr."); }
-["standort","lf","datum","teil","pos"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
+["standort","lf","datum"].forEach(k => $("f_"+k).addEventListener("input", e => { S()[k] = e.target.value; speichern(); standortListe(); pflichtZeigen(); }));
 
 function standortListe(){ const heute = new Date().toISOString().slice(0,10); $("standortWahl").innerHTML = Object.keys(D.st).sort().reverse().filter(id => id === D.aktuell || (D.st[id].datum||"") === heute || new Date(+id.slice(1)).toISOString().slice(0,10) === heute).map(id => { const s = D.st[id]; return `<option value="${id}"${id===D.aktuell?" selected":""}>${esc(s.standort||"(ohne Namen)")} ${esc(s.lf)} · ${esc((s.datum||"").split("-").reverse().join("."))}</option>`; }).join(""); }
 $("standortWahl").onchange = e => { D.aktuell = e.target.value; speichern(); alles(); };
@@ -504,7 +505,7 @@ $("ladenDatei").onchange = async e => {
 };
 $("neu").onclick = () => { neu(); reiter = "start"; alles(); $("f_standort").focus(); status("Neuer Standort angelegt."); };
 
-function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || tabVon(id)===b) && (v.s==="m"||v.s==="k")).length; }
+function zaehl(b){ return Object.entries(S().w).filter(([id,v]) => PUNKTE[id] && (!b || tabVon(id)===b) && v.s !== "nz" && (v.befund||"").trim()).length; }
 function navZeichnen(){
   const s = S();
   $("nav").innerHTML = TABS.map(([b,n]) => { const z = b==="abschluss" ? zaehl() : (b==="start" ? 0 : zaehl(b)); const ok = (s.erledigt||{})[b]; return `<button type="button" data-b="${b}" class="${b===reiter?"an":""}">${ok && b!==reiter ? "✓ " : ""}${n}${z?`<span class="z">${z}</span>`:""}</button>`; }).join("");
@@ -520,13 +521,12 @@ function springeZu(id){
   const ta = p.querySelector("textarea[data-feld=befund]"); if (ta) ta.focus({preventScroll:true});
 }
 
-function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
-    const det = (v.s==="m"||v.s==="k") ? `<div class="det"><label>Befund (was genau?)<textarea data-feld="befund" data-id="${id}" placeholder="z. B. Lastschild fehlt, Regal überladen">${esc(v.befund)}</textarea></label><label>Maßnahme (Baustein, änderbar)<textarea data-feld="mass" data-id="${id}">${esc(v.mass ?? PUNKTE[id].mass)}</textarea></label></div>` : "";
-    const stufen = jn ? [["ok","Nein"],["m","Ja"],["nz","n. z."]] : [["ok","ok"],["m","Mangel"],["k","Kritisch"],["nz","n. z."]];
-    const frage = v.frage ? `<div class="det" style="grid-template-columns:1fr"><label>Bitte prüfen (Rückfrage, kommt NICHT ins Protokoll)<textarea data-feld="frageText" data-id="${id}" placeholder="z. B. Prüfung 05/24 – reicht das?">${esc(v.frageText)}</textarea></label></div>` : "";
-    const nf = (v.fotos||[]).length;
-    return `<div class="p ${v.s==="ok"?"":v.s}${v.frage?" frage":""}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}</div>${ERKL[id] ? `<div class="erkl">${esc(ERKL[id])}</div>` : ""}${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
-      <div class="w" data-id="${id}">${stufen.map(([k,n]) => `<button type="button" data-s="${k}" class="${v.s===k?"an":""}">${n}</button>`).join("")}<button type="button" class="fr${v.frage?" an":""}" data-frage="${id}" title="Bitte prüfen (Rückfrage)">?</button><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto als Nachweis">${nf ? "Foto " + nf : "Foto"}</button></div>${jn ? "" : det}${frage}</div>`; }
+function hatNotiz(v){ return !!(v && ((v.befund||"").trim() || (v.fotos||[]).length)); }
+function zeile(p, s){ const id = p[0], v = s.w[id] || {s:"ok"}, nf = (v.fotos||[]).length, nz = v.s === "nz";
+    const auf = v.notizAuf || (v.befund||"").trim();
+    const notiz = auf ? `<div class="det" style="grid-template-columns:1fr"><label>Notiz (was ist dir aufgefallen?)<textarea data-feld="befund" data-id="${id}" placeholder="Stichworte reichen, z. B. Plakette 05/24, Tür verkeilt">${esc(v.befund)}</textarea></label></div>` : "";
+    return `<div class="p ${nz ? "nz" : (hatNotiz(v) ? "m" : "")}${KERN.has(id)?" istkern":""}"><div><div class="t">${esc(p[1])}${KERN.has(id)?'<span class="kern">Kernpunkt</span>':""}</div><div class="h">${esc(p[3])}${nz ? " · nicht vorhanden" : ""}</div>${ERKL[id] ? `<div class="erkl">${esc(ERKL[id])}</div>` : ""}${FRIST[id] ? `<div class="frist">Frist: ${esc(FRIST[id])}</div>` : ""}</div>
+      <div class="w" data-id="${id}" style="grid-template-columns:1fr 1fr!important"><button type="button" class="kam${nf?" hat":""}" data-kam="${id}" title="Foto">${nf ? "Foto " + nf : "Foto"}</button><button type="button" class="${auf?"an":""}" data-notiz="${id}">Notiz</button></div>${notiz}</div>`; }
 function fotoZeilen(arten){ const s = S(); return arten.map(([k,n]) => `<div class="fotozeile"><span>${n}: ${(s[k]||[]).length}</span><button type="button" data-fk="${k}" data-quelle="kamera">Kamera</button><button type="button" data-fk="${k}" data-quelle="galerie">Galerie</button></div>`).join("") + `<input type="file" accept="image/*" capture="environment" id="fkKamera" hidden><input type="file" accept="image/*" multiple id="fkGalerie" hidden>`; }
 function fotoKnoepfe(){ const s = S(); let ziel = null;
   document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { ziel = b.dataset.fk;
@@ -540,11 +540,11 @@ function listeZeichnen(){
   const L = $("liste"), s = S();
   if (reiter === "start" && !RAUM && !($("suche").value||"").trim()) {
     const lf_ = laeuft(s);
-    L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Foto außen · Begrüßung (Teilnehmer später in Lumiform)</div><div class="h" style="white-space:normal">Unten „Weiter“ führt durch: 2 Ordner · 3.1–3.8 Rundgang nach Räumen · 4 Playland · 5 Abschluss.</div></div></div>
+    L.innerHTML = `<button type="button" id="startKnopf" style="height:56px;border:0;border-radius:12px;background:${lf_ ? "var(--hell)" : "var(--gruen)"};color:${lf_ ? "var(--gruen)" : "#fff"};font:600 17px inherit;font-family:inherit;cursor:pointer">${lf_ ? "Läuft seit " + new Date(s.start).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"}) + " Uhr · neu starten" : "▶ Begehung starten"}</button><div class="trenner">1 Ankommen</div><div class="p"><div><div class="t">Nur Fotos und Notizen – Bewertung macht Claude</div><div class="h" style="white-space:normal">Raum für Raum: Foto oder Notiz zum Punkt, alles ohne Notiz gilt als in Ordnung. Teilnehmer, Zeiten und Unterschriften trägst du in Lumiform ein. Am Ende sofort sichern, dann wird der Entwurf vorbereitet.</div></div></div>
       <div class="abschluss"><div class="feld">${fotoZeilen([["fotosStandort","Standort außen (Pflicht)"],["fotosVorjahr","Vorjahresprotokoll"]])}</div></div>
       ${uplSitzung() ? `<div class="h" style="color:var(--gruen)">✓ Direkt-Upload in den Eingang aktiv</div>` : `<div class="trenner">Einmalig anmelden (Sichern direkt in den Eingang)</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail (Cockpit-Login)" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}
       ${(() => { const heute = new Date().toISOString().slice(0,10); const alt = Object.entries(D.st).filter(([id, x]) => id !== D.aktuell && (x.standort || Object.keys(x.w||{}).length) && ((x.datum||"") === heute || new Date(+id.slice(1)).toISOString().slice(0,10) === heute));
-        return alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="p"><div><div class="t">${esc(x.standort || "(ohne Standort)")} · ${Object.values(x.w||{}).filter(v => ["m","k"].includes(v.s)).length} Mängel</div><div class="h">${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"} · ${esc(x.teil || "ohne Teilnehmer")}</div></div></div>`).join("") + `<button type="button" id="alleSenden" style="height:46px;border:0;border-radius:10px;background:var(--orange);color:#fff;font:600 15px inherit;font-family:inherit">Alle von heute in den Eingang senden</button>` : ""; })()}
+        return alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="p"><div><div class="t">${esc(x.standort || "(ohne Standort)")} · ${Object.values(x.w||{}).filter(v => (v.befund||"").trim()).length} Notizen</div><div class="h">${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</div></div></div>`).join("") + `<button type="button" id="alleSenden" style="height:46px;border:0;border-radius:10px;background:var(--orange);color:#fff;font:600 15px inherit;font-family:inherit">Alle von heute in den Eingang senden</button>` : ""; })()}
       <button type="button" id="kamModus" style="height:40px;border:1px dashed var(--grau);border-radius:9px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px">${localStorage.getItem("oak_kamera_extern")==="1" ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>`;
     if ($("lgOk")) $("lgOk").onclick = async () => { status("Anmeldung …");
       try { const r = await fetch(UPL.url + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:UPL.anon, "Content-Type":"application/json"}, body:JSON.stringify({email:$("lgMail").value.trim(), password:$("lgPw").value})});
@@ -564,14 +564,14 @@ function listeZeichnen(){
     fotoKnoepfe(); $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", localStorage.getItem("oak_kamera_extern")==="1" ? "0" : "1"); } catch(e) {} listeZeichnen(); }; $("startKnopf").onclick = () => { if (!laeuft(s) || confirm("Startzeit auf jetzt zurücksetzen?")) begehungStarten(); }; return;
   }
   if (reiter === "abschluss" && !RAUM && !($("suche").value||"").trim()) {
-    const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && (v.s==="m"||v.s==="k"));
+    const mg = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.s !== "nz" && hatNotiz(v));
     const fr = Object.entries(s.w).filter(([id,v]) => PUNKTE[id] && v.frage);
     const offenAbschn = TABS.filter(([b]) => b !== "abschluss" && b !== "playland" && !(s.erledigt||{})[b]).map(x => x[1]);
     const offen = s.offen || [];
     L.innerHTML = (offenAbschn.length ? `<div class="trenner">Noch nicht erledigte Schritte (${offenAbschn.length})</div><div class="p"><div class="h" style="white-space:normal">${offenAbschn.map(esc).join(" · ")}</div></div>` : `<div class="trenner">Alle Schritte erledigt ✓</div>`) + (offen.length ? `<div class="trenner">Noch zuordnen (${offen.length})</div>` + offen.map((o,i) => `<div class="p m spring" data-zuordnen="${i}"><div><div class="t">${esc(o.notiz || "Foto ohne Notiz")}</div><div class="h">${o.foto ? "mit Foto · " : ""}antippen und Punkt wählen</div></div><div class="h">offen</div></div>`).join("") : "")
       + (fr.length ? `<div class="trenner">Bitte prüfen (${fr.length}) – nicht im Protokoll</div>` + fr.map(([id,v]) => `<div class="p frage spring" data-spring="${id}"><div><div class="t">${esc(PUNKTE[id].t)}</div><div class="h">${esc(v.frageText || "ohne Text")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") : "")
-      + `<div class="trenner">Mängel (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p ${v.s} spring" data-spring="${id}" title="Zum Mangel springen"><div><div class="t">${esc(PUNKTE[id].t)} · ${v.s==="k"?"kritisch":"Mangel"}</div><div class="h">${esc(v.befund||"ohne Befund")}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Keine Mängel erfasst</div></div>`)
-      + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen?<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
+      + `<div class="trenner">Notizen und Fotos (${mg.length})</div>` + (mg.map(([id,v]) => `<div class="p m spring" data-spring="${id}" title="Zum Punkt springen"><div><div class="t">${esc(PUNKTE[id].t)}</div><div class="h">${esc(v.befund||"nur Foto")}${(v.fotos||[]).length ? " · " + v.fotos.length + " Foto(s)" : ""}</div></div><div class="h">${esc(PUNKTE[id].lf)}</div></div>`).join("") || `<div class="p"><div class="t">Nichts notiert – alles in Ordnung</div></div>`)
+      + `<div class="abschluss"><label>Vorjahresmängel: was ist noch offen? (Abgleich mit den Vorjahresfotos)<textarea id="vorjahr" placeholder="z. B. 2.05–2.08 Ausstiegsleiter weiter defekt; 7.01 Lastschild fehlt noch">${esc(s.vorjahr)}</textarea></label>
          <label>Allgemeine Bemerkungen (Ende Protokoll)<textarea id="bem" placeholder="z. B. Begehung ohne Mitarbeiter, da alle mit Kunden beschäftigt">${esc(s.bem)}</textarea></label></div>
          <div class="feld" style="font-size:12px;color:var(--grau)">Nicht vorhanden (setzt alle zugehörigen Fragen auf n. z.)<div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></div>
          <div class="feld" style="font-size:12px;color:var(--grau)">Gesamteindruck<div class="wahl" data-wahl="eindruck">${["sehr gut","gut","befriedigend","mangelhaft"].map(x => `<button type="button" data-w="${x}" class="${s.eindruck===x?"an":""}">${x}</button>`).join("")}</div></div>
@@ -579,14 +579,12 @@ function listeZeichnen(){
          <div class="feld" style="font-size:12px;color:var(--grau)">Verständigung<div class="wahl" data-wahl="sprache" style="grid-template-columns:1fr 1fr">${["problemlos","Verständigungsschwierigkeiten"].map(x => `<button type="button" data-w="${x}" class="${s.sprache===x?"an":""}">${x}</button>`).join("")}</div></div>
          <label class="feld" style="font-size:12px;color:var(--grau)">Ende der Begehung (Uhrzeit, Pflicht)<input id="endeZeit" type="time" value="${esc(s.endeZeit||"")}" style="height:44px;font-size:18px;max-width:180px"></label>
          <div class="pflicht" id="pflichtHinweis"></div>
-         <div class="abschluss"><label>Unterschrift NICHT hier – Teilnehmer unterschreibt am Ende in Lumiform (wird nicht übertragen)<div id="sigVorschau">${s.sig ? `<img src="${s.sig}" alt="Unterschrift">` : "Hier tippen zum Unterschreiben"}</div></label>
-         <div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
+         <div class="abschluss"><div class="feld"><span class="h">Fotos ohne Frage (Kamera oder mehrere aus der Galerie)</span>
            ${fotoZeilen([["fotosAllg","Allgemein"]])}
   <span class="h">Teilnehmer, Unterschriften und Personendaten trägst du direkt in Lumiform ein.</span></div></div>`;
     $("vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
     $("bem").oninput = e => { s.bem = e.target.value; speichern(); };
     $("endeZeit").oninput = e => { s.endeZeit = e.target.value; speichern(); pflichtZeigen(); };
-    $("sigVorschau").onclick = sigVollAuf;
     document.querySelectorAll("[data-wahl]").forEach(g => g.onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; s[g.dataset.wahl] = s[g.dataset.wahl] === b.dataset.w ? "" : b.dataset.w; speichern(); g.querySelectorAll("button").forEach(x => x.classList.toggle("an", x.dataset.w === s[g.dataset.wahl])); });
     fotoKnoepfe();
     return;
@@ -611,7 +609,8 @@ function listeZeichnen(){
   if ((reiter === "ordner" || reiter.startsWith("r_")) && !q) {
     const abschn = [...new Set(liste.map(p => gruppe(p[0])))];
     kopf = (reiter === "ordner" ? `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosAllg","Fotos Ordner / Nachweise"]])}</div></div>` : "") + (reiter !== "ordner" ? "" : `<div class="sprung">${abschn.map(a => { const mg = liste.some(p => gruppe(p[0])===a && s.w[p[0]] && (s.w[p[0]].s==="m"||s.w[p[0]].s==="k")); return `<button type="button" data-abschnitt="${esc(a)}" class="${mg?"mg":""}">${esc(a)}</button>`; }).join("")}</div>`);
-    if (reiter === "r_aussen" || reiter === "r_technik") { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
+    if (reiter.startsWith("r_")) kopf += `<div class="abschluss"><div class="feld">${fotoZeilen([["fotosRaum_" + reiter.slice(2), "Fotos ohne Punkt"]])}<textarea id="raumNotiz" style="min-height:56px;height:56px" placeholder="Notiz zum Raum (alles, was keinem Punkt zugeordnet ist)">${esc((s.raumNotiz||{})[reiter]||"")}</textarea></div></div>`;
+    if (["r_aussen","r_co2","r_elektro","r_kuehl","r_kueche"].includes(reiter)) { const nvAn = NV.filter(([k]) => (s.nv||{})[k]).map(x => x[1]);
       kopf += `<details class="nv"${s.nvOffen?" open":""}><summary>Nicht vorhanden (setzt n. z.)${nvAn.length ? ": " + esc(nvAn.join(", ")) : " – antippen zum Öffnen"}</summary><div class="nvwahl">${NV.map(([k,n]) => `<button type="button" data-nv="${k}" class="${(s.nv||{})[k]?"an":""}">${n}</button>`).join("")}</div></details>`; }
   }
   if (reiter === "ordner" && !q) {
@@ -619,21 +618,21 @@ function listeZeichnen(){
     liste.forEach(p => { const ki = KARTE_VON[p[0]];
       if (ki === undefined) { html += zeile(p, s); return; }
       if (gesehen.has(ki)) return; gesehen.add(ki);
-      const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || s.w[id].frage || (s.w[id].fotos||[]).length));
+      const ids = KARTEN[ki][1].filter(id => PUNKTE[id]); const abw = ids.filter(id => s.w[id] && (s.w[id].s !== "ok" || hatNotiz(s.w[id]) || s.w[id].notizAuf));
       const auf = offenK[ki] || abw.length;
       const kk_ = ids.some(id => KERN.has(id));
-      html += `<div class="p karte${abw.some(id => ["m","k"].includes(s.w[id].s)) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t" title="${esc(KARTEN[ki][0])}">${esc(KARTEN[ki][0].replace(/ \(.*\)$/, ""))}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " Abweichung(en)" : " · alles ok"}</div></div>
-        <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "einzeln / Mangel"}</button></div></div>`;
+      html += `<div class="p karte${abw.some(id => hatNotiz(s.w[id])) ? " m" : ""}${kk_ ? " istkern" : ""}"><div><div class="t" title="${esc(KARTEN[ki][0])}">${esc(KARTEN[ki][0].replace(/ \(.*\)$/, ""))}${kk_ ? '<span class="kern">Kernpunkt</span>' : ""}</div><div class="h">${ids.map(id => PUNKTE[id].lf).join(" · ")}${abw.length ? " · " + abw.length + " notiert" : " · alles ok"}</div></div>
+        <div class="w" style="grid-template-columns:1fr 1fr!important"><button type="button" class="${abw.length ? "" : "an"}" data-s="ok" data-karte="${ki}">alles ok</button><button type="button" data-karte-auf="${ki}">${auf ? "zuklappen" : "Foto / Notiz"}</button></div></div>`;
       if (auf) html += ids.map(id => zeile(PUNKTE_P[id], s)).join(""); });
     L.innerHTML = kopf + html; fotoKnoepfe(); return;
   }
   if (!q && (reiter.startsWith("r_") || reiter === "playland")) {
     const gr = []; liste.forEach(p => { const g = gruppe(p[0]); if (!gr.length || gr[gr.length-1][0] !== g) gr.push([g, []]); gr[gr.length-1][1].push(p); });
     const offen = s.akkOffen || {};
-    L.innerHTML = kopf + gr.map(([g, ps]) => { const key = reiter + "|" + g, mg = ps.filter(p => s.w[p[0]] && ["m","k"].includes(s.w[p[0]].s)).length, kern = ps.some(p => KERN.has(p[0]));
+    L.innerHTML = kopf + gr.map(([g, ps]) => { const key = reiter + "|" + g, mg = ps.filter(p => s.w[p[0]] && s.w[p[0]].s !== "nz" && hatNotiz(s.w[p[0]])).length, kern = ps.some(p => KERN.has(p[0]));
       const auf = gr.length === 1 || offen[key] || mg;
-      return `<details class="akk" data-akk="${esc(key)}"${auf ? " open" : ""}><summary><span>${esc(({"1 Organisation":"Allgemein (Boden, Elektro)","4 Prüfungen (Nachweise)":"Prüfungen (Plakette am Gerät)"})[g] || g.replace(/^\d+ /, ""))}${kern ? '<span class="kern">Kernpunkt</span>' : ""}</span><span class="zahl">${ps.length} ${ps.length===1?"Punkt":"Punkte"}${mg ? ` · <b>${mg} Mangel</b>` : " · alles ok"}</span></summary><div class="inhalt">${ps.map(p => zeile(p, s)).join("")}</div></details>`; }).join("");
-    return;
+      return `<details class="akk" data-akk="${esc(key)}"${auf ? " open" : ""}><summary><span>${esc(({"1 Organisation":"Allgemein","4 Prüfungen (Nachweise)":"Prüfungen (Plakette am Gerät)"})[g] || g.replace(/^\d+ /, ""))}${kern ? '<span class="kern">Kernpunkt</span>' : ""}</span><span class="zahl">${ps.length} ${ps.length===1?"Punkt":"Punkte"}${mg ? ` · <b>${mg} notiert</b>` : ""}</span></summary><div class="inhalt">${ps.map(p => zeile(p, s)).join("")}</div></details>`; }).join("");
+    fotoKnoepfe(); return;
   }
   L.innerHTML = kopf + liste.map((p, i) => { const id = p[0], v = s.w[id] || {s:"ok"}, jn = PUNKTE[id].jn;
     const h_ = q ? PUNKTE[id].h : gruppe(id), gp = (s.gep||{})[h_];
@@ -662,6 +661,9 @@ $("liste").addEventListener("click", e => {
     speichern(); navZeichnen(); listeZeichnen(); return; }
   const pl = e.target.closest("[data-pl]");
   if (pl) { S().play = pl.dataset.pl; speichern(); listeZeichnen(); return; }
+  const nt = e.target.closest("[data-notiz]");
+  if (nt) { const s = S(), id = nt.dataset.notiz, v = s.w[id] || (s.w[id] = {s:"ok"}); v.notizAuf = !(v.notizAuf || (v.befund||"").trim()); if (!v.notizAuf && !hatNotiz(v) && v.s === "ok") delete s.w[id]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); $("liste").scrollTop = y;
+    if (v.notizAuf) { const ta = document.querySelector(`textarea[data-feld=befund][data-id="${id}"]`); if (ta) ta.focus(); } return; }
   const fr = e.target.closest("[data-frage]");
   if (fr) { const s = S(), id = fr.dataset.frage, v = s.w[id] || (s.w[id] = {s:"ok"}); v.frage = !v.frage; if (!v.frage && v.s==="ok" && !(v.fotos||[]).length && !v.frageText) delete s.w[id]; speichern(); listeZeichnen();
     if (v.frage) { const ta = document.querySelector(`textarea[data-feld=frageText][data-id="${id}"]`); if (ta) ta.focus(); } return; }
@@ -712,7 +714,7 @@ $("camAus").onclick = async () => { const v = $("camVideo"); if (!v.videoWidth) 
 ["kamera","smKamera","fkKamera"].forEach(id => { const el = document.getElementById(id); if (!el) return; });
 $("kamera").addEventListener("change", async e => { const f = e.target.files[0]; if (!f || !kameraFuer) return; status("Foto wird gespeichert …");
   try { const k = await fotoSpeichern(f); const s = S(); const v = s.w[kameraFuer] || (s.w[kameraFuer] = {s:"ok"}); (v.fotos = v.fotos || []).push(k); speichern(); listeZeichnen(); status("Foto gespeichert (" + PUNKTE[kameraFuer].t + ")."); } catch(err) { status("Foto konnte nicht gespeichert werden."); } });
-$("liste").addEventListener("input", e => { const t = e.target; if (!t.dataset.feld) return; const v = S().w[t.dataset.id]; if (v) { v[t.dataset.feld] = t.value; speichern(); } });
+$("liste").addEventListener("input", e => { const t = e.target; if (t.id === "raumNotiz") { const s = S(); s.raumNotiz = s.raumNotiz || {}; s.raumNotiz[reiter] = t.value; speichern(); return; } if (!t.dataset.feld) return; const s = S(), v = s.w[t.dataset.id] || (s.w[t.dataset.id] = {s:"ok"}); v[t.dataset.feld] = t.value; speichern(); });
 
 // Unterschrift im Vollbild (quer), danach als Bild in der Vorschau
 let SG = null;
@@ -779,7 +781,6 @@ function pflichtFehlt(s){
 }
 function pflichtZeigen(){
   const s = S(), f = pflichtFehlt(s), h = document.getElementById("pflichtHinweis");
-  $("f_teil").classList.toggle("fehlt", !(s.teil||"").trim());
   if (h) { h.className = "pflicht " + (f.length ? "fehlt" : "ok"); h.textContent = f.length ? "Pflicht fehlt: " + f.join(", ") : "Pflichtangaben vollständig."; }
 }
 
@@ -804,7 +805,7 @@ async function inEingang(name, blob){
 }
 async function exportDaten(s){
   const fotos = {};
-  const keys = [...(s.fotosStandort || []), ...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.values(s.w).flatMap(v => v.fotos || []), ...(s.offen || []).map(o => o.foto).filter(Boolean)];
+  const keys = [...(s.fotosStandort || []), ...(s.fotosAllg || []), ...(s.fotosVorjahr || []), ...Object.keys(s).filter(k => k.startsWith("fotosRaum_")).flatMap(k => s[k] || []), ...Object.values(s.w).flatMap(v => v.fotos || []), ...(s.offen || []).map(o => o.foto).filter(Boolean)];
   for (const k of keys) { try { fotos[k] = await idbGet(k); } catch(e) {} }
   const nvPunkte = {}; Object.entries(s.nv||{}).filter(([,an]) => an).forEach(([k]) => { const e = NV.find(x => x[0]===k); nvPunkte["nv_"+k] = {s:"nz", titel:e[1]+" nicht vorhanden", lumiform:e[2]}; });
   const daten = {werkzeug:"OAK Schnellbegehung", version:4, ...s, standortfoto:(s.fotosStandort||[])[0] || s.standortfoto || null, fotos, punkte:{...nvPunkte, ...Object.fromEntries(Object.entries(s.w).filter(([id]) => PUNKTE[id]).map(([id,v]) => [id, {...v, titel:PUNKTE[id].t, lumiform:PUNKTE[id].lf, mass: v.mass ?? PUNKTE[id].mass}]))}};
@@ -858,7 +859,7 @@ function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
 window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v26";
+const VERSION = "oak-schnell-v27";
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
