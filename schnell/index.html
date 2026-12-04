@@ -730,7 +730,16 @@ function sigVorbereiten(){
   c.onpointermove = e => { if (!an) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; SG.leer = false; SG.striche[SG.striche.length-1].push([x, y]); };
   c.onpointerup = c.onpointercancel = () => { an = false; };
 }
-async function sigVollZu(){ $("sigVoll").hidden = true; try { screen.orientation.unlock(); } catch(e) {} try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {} }
+// Zurück ins Hochformat: erst aktiv auf Hochformat sperren (geht nur im Vollbild), dann Vollbild verlassen, dann freigeben.
+// Nur "unlock" reicht nicht – bei ausgeschalteter Auto-Drehung blieb das Handy quer (Nik 04.12.).
+async function hochformat(){
+  try { if (document.fullscreenElement) await screen.orientation.lock("portrait-primary"); } catch(e) {}
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {}
+  try { screen.orientation.unlock(); } catch(e) {}
+}
+async function sigVollZu(){ $("sigVoll").hidden = true; await hochformat(); }
+// Vollbild per Zurück-Taste verlassen: Fenster schließen und Hochformat herstellen
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !$("sigVoll").hidden) { $("sigVoll").hidden = true; try { screen.orientation.unlock(); } catch(e) {} } });
 $("sgAbbr").onclick = sigVollZu;
 $("sgLeer").onclick = sigVorbereiten;
 $("sgOk").onclick = async () => { if (SG && !SG.leer) { const c = $("sigGross"), z = document.createElement("canvas"); z.width = 900; z.height = Math.round(900 * c.height / c.width);
@@ -851,7 +860,7 @@ function fotoAnhaengen(id){ if (!FOTO_BEREIT) return false; const s = S(), v = s
 // Zurück-Taste: erst Suche/Banner leeren und nach oben, Seite nicht verlassen
 history.pushState({app:1}, "");
 window.addEventListener("popstate", () => { history.pushState({app:1}, ""); $("suche").value = ""; alles(); $("liste").scrollTop = 0; });
-const VERSION = "oak-schnell-v24";
+const VERSION = "oak-schnell-v25";
 async function updatePruefen(){ if (location.protocol !== "https:" || navigator.onLine === false) return;
   try { const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); const m = (await r.text()).match(/oak-schnell-v\d+/); if (m && m[0] !== VERSION) $("updateFenster").hidden = false; } catch(e) {} }
 $("updateJetzt").onclick = async () => { try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
