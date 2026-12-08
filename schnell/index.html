@@ -9,7 +9,7 @@
 <style>
 /* v29 (Nik 04.12.): Foto + ok/Mangel/kritisch + kurzer Text. Zuordnung zu den Lumiform-Punkten macht Claude.
    Abarbeitungsliste nur zur Orientierung. Start- und Endzeit von Hand. */
-:root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2}
+:root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2;--lila:#6b5bd2;--lila-h:#efedfb}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
 .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
@@ -58,7 +58,9 @@ nav .z{flex:none;margin-left:2px;padding:0 6px;border-radius:9px;background:var(
 .bilder .leer{grid-column:1/-1;aspect-ratio:1;border:1px dashed var(--linie);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grau);text-align:center}
 .bf .rechts{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bf .kopfz{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grau)}
-.stufe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stufe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.stufe button.an[data-s=f]{background:var(--lila);border-color:var(--lila);color:#fff}
+.bf.s-f{border-left-color:var(--lila);background:var(--lila-h)}
 .stufe button{height:38px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
 .stufe button.an[data-s=ok]{background:var(--gruen);border-color:var(--gruen);color:#fff}
 .stufe button.an[data-s=m]{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -79,6 +81,10 @@ details.akk[open]>summary::after{content:"▾"}
 details.akk>summary .zahl{font-weight:500;font-size:12.5px;color:var(--grau)}
 details.akk>summary .zahl.fertig{color:var(--gruen)}
 details.akk .inhalt{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 8px 10px}
+.info{display:flex;flex-direction:column;justify-content:center;gap:2px;height:52px;padding:0 10px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);min-width:0}
+.info b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span{font-size:12.5px;line-height:1.25;color:var(--grau);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info{height:62px}
 .pkt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;height:40px;padding:0 10px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);cursor:pointer;font-size:14px;text-align:left;color:var(--text)}
 .pkt span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pkt .hk{width:20px;height:20px;border:2px solid var(--linie);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
@@ -131,7 +137,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-
   <nav id="nav"></nav>
   <div id="liste"></div>
   <footer>
-    <span id="status">Foto, Bewertung, kurzer Text. Zuordnung macht Claude.</span>
+    <span id="status">Foto, Stufe (ok / Mangel / kritisch / Frage), kurzer Text.</span>
     <button id="zurueck" type="button">← Zurück</button>
     <button id="weiter" class="haupt" type="button">Weiter →</button>
   </footer>
@@ -144,21 +150,95 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-
 <input type="file" accept="image/*" multiple id="galerie" hidden>
 <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
 <script>
-const VERSION = "oak-schnell-v29";
+const VERSION = "oak-schnell-v30";
 const KEY = "oak_schnellbegehung_v29";
-// Abarbeitungsliste: nur Orientierung, kurz. Bewertet wird über Foto + Text, die Zuordnung zu den Lumiform-Punkten macht Claude.
+// Nachschlagewerk (Nik 08.12.): je Punkt worauf achten, Prüffrist, Rechtsgrundlage. Bewertet wird über Foto + Text, die Zuordnung macht Claude.
+// Prüffristen laut arbumed-Übersicht „Prüfpflichtige Anlagen und Betriebsmittel“ (Ordner Abaccos Ulm, 04.12.2026).
 const LISTE = [
- ["ordner", "Ordner / Nachweise", ["Bestellung Sifa, Betriebsarzt, SiBe", "Pflichtenübertragung", "ASA-Protokolle (vierteljährlich)", "GBU vorhanden, bearbeitet, aktuell", "Wirksamkeitskontrolle GBU", "Unterweisungen mit Unterschrift", "Betriebsanweisungen Geräte", "Gefahrstoffverzeichnis + SDB", "Betriebsanweisungen Gefahrstoffe", "Ersthelfer / Brandschutzhelfer", "Evakuierungsübung", "Vorsorge (Feuchtarbeit, Nacht)", "Mutterschutz / Jugendliche", "Verbandbuch", "Gesetzliche Aushänge"]],
- ["kueche", "Küche / Spüle", ["Boden rutschfest, Abläufe", "Schuhwerk Mitarbeitende", "Fritteuse / Grill / Herd", "Dunstabzug, Fettfilter", "Fettkanalreinigung", "Ansul / Löschanlage", "Messer, Schnittschutz", "Gemüse-/Tomatenschneider", "Geräte standsicher", "PSA Reinigung (Brille, Handschuhe)", "Reinigungsmittel richtig gelagert", "Erste-Hilfe-Kasten"]],
- ["kuehl", "Kühlraum / Lager", ["Notöffner + Kennzeichnung", "Verdampfer eisfrei", "Boden nicht vereist", "Beleuchtung mit Schutzkorb", "Regale: Traglast, Zustand", "Leitern / Tritte", "Hubwagen (Plakette)", "Kälteanlage (Plakette)", "Kälteschutzkleidung"]],
- ["co2", "CO2 / Schankanlage", ["Gaswarnanlage (Prüfung)", "Belüftung", "Flaschen gesichert", "Kennzeichnung / Warnschild", "Betriebsanweisung CO2", "Schankanlage (Prüfung)"]],
- ["elektro", "Elektrik", ["Schaltschrank zu, frei", "Steckdosen, Kabel intakt", "Mehrfachsteckdosen", "Prüfung ortsveränderlich (Plakette)", "Prüfung ortsfest", "Beleuchtung ausreichend", "Lüftung / Klima (Prüfung)"]],
- ["brand", "Brandschutz", ["Feuerlöscher: Prüfung, Halterung", "Löscherstandort gekennzeichnet", "Fluchtwege frei", "Notausgänge frei, Beschilderung", "Flucht- und Rettungsplan", "Brandschutztüren, Feststeller", "Notbeleuchtung", "Brandmeldeanlage", "Kabeldurchführungen abgeschottet"]],
- ["sozial", "Sozialraum / Erste Hilfe", ["Pausenraum", "Umkleide, Spinde", "Toiletten, Waschgelegenheit", "Verbandkasten vollständig", "Verbandmaterial nicht abgelaufen"]],
- ["aussen", "Außenbereich", ["Verkehrswege, Stolperstellen", "Beleuchtung außen", "Flüssiggastank", "Fettabscheider"]],
- ["dach", "Dach", ["Aufstieg / Leiter", "Ausstieg aufs Dach", "Absturzsicherung", "PSA (Warnweste, Schuhe, Gehörschutz)"]],
- ["muell", "Müll", ["Müllpresse (Prüfung)", "Lagerung, Trennung", "Stich-/Schnittschutz"]],
- ["play", "Playland", ["Hauptprüfung (jährlich)", "Tägliche/wöchentliche Kontrolle", "Fallschutz, Polster", "Beschädigungen, Quetschstellen", "Hygiene, Sauberkeit"]],
+ ["ordner", "Ordner / Nachweise", [
+  ["Bestellungen", "Sifa, Betriebsarzt, SiBe schriftlich · ASiG §§ 2, 5, SGB VII § 22"],
+  ["Pflichtenübertragung", "an Restaurantleitung, unterschrieben · § 13 ArbSchG, § 13 DGUV V1"],
+  ["ASA-Protokolle", "vierteljährlich, ab 20 Beschäftigten · § 11 ASiG"],
+  ["GBU vorhanden + bearbeitet", "standortbezogen, Tätigkeiten, Geräte, Gefahrstoffe · §§ 5, 6 ArbSchG"],
+  ["GBU aktuell", "mind. jährlich prüfen, Datum + Unterschrift · § 3 ArbSchG"],
+  ["Wirksamkeitskontrolle", "Maßnahmen mit Datum/Ergebnis abgehakt · § 3 Abs. 1 ArbSchG"],
+  ["Unterweisung", "jährlich, Jugendliche halbjährlich, mit Unterschrift · § 12 ArbSchG, § 29 JArbSchG"],
+  ["Betriebsanweisungen", "für gefährliche Geräte, unterschrieben + ausgehängt · § 12 BetrSichV"],
+  ["Gefahrstoffverzeichnis + SDB", "alle Reinigungsmittel, jährlich aktualisieren · § 6 Abs. 12 GefStoffV"],
+  ["BA Gefahrstoffe", "am Verwendungsort ausgehängt · § 14 GefStoffV, TRGS 555"],
+  ["Ersthelfer", "ab 2 Anwesenden 1, sonst 5–10 %, Fortbildung alle 2 J. · § 26 DGUV V1"],
+  ["Brandschutzhelfer", "i. d. R. 5 % je Schicht · ASR A2.2 Nr. 6.2"],
+  ["Evakuierungsübung", "regelmäßig, Empfehlung jährlich · ASR A2.3"],
+  ["Vorsorge Feuchtarbeit", "> 2 h/Tag Angebot, > 4 h/Tag Pflicht · ArbMedVV Anhang Teil 1"],
+  ["Nachtarbeit", "Untersuchung alle 3 J., ab 50 J. jährlich anbieten · § 6 Abs. 3 ArbZG"],
+  ["Mutterschutz", "GBU mit konkreten Schutzmaßnahmen · §§ 10, 13 MuSchG"],
+  ["Verbandbuch", "jede Erste-Hilfe-Leistung, 5 J. aufbewahren · § 24 DGUV V1"],
+  ["Gesetzliche Aushänge", "ArbZG, MuSchG, JArbSchG, AGG, aktuell"]]],
+ ["kueche", "Küche / Spüle", [
+  ["Boden, Abläufe", "rutschhemmend, keine Stolperstellen · ASR A1.5"],
+  ["Schuhwerk", "geschlossen, rutschhemmend (SRC) · PSA-BV, DGUV R 110-002"],
+  ["Fritteuse, Grill, Gasgeräte", "Prüfung jährlich (befähigte Person) · BetrSichV"],
+  ["Dunstabzug, Fettfilter", "sauber, Fettauffang · DGUV R 110-002"],
+  ["Abluftanlage / Fettkanal", "Reinigung bzw. Prüfung alle 6 Monate"],
+  ["Ansul / Löschanlage", "Wartung 2× jährlich (alle 6 Monate), Plakette"],
+  ["Messer, Schnittschutz", "Schnittschutzhandschuhe vorhanden"],
+  ["Gemüse-/Tomatenschneider", "intakt, standsicher, Schutzeinrichtung"],
+  ["PSA Reinigung", "Brille + Chemikalienhandschuhe · § 8 GefStoffV"],
+  ["Reinigungsmittel", "Auffangwanne, getrennt von Lebensmitteln · TRGS 510"],
+  ["Augenspülung", "wo mit ätzenden Mitteln gearbeitet wird · ASR A4.3"]]],
+ ["kuehl", "Kühlraum / Lager", [
+  ["Notöffner", "innen vorhanden, gekennzeichnet, leuchtend"],
+  ["Verdampfer, Boden", "eisfrei, Boden nicht vereist"],
+  ["Kälteanlage", "Dichtheit jährlich (je nach Füllmenge), äußere Prüfung 5 J. · VO (EU) 2024/573"],
+  ["Regale", "Traglast ausgehängt, Inspektion jährlich, schwere Ware unten · DIN EN 15635"],
+  ["Leitern, Tritte", "Prüfung jährlich, Plakette · TRBS 2121"],
+  ["Hubwagen", "Prüfung jährlich, Plakette · DGUV V68"],
+  ["Beleuchtung", "mit Schutzkorb/-gehäuse"]]],
+ ["co2", "CO2 / Schankanlage", [
+  ["CO2-Warnanlage", "Prüfung jährlich, Alarm funktioniert · DGUV R 110-007"],
+  ["CO2-Tank", "äußere Prüfung 2 J., innere 5 J., Festigkeit 10 J."],
+  ["Schankanlage", "Prüfung alle 2 J."],
+  ["Flaschen", "gegen Umfallen gesichert, Warnschild an der Tür"],
+  ["Betriebsanweisung CO2", "am Aufstellort ausgehängt"]]],
+ ["elektro", "Elektrik", [
+  ["Ortsveränderliche Geräte", "Richtwert 6 Monate, bei < 2 % Fehlern verlängerbar · DGUV V3"],
+  ["Ortsfeste Anlagen", "alle 4 J. (Elektrofachkraft) · DGUV V3"],
+  ["Schaltschrank", "verschlossen, Zugang frei"],
+  ["Steckdosen, Kabel", "intakt, keine Mehrfachsteckdosen in Reihe"],
+  ["Lüftung / Klima", "Prüfung alle 2 J."],
+  ["Aufzug", "Personen 2 J. + Zwischenprüfung, Lasten 4 J."],
+  ["Pylon / Werbeanlage", "elektrisch 4 J., Hauptprüfung 6 J. (Sachverständiger)"]]],
+ ["brand", "Brandschutz", [
+  ["Feuerlöscher", "Prüfung alle 2 J., Halterung, Griffhöhe 0,8–1,2 m · ASR A2.2"],
+  ["Löscherstandort", "Schild, frei zugänglich · ASR A1.3"],
+  ["Fluchtwege, Notausgänge", "frei, von innen ohne Schlüssel zu öffnen · ASR A2.3"],
+  ["Flucht- und Rettungsplan", "an zentralen Stellen, aktuell · ASR A2.3"],
+  ["Brandschutztüren", "Prüfung jährlich, nicht verkeilt · ASR A1.7"],
+  ["Feststellanlagen", "Prüfung jährlich · DIN 14677"],
+  ["Brandschutzklappen", "Prüfung jährlich"],
+  ["Brandmeldeanlage", "Betreiber monatlich, Sachkundiger jährlich, keine Störung · DIN 14675"],
+  ["Notbeleuchtung", "Prüfung jährlich · ASR A3.4/7"]]],
+ ["sozial", "Sozialraum / Erste Hilfe", [
+  ["Pausenraum", "ausreichend Sitzplätze, getrennt vom Arbeitsbereich · ASR A4.2"],
+  ["Umkleide, Spinde, Toiletten", "vorhanden, sauber · ASR A4.1"],
+  ["Verbandkasten", "vollständig, nichts abgelaufen · DIN 13157, ASR A4.3"]]],
+ ["aussen", "Außenbereich", [
+  ["Verkehrswege", "frei, beleuchtet, keine Stolperstellen · ASR A1.8"],
+  ["Flüssiggastank", "Prüfung nach Herstellervorgabe/BetrSichV"],
+  ["Fettabscheider", "Inspektion jährlich, Funktionsprüfung 5 J."],
+  ["Öltank / Heizkessel", "Öltank 5 J. (Schutzgebiet 2 J.), Heizkessel jährlich"]]],
+ ["dach", "Dach", [
+  ["Aufstieg", "sicher, fest montiert, nicht im Türschwenkbereich · TRBS 2121"],
+  ["Ausstieg, Absturzsicherung", "Geländer bzw. Anschlagpunkte vorhanden"],
+  ["PSA", "Warnweste, Schutzschuhe, Gehörschutz bei Bedarf"]]],
+ ["muell", "Müll", [
+  ["Müllpresse", "Prüfung jährlich, Not-Halt"],
+  ["Lagerung", "Ordnung, Trennung, kein Abfall in Fluchtwegen"],
+  ["Stich-/Schnittschutz", "Handschuhe beim Müllsack-Handling"]]],
+ ["play", "Playland", [
+  ["Hauptprüfung", "alle 12 Monate (befähigte Person) · DIN EN 1176-7"],
+  ["Laufende Kontrolle", "täglich/wöchentlich, dokumentiert"],
+  ["Zustand", "Fallschutz, Polster, keine Quetsch- oder Fangstellen"]]],
 ];
 let D = {aktuell:null, st:{}};
 try { D = JSON.parse(localStorage.getItem(KEY)) || D; } catch(e) {}
@@ -229,9 +309,8 @@ function uhr(){ const s = S(), ziel = s.play ? 60 : 45, a = zuMin(s.startZeit), 
   el.textContent = s.startZeit + " · " + dauer + "/" + ziel + " Min."; el.className = dauer >= ziel ? "drueber" : (dauer >= ziel - 5 ? "knapp" : ""); }
 setInterval(uhr, 20000);
 function offeneBewertung(s){ return (s.befunde || []).filter(b => !b.s).length; }
-function navZeichnen(){ const s = S(), nb = (s.befunde||[]).length, nm = (s.befunde||[]).filter(b => b.s === "m" || b.s === "k").length;
-  const sicht = LISTE.filter(g => g[0] !== "play" || s.play), alle = sicht.reduce((n, g) => n + g[2].length, 0), hk = sicht.reduce((n, g) => n + g[2].filter((_, i) => (s.abgehakt||{})[g[0] + i]).length, 0);
-  const zahl = {befunde: nb ? `<span class="z">${nb}</span>` : "", liste: hk ? `<span class="z" style="background:var(--gruen)">${hk}/${alle}</span>` : ""};
+function navZeichnen(){ const s = S(), nb = (s.befunde||[]).length;
+  const zahl = {befunde: nb ? `<span class="z">${nb}</span>` : ""};
   $("nav").innerHTML = SCHRITTE.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === schritt ? "an" : ""}">${n}${zahl[k] || ""}</button>`).join("");
   $("titel").textContent = s.standort || "Schnellbegehung"; }
 $("nav").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; schritt = b.dataset.k; alles(); };
@@ -258,7 +337,7 @@ function befundKarte(b, nr){ const fotos = b.fotos || [];
   return `<div class="bf ${b.s ? "s-" + b.s : "offen"}" data-bf="${b.id}">
     <div class="bilder">${fotos.length ? fotos.slice(0, 4).map(k => `<img data-foto="${esc(k)}" alt="Foto">`).join("") : `<div class="leer">ohne Foto</div>`}</div>
     <div class="rechts"><div class="kopfz"><span>Befund ${nr}${fotos.length > 1 ? " · " + fotos.length + " Fotos" : ""}</span><span>${b.s ? "" : "Bewertung fehlt"}</span></div>
-      <div class="stufe">${[["ok","ok"],["m","Mangel"],["k","kritisch"]].map(([k, n]) => `<button type="button" data-s="${k}" class="${b.s === k ? "an" : ""}">${n}</button>`).join("")}</div>
+      <div class="stufe">${[["ok","ok"],["m","Mangel"],["k","kritisch"],["f","Frage"]].map(([k, n]) => `<button type="button" data-s="${k}" class="${b.s === k ? "an" : ""}">${n}</button>`).join("")}</div>
       <textarea data-text="${b.id}" placeholder="Was ist gemeint? z. B. Löscher Plakette 05/24, Notausgang zugestellt">${esc(b.text)}</textarea>
       <div class="aktion"><button type="button" data-plus="kamera">+ Foto</button><button type="button" data-plus="galerie">+ Galerie</button><button type="button" class="weg">Löschen</button></div></div></div>`; }
 
@@ -271,13 +350,11 @@ function listeZeichnen(){
     L.innerHTML = `<div class="karte raster3"><label class="feld">Standort<input id="f_standort" value="${esc(s.standort)}" placeholder="z. B. McD Riedlingen"></label><label class="feld">LF-Nr.<input id="f_lf" value="${esc(s.lf)}" placeholder="#1571"></label><label class="feld">Datum<input id="f_datum" type="date" value="${esc(s.datum)}"></label></div>
       <div class="karte raster2">${zeitFeld("f_start", "Startzeit (Pflicht)", s.startZeit)}${wahl("play", "Playland", [["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]])}</div>
       <div class="karte" style="display:flex;flex-direction:column;gap:6px">${fotoZeile("fotosStandort", "Standort außen (Pflicht)", true)}${fotoZeile("fotosVorjahr", "Vorjahresprotokoll (nur Abgleich)")}</div>
-      <div class="hinweis">Ablauf: Foto machen, ok / Mangel / kritisch wählen, kurz dazuschreiben. Die Liste ist nur Orientierung. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
-      ${uplSitzung() ? `<div class="hinweis" style="color:var(--gruen)">✓ Direkt-Upload in den Eingang aktiv</div>` : `<div class="trenner">Einmalig anmelden (Senden direkt in den Eingang)</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail (Cockpit-Login)" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}
+      <div class="hinweis">Ablauf: Foto machen, ok / Mangel / kritisch / Frage wählen, kurz dazuschreiben. „Frage“ = Hinweis oder Frage an Claude, kommt nicht direkt ins Protokoll. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
       ${alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="karte"><b>${esc(x.standort || "(ohne Standort)")}</b> <span class="hinweis">· ${(x.befunde||[]).length} Befunde · ${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</span></div>`).join("") + `<button type="button" class="klein" id="alleSenden">Alle von heute erneut in den Eingang senden</button>` : ""}
       <button type="button" class="klein" id="kamModus" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">${extern ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>
       <button type="button" class="klein" id="laden" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Gesicherte Begehung (Datei) wieder einlesen</button>`;
     [["f_standort","standort"],["f_lf","lf"],["f_datum","datum"],["f_start","startZeit"]].forEach(([id, k]) => $(id).oninput = e => { s[k] = e.target.value; speichern(); navZeichnen(); uhr(); });
-    if ($("lgOk")) $("lgOk").onclick = anmelden;
     if ($("alleSenden")) $("alleSenden").onclick = alleSenden;
     $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", extern ? "0" : "1"); } catch(e) {} listeZeichnen(); };
     $("laden").onclick = () => $("ladenDatei").click();
@@ -292,17 +369,17 @@ function listeZeichnen(){
     bilderLaden();
   }
   else if (schritt === "liste") {
-    const ab = s.abgehakt || {};
-    L.innerHTML = `<div class="hinweis">Nur zur Orientierung. Antippen = erledigt. Auffälligkeiten als Befund mit Foto erfassen.</div>` + LISTE.filter(g => g[0] !== "play" || s.play).map(([k, n, pkte]) => {
-      const fertig = pkte.filter((_, i) => ab[k + i]).length;
-      return `<details class="akk" data-akk="${k}"${(s.akkOffen||{})[k] ? " open" : ""}><summary><span>${esc(n)}</span><span class="zahl${fertig === pkte.length ? " fertig" : ""}">${fertig}/${pkte.length}</span></summary><div class="inhalt">${pkte.map((p, i) => `<button type="button" class="pkt${ab[k + i] ? " an" : ""}" data-hk="${k + i}"><span class="hk">${ab[k + i] ? "✓" : ""}</span><span title="${esc(p)}">${esc(p)}</span></button>`).join("")}</div></details>`; }).join("");
+    L.innerHTML = `<div class="hinweis">Nachschlagewerk: worauf achten, Prüffristen, Rechtsgrundlage. Auffälligkeiten als Befund mit Foto erfassen.</div>` + LISTE.filter(g => g[0] !== "play" || s.play).map(([k, n, pkte]) =>
+      `<details class="akk" data-akk="${k}"${(s.akkOffen||{})[k] ? " open" : ""}><summary><span>${esc(n)}</span><span class="zahl">${pkte.length}</span></summary><div class="inhalt">${pkte.map(([t, info]) => `<div class="info"><b title="${esc(t)}">${esc(t)}</b><span title="${esc(info)}">${esc(info)}</span></div>`).join("")}</div></details>`).join("");
   }
   else {
-    L.innerHTML = `<div class="karte raster2">${zeitFeld("f_ende", "Endzeit (Pflicht)", s.endeZeit)}<div class="feld">Befunde<div class="hinweis" style="font-size:14px;padding-top:12px">${(s.befunde||[]).length} erfasst · ${(s.befunde||[]).filter(b => b.s === "m").length} Mangel · ${(s.befunde||[]).filter(b => b.s === "k").length} kritisch</div></div></div>
+    L.innerHTML = `<div class="karte raster2">${zeitFeld("f_ende", "Endzeit (Pflicht)", s.endeZeit)}<div class="feld">Befunde<div class="hinweis" style="font-size:14px;padding-top:12px">${(s.befunde||[]).length} erfasst · ${(s.befunde||[]).filter(b => b.s === "m").length} Mangel · ${(s.befunde||[]).filter(b => b.s === "k").length} kritisch · ${(s.befunde||[]).filter(b => b.s === "f").length} Fragen</div></div></div>
       <div class="karte" style="display:flex;flex-direction:column;gap:8px">${wahl("eindruck", "Gesamteindruck", [["sehr gut","sehr gut"],["gut","gut"],["befriedigend","befriedigend"],["mangelhaft","mangelhaft"]])}${wahl("hilfe", "Mitarbeitende", [["sehr hilfsbereit","sehr hilfsbereit"],["hilfsbereit","hilfsbereit"],["wenig Zeit","wenig Zeit"],["ohne Begleitung","ohne Begleitung"]])}${wahl("sprache", "Verständigung", [["problemlos","problemlos"],["Verständigungsschwierigkeiten","schwierig"]])}</div>
       <div class="raster2"><label class="feld">Vorjahresmängel: was ist noch offen?<textarea id="f_vorjahr" style="height:84px" placeholder="z. B. GBU, Hubwagen, Regale noch offen, Rest behoben">${esc(s.vorjahr)}</textarea></label><label class="feld">Allgemeine Bemerkung<textarea id="f_bem" style="height:84px" placeholder="z. B. Begehung ohne Begleitung, alle mit Gästen beschäftigt">${esc(s.bem)}</textarea></label></div>
       <div class="karte">${fotoZeile("fotosAllg", "Fotos fürs Protokoll (allgemein)")}</div>
-      ${pflichtBox(s)}`;
+      ${pflichtBox(s)}
+      ${uplSitzung() ? "" : `<div class="trenner">Einmal anmelden, damit „Senden“ direkt im Eingang landet</div><div class="login"><input id="lgMail" type="email" placeholder="E-Mail" autocomplete="username"><input id="lgPw" type="password" placeholder="Passwort" autocomplete="current-password"><button type="button" id="lgOk">Anmelden</button></div>`}`;
+    if ($("lgOk")) $("lgOk").onclick = anmelden;
     $("f_ende").oninput = e => { s.endeZeit = e.target.value; speichern(); uhr(); pflichtNeu(); };
     $("f_vorjahr").oninput = e => { s.vorjahr = e.target.value; speichern(); };
     $("f_bem").oninput = e => { s.bem = e.target.value; speichern(); };
@@ -325,8 +402,6 @@ $("liste").addEventListener("click", e => {
     if (fk.dataset.q === "kamera") kameraAuf(rein); else galerieAuf(rein); return; }
   const w = e.target.closest("[data-wahl] [data-w]");
   if (w) { const f = w.closest("[data-wahl]").dataset.wahl; s[f] = (s[f] === w.dataset.w && f !== "play") ? "" : w.dataset.w; speichern(); listeZeichnen(); navZeichnen(); uhr(); return; }
-  const hk = e.target.closest("[data-hk]");
-  if (hk) { s.abgehakt = s.abgehakt || {}; s.abgehakt[hk.dataset.hk] = !s.abgehakt[hk.dataset.hk]; speichern(); const y = $("liste").scrollTop; listeZeichnen(); navZeichnen(); $("liste").scrollTop = y; return; }
   const karte = e.target.closest("[data-bf]"); if (!karte) return;
   const b = befund(karte.dataset.bf); if (!b) return;
   const img = e.target.closest("img[data-foto]");
@@ -386,7 +461,7 @@ async function exportDaten(s){
   const {akkOffen, uploadOffen, ...rest} = s;
   const daten = {werkzeug:"OAK Schnellbegehung", version:5, ...rest, start:ms(s.startZeit), ende:ms(s.endeZeit),
     befunde:(s.befunde || []).map((b, i) => ({nr:i + 1, s:b.s, text:b.text, fotos:b.fotos || []})),
-    abgehakt:Object.fromEntries(LISTE.map(([k, n, p]) => [n, p.filter((_, i) => (s.abgehakt||{})[k + i])])), standortfoto:(s.fotosStandort||[])[0] || null, fotos, punkte:{}};
+    standortfoto:(s.fotosStandort||[])[0] || null, fotos, punkte:{}};
   const name = ("Schnellbegehung_" + (s.datum||"") + "_" + (s.lf || s.standort || "standort")).replace(/[^\w.-]+/g, "_") + ".json";
   return {name, blob:new Blob([JSON.stringify(daten)], {type:"application/json"})};
 }
