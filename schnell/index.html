@@ -150,7 +150,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-
 <input type="file" accept="image/*" multiple id="galerie" hidden>
 <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
 <script>
-const VERSION = "oak-schnell-v30";
+const VERSION = "oak-schnell-v31";
 const KEY = "oak_schnellbegehung_v29";
 // Nachschlagewerk (Nik 08.12.): je Punkt worauf achten, Prüffrist, Rechtsgrundlage. Bewertet wird über Foto + Text, die Zuordnung macht Claude.
 // Prüffristen laut arbumed-Übersicht „Prüfpflichtige Anlagen und Betriebsmittel“ (Ordner Abaccos Ulm, 04.12.2026).
@@ -246,7 +246,22 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const heute = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
 const jetzt = () => new Date().toTimeString().slice(0,5);
-function speichern(){ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { status("Speichern im Browser fehlgeschlagen – bitte sofort in den Eingang senden."); } }
+function zusammenfuehren(){ /* v31: andere Instanz (zweiter Tab, App + Browser) darf nichts wegschreiben */
+  let g = null; try { g = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  if (!g || !g.st) return;
+  D.weg = Object.assign({}, g.weg || {}, D.weg || {});
+  for (const [id, x] of Object.entries(g.st)) {
+    if (D.weg[id]) continue;
+    const m = D.st[id];
+    if (!m || (x.geaendert || 0) > (m.geaendert || 0)) D.st[id] = x;
+  }
+  for (const id of Object.keys(D.weg)) delete D.st[id];
+}
+function speichern(){ try { const s = D.st[D.aktuell]; if (s) s.geaendert = Date.now(); zusammenfuehren(); localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { status("Speichern im Browser fehlgeschlagen – bitte sofort in den Eingang senden."); } }
+function vonSpeicherNeu(){ const vorher = JSON.stringify(D.st[D.aktuell] || {}); zusammenfuehren(); if (!D.st[D.aktuell]) neu(); if (JSON.stringify(D.st[D.aktuell] || {}) !== vorher && typeof alles === "function") alles(); }
+window.addEventListener("storage", e => { if (e.key === KEY) vonSpeicherNeu(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) vonSpeicherNeu(); });
+window.addEventListener("pageshow", () => vonSpeicherNeu());
 function neu(){ const id = "s" + Date.now(); D.st[id] = {standort:"", lf:"", datum:heute(), startZeit:"", endeZeit:"", play:"", befunde:[], abgehakt:{}, fotosStandort:[], fotosVorjahr:[], fotosAllg:[], vorjahr:"", bem:"", eindruck:"", hilfe:"", sprache:""}; D.aktuell = id; speichern(); return id; }
 if (!D.aktuell || !D.st[D.aktuell]) neu();
 const S = () => D.st[D.aktuell];
@@ -258,6 +273,17 @@ function status(t){ $("status").textContent = t; }
 let IDB = null;
 function idb(){ return IDB || (IDB = new Promise((ok, nein) => { const r = indexedDB.open("oak_schnell_fotos", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); })); }
 async function idbPut(k, v){ const db = await idb(); return new Promise((ok, nein) => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").put(v, k); tx.oncomplete = ok; tx.onerror = () => nein(tx.error); }); }
+async function idbKeys(){ const db = await idb(); return new Promise(ok => { const r = db.transaction("f").objectStore("f").getAllKeys(); r.onsuccess = () => ok(r.result || []); r.onerror = () => ok([]); }); }
+async function fotosRetten(){
+  const benutzt = new Set();
+  for (const x of Object.values(D.st)) { for (const k of [...(x.fotosStandort||[]), ...(x.fotosVorjahr||[]), ...(x.fotosAllg||[])]) benutzt.add(k); for (const b of (x.befunde||[])) for (const k of (b.fotos||[])) benutzt.add(k); }
+  const heute0 = new Date(); heute0.setHours(0,0,0,0);
+  const frei = (await idbKeys()).filter(k => typeof k === "string" && !benutzt.has(k) && Number((k.split("_")[1]) || 0) >= heute0.getTime()).sort();
+  if (!frei.length) { status("Keine verwaisten Fotos von heute gefunden."); return; }
+  const id = "s" + Date.now();
+  D.st[id] = {standort:"WIEDERHERGESTELLT (Standort eintragen)", lf:"", datum:heute(), startZeit:"", endeZeit:"", play:"", befunde: frei.map((k, i) => ({id:"b" + Date.now() + i, s:"f", text:"", fotos:[k]})), abgehakt:{}, fotosStandort:[], fotosVorjahr:[], fotosAllg:[], vorjahr:"", bem:"", eindruck:"", hilfe:"", sprache:""};
+  D.aktuell = id; speichern(); schritt = "befunde"; alles(); status(frei.length + " Fotos wiederhergestellt – Standort eintragen und senden.");
+}
 async function idbGet(k){ const db = await idb(); return new Promise(ok => { const r = db.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
 function verkleinern(file){ return new Promise((ok, nein) => { const i = new Image(); i.onload = () => { const m = 1600, f = Math.min(1, m / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = Math.round(i.width * f); c.height = Math.round(i.height * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", .72)); }; i.onerror = nein; i.src = URL.createObjectURL(file); }); }
 let ZAEHL = 0;
@@ -353,11 +379,12 @@ function listeZeichnen(){
       <div class="hinweis">Ablauf: Foto machen, ok / Mangel / kritisch / Frage wählen, kurz dazuschreiben. „Frage“ = Hinweis oder Frage an Claude, kommt nicht direkt ins Protokoll. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
       ${alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="karte"><b>${esc(x.standort || "(ohne Standort)")}</b> <span class="hinweis">· ${(x.befunde||[]).length} Befunde · ${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</span></div>`).join("") + `<button type="button" class="klein" id="alleSenden">Alle von heute erneut in den Eingang senden</button>` : ""}
       <button type="button" class="klein" id="kamModus" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">${extern ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>
-      <button type="button" class="klein" id="laden" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Gesicherte Begehung (Datei) wieder einlesen</button>`;
+      <button type="button" class="klein" id="laden" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Gesicherte Begehung (Datei) wieder einlesen</button><button type="button" class="klein" id="retten" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Verlorene Fotos von heute wiederherstellen</button>`;
     [["f_standort","standort"],["f_lf","lf"],["f_datum","datum"],["f_start","startZeit"]].forEach(([id, k]) => $(id).oninput = e => { s[k] = e.target.value; speichern(); navZeichnen(); uhr(); });
     if ($("alleSenden")) $("alleSenden").onclick = alleSenden;
     $("kamModus").onclick = () => { try { localStorage.setItem("oak_kamera_extern", extern ? "0" : "1"); } catch(e) {} listeZeichnen(); };
     $("laden").onclick = () => $("ladenDatei").click();
+    $("retten").onclick = fotosRetten;
   }
   else if (schritt === "befunde") {
     const bs = s.befunde || [];
