@@ -9,7 +9,7 @@
 <style>
 /* v29 (Nik 04.12.): Foto + ok/Mangel/kritisch + kurzer Text. Zuordnung zu den Lumiform-Punkten macht Claude.
    Abarbeitungsliste nur zur Orientierung. Start- und Endzeit von Hand. */
-:root{--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2;--lila:#6b5bd2;--lila-h:#efedfb}
+:root{--blau:#2f6690;--blau-h:#e3eef6;--gruen:#2D6A4F;--hell:#e3f1e8;--grund:#f3f6f4;--flaeche:#fff;--linie:#d5ddd8;--text:#1f2a26;--grau:#62706a;--orange:#b86e00;--orange-h:#fff1dc;--rot:#b3261e;--rot-h:#fde4e2;--lila:#6b5bd2;--lila-h:#efedfb}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--grund);color:var(--text);font:15px/1.3 "Segoe UI",system-ui,sans-serif}
 .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
@@ -58,13 +58,15 @@ nav .z{flex:none;margin-left:2px;padding:0 6px;border-radius:9px;background:var(
 .bilder .leer{grid-column:1/-1;aspect-ratio:1;border:1px dashed var(--linie);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grau);text-align:center}
 .bf .rechts{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bf .kopfz{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grau)}
-.stufe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.stufe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .stufe button.an[data-s=f]{background:var(--lila);border-color:var(--lila);color:#fff}
-.bf.s-f{border-left-color:var(--lila);background:var(--lila-h)}
-.stufe button{height:38px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:500 14px inherit;font-family:inherit;cursor:pointer;color:var(--text)}
+.bf.s-f{border-left-color:var(--lila);background:var(--lila-h)} .bf.s-h{border-left-color:var(--blau);background:var(--blau-h)} .bf.s-p{border-left-color:var(--gruen);background:var(--hell)}
+.stufe button{height:38px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);font:500 12px inherit;padding:0 1px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;cursor:pointer;color:var(--text)}
 .stufe button.an[data-s=ok]{background:var(--gruen);border-color:var(--gruen);color:#fff}
 .stufe button.an[data-s=m]{background:var(--orange);border-color:var(--orange);color:#fff}
 .stufe button.an[data-s=k]{background:var(--rot);border-color:var(--rot);color:#fff}
+.stufe button.an[data-s=h]{background:var(--blau);border-color:var(--blau);color:#fff}
+.stufe button.an[data-s=p]{background:var(--gruen);border-color:var(--gruen);color:#fff;outline:2px solid var(--hell)}
 .bf textarea{height:52px}
 .bf .aktion{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
 .bf .aktion button{height:34px;border:1px solid var(--linie);border-radius:8px;background:var(--flaeche);color:var(--grau);font:inherit;font-size:13px;cursor:pointer}
@@ -137,7 +139,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-
   <nav id="nav"></nav>
   <div id="liste"></div>
   <footer>
-    <span id="status">Foto, Stufe (ok / Mangel / kritisch / Frage), kurzer Text.</span>
+    <span id="status">Foto, Stufe (ok / Mangel / Bemerkung / positiv / Frage), kurzer Text.</span>
     <button id="zurueck" type="button">← Zurück</button>
     <button id="weiter" class="haupt" type="button">Weiter →</button>
   </footer>
@@ -150,7 +152,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-
 <input type="file" accept="image/*" multiple id="galerie" hidden>
 <input type="file" accept=".json,application/json" id="ladenDatei" hidden>
 <script>
-const VERSION = "oak-schnell-v31";
+const VERSION = "oak-schnell-v32";
 const KEY = "oak_schnellbegehung_v29";
 // Nachschlagewerk (Nik 08.12.): je Punkt worauf achten, Prüffrist, Rechtsgrundlage. Bewertet wird über Foto + Text, die Zuordnung macht Claude.
 // Prüffristen laut arbumed-Übersicht „Prüfpflichtige Anlagen und Betriebsmittel“ (Ordner Abaccos Ulm, 04.12.2026).
@@ -363,7 +365,7 @@ function befundKarte(b, nr){ const fotos = b.fotos || [];
   return `<div class="bf ${b.s ? "s-" + b.s : "offen"}" data-bf="${b.id}">
     <div class="bilder">${fotos.length ? fotos.slice(0, 4).map(k => `<img data-foto="${esc(k)}" alt="Foto">`).join("") : `<div class="leer">ohne Foto</div>`}</div>
     <div class="rechts"><div class="kopfz"><span>Befund ${nr}${fotos.length > 1 ? " · " + fotos.length + " Fotos" : ""}</span><span>${b.s ? "" : "Bewertung fehlt"}</span></div>
-      <div class="stufe">${[["ok","ok"],["m","Mangel"],["k","kritisch"],["f","Frage"]].map(([k, n]) => `<button type="button" data-s="${k}" class="${b.s === k ? "an" : ""}">${n}</button>`).join("")}</div>
+      <div class="stufe">${[["ok","ok"],["m","Mangel"],["h","Notiz"],["p","positiv"],["f","Frage"]].map(([k, n]) => `<button type="button" data-s="${k}" class="${b.s === k ? "an" : ""}">${n}</button>`).join("")}</div>
       <textarea data-text="${b.id}" placeholder="Was ist gemeint? z. B. Löscher Plakette 05/24, Notausgang zugestellt">${esc(b.text)}</textarea>
       <div class="aktion"><button type="button" data-plus="kamera">+ Foto</button><button type="button" data-plus="galerie">+ Galerie</button><button type="button" class="weg">Löschen</button></div></div></div>`; }
 
@@ -376,7 +378,7 @@ function listeZeichnen(){
     L.innerHTML = `<div class="karte raster3"><label class="feld">Standort<input id="f_standort" value="${esc(s.standort)}" placeholder="z. B. McD Riedlingen"></label><label class="feld">LF-Nr.<input id="f_lf" value="${esc(s.lf)}" placeholder="#1571"></label><label class="feld">Datum<input id="f_datum" type="date" value="${esc(s.datum)}"></label></div>
       <div class="karte raster2">${zeitFeld("f_start", "Startzeit (Pflicht)", s.startZeit)}${wahl("play", "Playland", [["","keins"],["PI","innen"],["PO","außen"],["PIPO","beide"]])}</div>
       <div class="karte" style="display:flex;flex-direction:column;gap:6px">${fotoZeile("fotosStandort", "Standort außen (Pflicht)", true)}${fotoZeile("fotosVorjahr", "Vorjahresprotokoll (nur Abgleich)")}</div>
-      <div class="hinweis">Ablauf: Foto machen, ok / Mangel / kritisch / Frage wählen, kurz dazuschreiben. „Frage“ = Hinweis oder Frage an Claude, kommt nicht direkt ins Protokoll. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
+      <div class="hinweis">Ablauf: Foto machen, ok / Mangel / Bemerkung / positiv / Frage wählen, kurz dazuschreiben. „Notiz“ = Empfehlung für die Bemerkung, „positiv“ = gute Lösung zum Hervorheben, „Frage“ = Frage an Claude. Teilnehmer und Unterschriften trägst du in Lumiform ein.</div>
       ${alt.length ? `<div class="trenner">Heute gespeichert (${alt.length})</div>` + alt.map(([id, x]) => `<div class="karte"><b>${esc(x.standort || "(ohne Standort)")}</b> <span class="hinweis">· ${(x.befunde||[]).length} Befunde · ${x.hochgeladen ? "✓ im Eingang" : "noch nicht im Eingang"}</span></div>`).join("") + `<button type="button" class="klein" id="alleSenden">Alle von heute erneut in den Eingang senden</button>` : ""}
       <button type="button" class="klein" id="kamModus" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">${extern ? "Kamera: Handy-Kamera-App (antippen für Tool-Kamera)" : "Kamera: im Tool (antippen für Handy-Kamera-App, falls schwarz)"}</button>
       <button type="button" class="klein" id="laden" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Gesicherte Begehung (Datei) wieder einlesen</button><button type="button" class="klein" id="retten" style="border-style:dashed;color:var(--grau);border-color:var(--grau)">Verlorene Fotos von heute wiederherstellen</button>`;
@@ -389,7 +391,7 @@ function listeZeichnen(){
   else if (schritt === "befunde") {
     const bs = s.befunde || [];
     L.innerHTML = `<div class="neu"><button type="button" class="haupt" id="neuFoto">+ Foto</button><button type="button" id="neuGalerie">Galerie</button><button type="button" id="neuText">ohne Foto</button></div>`
-      + (bs.length ? bs.map((b, i) => [b, i]).reverse().map(([b, i]) => befundKarte(b, i + 1)).join("") : `<div class="karte hinweis">Noch keine Befunde. Foto aufnehmen, dann ok, Mangel oder kritisch wählen und kurz dazuschreiben, was gemeint ist.</div>`);
+      + (bs.length ? bs.map((b, i) => [b, i]).reverse().map(([b, i]) => befundKarte(b, i + 1)).join("") : `<div class="karte hinweis">Noch keine Befunde. Foto aufnehmen, dann ok, Mangel, Bemerkung, positiv oder Frage wählen und kurz dazuschreiben, was gemeint ist.</div>`);
     $("neuFoto").onclick = () => kameraAuf(ks => befundNeu(ks));
     $("neuGalerie").onclick = () => galerieAuf(ks => ks.forEach(k => befundNeu([k])));
     $("neuText").onclick = () => befundNeu([]);
@@ -400,7 +402,7 @@ function listeZeichnen(){
       `<details class="akk" data-akk="${k}"${(s.akkOffen||{})[k] ? " open" : ""}><summary><span>${esc(n)}</span><span class="zahl">${pkte.length}</span></summary><div class="inhalt">${pkte.map(([t, info]) => `<div class="info"><b title="${esc(t)}">${esc(t)}</b><span title="${esc(info)}">${esc(info)}</span></div>`).join("")}</div></details>`).join("");
   }
   else {
-    L.innerHTML = `<div class="karte raster2">${zeitFeld("f_ende", "Endzeit (Pflicht)", s.endeZeit)}<div class="feld">Befunde<div class="hinweis" style="font-size:14px;padding-top:12px">${(s.befunde||[]).length} erfasst · ${(s.befunde||[]).filter(b => b.s === "m").length} Mangel · ${(s.befunde||[]).filter(b => b.s === "k").length} kritisch · ${(s.befunde||[]).filter(b => b.s === "f").length} Fragen</div></div></div>
+    L.innerHTML = `<div class="karte raster2">${zeitFeld("f_ende", "Endzeit (Pflicht)", s.endeZeit)}<div class="feld">Befunde<div class="hinweis" style="font-size:14px;padding-top:12px">${(s.befunde||[]).length} erfasst · ${(s.befunde||[]).filter(b => b.s === "m").length} Mangel · ${(s.befunde||[]).filter(b => b.s === "h").length} Bemerkung · ${(s.befunde||[]).filter(b => b.s === "p").length} positiv · ${(s.befunde||[]).filter(b => b.s === "f").length} Fragen</div></div></div>
       <div class="karte" style="display:flex;flex-direction:column;gap:8px">${wahl("eindruck", "Gesamteindruck", [["sehr gut","sehr gut"],["gut","gut"],["befriedigend","befriedigend"],["mangelhaft","mangelhaft"]])}${wahl("hilfe", "Mitarbeitende", [["sehr hilfsbereit","sehr hilfsbereit"],["hilfsbereit","hilfsbereit"],["wenig Zeit","wenig Zeit"],["ohne Begleitung","ohne Begleitung"]])}${wahl("sprache", "Verständigung", [["problemlos","problemlos"],["Verständigungsschwierigkeiten","schwierig"]])}</div>
       <div class="raster2"><label class="feld">Vorjahresmängel: was ist noch offen?<textarea id="f_vorjahr" style="height:84px" placeholder="z. B. GBU, Hubwagen, Regale noch offen, Rest behoben">${esc(s.vorjahr)}</textarea></label><label class="feld">Allgemeine Bemerkung<textarea id="f_bem" style="height:84px" placeholder="z. B. Begehung ohne Begleitung, alle mit Gästen beschäftigt">${esc(s.bem)}</textarea></label></div>
       <div class="karte">${fotoZeile("fotosAllg", "Fotos fürs Protokoll (allgemein)")}</div>
