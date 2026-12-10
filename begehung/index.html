@@ -5111,7 +5111,10 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
       reg.addEventListener("updatefound",()=>{
         const neu=reg.installing; if(!neu) return;
         neu.addEventListener("statechange",()=>{
-          if(neu.state==="installed" && navigator.serviceWorker.controller) zeigeUpdateBanner();
+          /* Nur wenn der EIGENE Service Worker ersetzt wird. Beim ersten Öffnen aus der Startseite steuert
+             noch deren Service Worker (/oak-tools/) die Seite – das ist kein Update (Fehlalarm 10.12.2026). */
+          const c=navigator.serviceWorker.controller;
+          if(neu.state==="installed" && c && c.scriptURL===new URL("sw.js",location.href).href) zeigeUpdateBanner();
         });
       });
       /* Beim Start und bei jeder Rueckkehr in den Vordergrund nachsehen - genau dann ist
@@ -5124,7 +5127,7 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
 }
 /* STANDARD Update-Pop-up (10.12.2026): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in
    tools/begehung-sw.js hochzählen. Die App lädt ihre eigene Seite (?t=, no-store) und vergleicht die Version. */
-const APP_VERSION = "2026-12-10.2";
+const APP_VERSION = "2026-12-10.3";
 const APP_NEU = "Start-Knopf oben links: zurück zur Übersicht aller Tools";
 function zeigeUpdateBanner(neuText){
   let f = document.getElementById("updFenster");
