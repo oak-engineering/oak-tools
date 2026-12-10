@@ -24,7 +24,7 @@ button{cursor:pointer}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--border);background:#fff}
 header h1{margin:0;font:600 24px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stand{font-size:12.5px;color:var(--muted);white-space:nowrap}
-.schritte{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 16px 0}
+.schritte{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 16px 0}
 .schritte button{height:30px;border:1px solid var(--border);border-radius:15px;background:#fff;font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .schritte button span{display:none}
 @media(min-width:520px){.schritte button span{display:inline}.schritte button b{display:none}}
@@ -73,18 +73,6 @@ h2 small{font:400 12.5px var(--sans);color:var(--muted)}
 .kacheln .z{height:62px;grid-template-columns:minmax(0,1fr) 36px 50px 36px}
 .kachel.haupt{background:linear-gradient(158deg,#2A6650,#173D2D);border-color:#173D2D}
 .kachel.haupt span{color:var(--pale)}.kachel.haupt b{color:#fff}
-/* Punkte da/teils/fehlt */
-.punkte{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,46px);gap:5px;align-content:start}
-.p{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,42px);gap:4px;align-items:center;padding:0 4px 0 10px;border:1px solid var(--border);border-left:4px solid var(--border);border-radius:8px;background:#fff;min-height:0}
-.p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.p button{height:34px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12.5px;padding:0;color:var(--ink2)}
-.p[data-w=da]{border-left-color:var(--oak)}.p[data-w=teils]{border-left-color:var(--gelb)}.p[data-w=fehlt]{border-left-color:var(--rot)}.p[data-w=nv]{border-left-color:var(--muted)}
-.p button.an[data-v=da]{background:var(--oak);border-color:var(--oak);color:#fff}
-.p button.an[data-v=teils]{background:var(--gelb);border-color:var(--gelb);color:#fff}
-.p button.an[data-v=fehlt]{background:var(--rot);border-color:var(--rot);color:#fff}
-.p button.an[data-v=nv]{background:var(--muted);border-color:var(--muted);color:#fff}
-.legende{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,42px);gap:4px;padding:0 4px 0 10px;font-size:11.5px;color:var(--muted);text-align:center}
-.legende span:first-child{text-align:left}
 /* Notizen */
 textarea{flex:1 1 auto;height:auto;min-height:80px;padding:10px;resize:none;line-height:1.4}
 .fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -96,10 +84,12 @@ textarea{flex:1 1 auto;height:auto;min-height:80px;padding:10px;resize:none;line
 .knopf.sicher{background:var(--rot);border-color:var(--rot);color:#fff}
 .knopf svg{width:17px;height:17px;stroke:currentColor}
 .reihe3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.luecken{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:34px;gap:5px;align-content:start}
-.luecken div{display:block;line-height:32px;height:34px;padding:0 10px;border:1px solid var(--border);border-left:4px solid var(--rot);border-radius:8px;background:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.luecken div.teils{border-left-color:var(--gelb)}
-.luecken p{grid-column:1/-1}
+.uebersicht{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.uebersicht .zeile{display:grid;grid-template-columns:62px minmax(0,1fr) 56px 64px;gap:8px;align-items:center;height:44px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:14px}
+.uebersicht .zeile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uebersicht .zeile b{font-weight:600;text-align:right;color:var(--deep)}
+.uebersicht code{font:600 13px var(--sans);color:var(--deep)}
+.uebersicht .notiz{flex:1 1 auto;min-height:0;overflow:hidden;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:14px;line-height:1.4;color:var(--ink2);white-space:pre-wrap}
 footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:#fff}
 footer button{height:48px;border:1px solid var(--oak);border-radius:10px;background:#fff;color:var(--oak);font-size:16px;font-weight:500}
 footer button.voll{background:var(--oak);color:#fff}
@@ -112,12 +102,10 @@ dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
 /* PC: zweispaltig, wo es Platz gibt */
 @media(min-width:900px){
   .app{max-width:none}
-  .schritte{grid-template-columns:repeat(7,minmax(0,1fr))}
-  .punkte{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,48px)}
-  .legende{display:none}
+  .schritte{grid-template-columns:repeat(5,minmax(0,1fr))}
   #s1 .grid-pc{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
 }
-@media(max-height:700px){.z,.wahl{height:42px}.kachel,.kacheln .z{height:54px}.punkte{grid-auto-rows:minmax(0,40px)}.p button{height:30px}}
+@media(max-height:700px){.z,.wahl{height:42px}.kachel,.kacheln .z{height:54px}}
 </style>
 </head>
 <body>
@@ -127,10 +115,8 @@ dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
     <button data-s="1" title="Betrieb und Ansprechpartner"><b>1</b><span>Betrieb</span></button>
     <button data-s="2" title="Betriebsart (WZ) und Betreuungsgruppe"><b>2</b><span>Branche</span></button>
     <button data-s="3" title="Beschäftigte"><b>3</b><span>Personal</span></button>
-    <button data-s="4" title="Organisation des Arbeitsschutzes"><b>4</b><span>Orga</span></button>
-    <button data-s="5" title="Prüfungen und Anlagen"><b>5</b><span>Prüfung</span></button>
-    <button data-s="6" title="Notizen und Fotos"><b>6</b><span>Notiz</span></button>
-    <button data-s="7" title="Ergebnis und Senden"><b>7</b><span>Ergebnis</span></button>
+            <button data-s="4" title="Notizen und Fotos"><b>4</b><span>Notiz</span></button>
+    <button data-s="5" title="Ergebnis und Senden"><b>5</b><span>Ergebnis</span></button>
   </nav>
   <main>
     <!-- 1 Betrieb -->
@@ -174,30 +160,16 @@ dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
       <p class="hinweis" id="pHinweis"></p>
     </section>
 
-    <!-- 4 Organisation -->
+    <!-- 4 Notizen -->
     <section id="s4">
-      <h2>Organisation <small id="orgZahl"></small></h2>
-      <div class="legende"><span></span><span>da</span><span>teils</span><span>fehlt</span><span>entf.</span></div>
-      <div class="punkte" data-gruppe="org"></div>
-    </section>
-
-    <!-- 5 Prüfungen -->
-    <section id="s5">
-      <h2>Prüfungen &amp; Anlagen <small id="prZahl"></small></h2>
-      <div class="legende"><span></span><span>da</span><span>teils</span><span>fehlt</span><span>entf.</span></div>
-      <div class="punkte" data-gruppe="pruef"></div>
-    </section>
-
-    <!-- 6 Notizen -->
-    <section id="s6">
       <h2>Notizen <small>Fotos höchstens 4</small></h2>
-      <textarea id="notiz" placeholder="Was ist dem Betrieb wichtig? Probleme, Fristen, Behördenkontakt, Wünsche zur Betreuung …"></textarea>
+      <textarea id="notiz" placeholder="Notizen fürs Angebot: Wünsche zur Betreuung, gewünschte Zusatzleistungen, Termine, Besonderheiten …"></textarea>
       <div class="fotos" id="fotos"></div>
       <label class="knopf"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M2 5h2.5l1.2-1.8h4.6L11.5 5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg>Foto aufnehmen<input id="kamera" type="file" accept="image/*" capture="environment" hidden></label>
     </section>
 
-    <!-- 7 Ergebnis -->
-    <section id="s7">
+    <!-- 5 Ergebnis -->
+    <section id="s5">
       <h2>Ergebnis <small id="eFirma"></small></h2>
       <div class="kacheln">
         <div class="kachel"><span>Beschäftigte</span><b id="eMa">–</b></div>
@@ -208,7 +180,7 @@ dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
         <div class="z" style="grid-column:1/3"><b>Sifa-Anteil<small>mind. 20 %</small></b><button type="button" id="aMinus">−</button><input id="anteil" inputmode="numeric" value="75"><button type="button" id="aPlus">+</button></div>
         <div class="kachel haupt"><span>Sifa pro Jahr</span><b id="eSifa">–</b></div>
       </div>
-      <div class="luecken" id="luecken"></div>
+      <div class="uebersicht" id="uebersicht"></div>
       <div class="reihe3">
         <button type="button" class="knopf" id="neu">Neu</button>
         <button type="button" class="knopf" id="sichern">Datei</button>
@@ -241,35 +213,6 @@ const ARTEN = [
   ["mini","Minijob / Aushilfe","zählt 0,5",.5],
   ["azubi","Auszubildende","zählen 1",1]
 ];
-// Kernpunkte: [id, Kurztitel, Tooltip mit Rechtsgrundlage]
-const ORG = [
-  ["gbu","Gefährdungsbeurteilung","Gefährdungsbeurteilung je Tätigkeit dokumentiert · §§ 5, 6 ArbSchG"],
-  ["unterw","Unterweisungen","Unterweisung mindestens jährlich, dokumentiert · § 12 ArbSchG, § 4 DGUV V1"],
-  ["pflicht","Pflichtenübertragung","Schriftliche Pflichtenübertragung an Führungskräfte · § 13 ArbSchG, § 13 DGUV V1"],
-  ["arzt","Betriebsarzt bestellt","Betriebsärztliche Betreuung · § 2 ASiG, DGUV V2"],
-  ["vorsorge","Arbeitsmed. Vorsorge","Pflicht-/Angebotsvorsorge veranlasst · ArbMedVV"],
-  ["ersthelfer","Ersthelfer","Ersthelfer ausgebildet (ab 2 Anwesenden, 10 %) · § 26 DGUV V1"],
-  ["brandschutz","Brandschutzhelfer","Brandschutzhelfer 5 % · ASR A2.2"],
-  ["sibe","Sicherheitsbeauftragte","Ab mehr als 20 Beschäftigten · § 22 SGB VII, § 20 DGUV V1"],
-  ["asa","Arbeitsschutzausschuss","Ab mehr als 20 Beschäftigten, vierteljährlich · § 11 ASiG"],
-  ["gefstoff","Gefahrstoffe / BA","Gefahrstoffverzeichnis und Betriebsanweisungen (Reiniger, Entkalker) · §§ 6, 14 GefStoffV"],
-  ["notfall","Flucht- und Notfallplan","Flucht- und Rettungsplan, Alarmplan, Erste-Hilfe-Material · ASR A2.3, ASR A4.3"],
-  ["mutter","Mutterschutz / Jugend","Anlassunabhängige GBU Mutterschutz, Jugendliche unter 18 · § 10 MuSchG, § 28a JArbSchG"]
-];
-const PRUEF = [
-  ["elektro","Elektroprüfung","Ortsveränderliche und ortsfeste Betriebsmittel · DGUV V3, § 14 BetrSichV"],
-  ["loescher","Feuerlöscher","Prüfung alle 2 Jahre durch Sachkundige · ASR A2.2"],
-  ["schank","Schankanlage / CO2","Getränkeschankanlage, CO2-Warnanlage in Räumen mit Gasflaschen · BetrSichV, DGUV R 110-007"],
-  ["gas","Gasanlage / Herde","Gasgeräte und Leitungen, Flammüberwachung · DVGW, DGUV R 110-001"],
-  ["lueftung","Dunstabzug / Lüftung","Reinigung Fettfilter und Abluftkanal (Brandschutz) · DGUV R 110-001, VDI 2052"],
-  ["kuehl","Kühl- und Tiefkühlräume","Notöffnung von innen, Notruf, Beleuchtung · DGUV R 110-001"],
-  ["aufzug","Aufzug / Speiseaufzug","Prüfung durch ZÜS bzw. befähigte Person · BetrSichV Anhang 2 Abschnitt 2"],
-  ["leitern","Leitern und Tritte","Regelmäßige Sichtprüfung, Prüfnachweis · § 14 BetrSichV, TRBS 2121-2"],
-  ["kueche","Küchenmaschinen","Aufschnittmaschine, Fleischwolf, Spülmaschine: Prüfung, Schutzeinrichtungen · § 14 BetrSichV"],
-  ["tueren","Kraftbetätigte Türen / Tore","Jährliche Prüfung durch Sachkundige · ASR A1.7"],
-  ["sibel","Sicherheitsbeleuchtung / BMA","Sicherheitsbeleuchtung, Brandmeldeanlage, RWA · ASR A3.4/7, Landesbauordnung"],
-  ["boden","Fußböden / Rutschgefahr","Rutschhemmung Küche (R12), Reinigung, Schuhe · ASR A1.5/1,2"]
-];
 const KEY = "oak_istaufnahme_v1", SKEY = "oak_istaufnahme_session";
 const P = {url:"https://ayieotppxrjrzdpeofkx.supabase.co", anon:"sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket:"kundendokumente", ordner:"_eingang/festhalten"};
 const $ = i => document.getElementById(i);
@@ -279,7 +222,7 @@ const zahl = (n, d = 0) => Number(n || 0).toLocaleString("de-DE", {maximumFracti
 function leer(){
   return {id: neueId(), datum: new Date().toISOString(), seite: 1, firma:"", ort:"", anrede:"Herr", name:"", funktion:"", tel:"", mail:"", bisher:"", arzt:"", bg:"",
     bereiche: [neuerBereich("56.1")],
-    org:{}, pruef:{}, notiz:"", fotos:0, anteil:75, gesendet:null};
+    notiz:"", fotos:0, anteil:75, gesendet:null};
 }
 function neueId(){ const z = new Date(), p = n => String(n).padStart(2,"0"); return `${z.getFullYear()}-${p(z.getMonth()+1)}-${p(z.getDate())}_${p(z.getHours())}${p(z.getMinutes())}_${Math.random().toString(36).slice(2,6)}`; }
 function neuerBereich(wz){ return {wz: wz || null, ma: {vz:0, tz30:0, tz20:0, mini:0, azubi:0}}; }
@@ -414,53 +357,20 @@ function rechnenZeigen(){
     : "Köpfe × Gruppe (" + r.teile.map(t => zahl(t.koepfe) + " × " + zahl(t.faktor, 1)).join(" + ") + ") · Teilzeit nur für die Schwellen 20/50.";
 }
 
-// ---------- Schritt 4/5: Punkte ----------
-function punkteZeigen(gruppe, liste){
-  const box = document.querySelector(`.punkte[data-gruppe="${gruppe}"]`);
-  box.innerHTML = liste.map(([id, t, tip]) => { const w = S[gruppe][id] || ""; return `<div class="p" data-id="${id}" data-w="${w}" title="${esc(tip)}"><span>${esc(t)}</span>`
-    + [["da","da"],["teils","teils"],["fehlt","fehlt"],["nv","–"]].map(([v, l]) => `<button type="button" data-v="${v}" class="${w === v ? "an" : ""}" aria-label="${esc(t)}: ${v === "nv" ? "entfällt" : v}">${l}</button>`).join("") + `</div>`; }).join("");
-  zaehlPunkte();
-}
-document.querySelectorAll(".punkte").forEach(box => box.addEventListener("click", e => {
-  const b = e.target.closest("button[data-v]"); if (!b) return;
-  const p = b.closest(".p"), g = box.dataset.gruppe, id = p.dataset.id;
-  S[g][id] = S[g][id] === b.dataset.v ? "" : b.dataset.v;
-  p.dataset.w = S[g][id]; p.querySelectorAll("button").forEach(x => x.classList.toggle("an", x.dataset.v === S[g][id]));
-  geaendert(); zaehlPunkte();
-}));
-function zaehlPunkte(){
-  const z = (g, l) => l.filter(([id]) => S[g][id]).length + " von " + l.length;
-  $("orgZahl").textContent = z("org", ORG); $("prZahl").textContent = z("pruef", PRUEF);
-}
-
-// ---------- Schritt 6: Notiz ----------
+// ---------- Schritt 4: Notiz ----------
 $("notiz").addEventListener("input", () => { S.notiz = $("notiz").value; geaendert(); });
 
-// ---------- Schritt 7: Ergebnis ----------
-function luecken(){
-  const l = [];
-  [["org", ORG], ["pruef", PRUEF]].forEach(([g, liste]) => liste.forEach(([id, t, tip]) => { const w = S[g][id]; if (w === "fehlt" || w === "teils") l.push({bereich: g, id, titel: t, stand: w, grundlage: tip.split(" · ").pop()}); }));
-  return l.sort((a, b) => (a.stand === "fehlt" ? 0 : 1) - (b.stand === "fehlt" ? 0 : 1));
-}
+// ---------- Schritt 5: Ergebnis ----------
 function ergebnisZeigen(){
-  const r = rechne(), l = luecken();
+  const r = rechne();
   $("eFirma").textContent = S.firma || "";
   $("eMa").textContent = r.koepfe ? zahl(r.koepfe) + " (" + zahl(r.gew, 1) + ")" : "–";
   $("eModell").textContent = !r.koepfe ? "–" : r.anl1 ? "Anlage 1" : "Anlage 2";
   $("eGb").textContent = r.koepfe && !r.anl1 ? zahl(r.gb, 1) + " h" : "–";
   $("eSifa").textContent = r.sifa != null && r.koepfe ? zahl(r.sifa, 1) + " h" : "–";
   $("anteil").value = r.anteil;
-  const offen = [["org", ORG], ["pruef", PRUEF]].reduce((a, [g, li]) => a + li.filter(([id]) => !S[g][id]).length, 0);
-  $("luecken").innerHTML = l.length ? l.map(x => `<div class="${x.stand}" title="${esc(x.titel + " · " + x.grundlage)}">${esc(x.titel)}</div>`).join("")
-    + (offen ? `<p class="hinweis">${offen} Punkte nicht erfasst.</p>` : "")
-    : `<p class="hinweis">${offen ? offen + " Punkte nicht erfasst, keine Lücken markiert." : "Keine Lücken markiert."}</p>`;
-  // Lücken auf die verfügbare Höhe begrenzen (kein Scrollen): überzählige ausblenden + Zähler
-  requestAnimationFrame(() => {
-    const box = $("luecken"), kids = [...box.querySelectorAll("div")]; kids.forEach(k => k.hidden = false);
-    let versteckt = 0;
-    while (box.scrollHeight > box.clientHeight + 1 && kids.length) { const k = kids.pop(); k.hidden = true; versteckt++; }
-    if (versteckt) { const p = box.querySelector("p") || box.appendChild(document.createElement("p")); p.className = "hinweis"; p.textContent = "+ " + versteckt + " weitere Lücken (in der Datei vollständig)"; }
-  });
+  $("uebersicht").innerHTML = r.teile.map(t => `<div class="zeile" title="${esc(t.wz + " " + t.text)}"><code>${esc(t.wz || "–")}</code><span>${esc(t.text)}</span><b>${esc(zahl(t.koepfe))} P.</b><b>${t.faktor ? zahl(t.stunden, 1) + " h" : "–"}</b></div>`).join("")
+    + `<div class="notiz">${S.notiz.trim() ? esc(S.notiz.trim()) : '<span class="hinweis">Keine Notiz</span>'}</div>`;
   $("senden").textContent = S.gesendet ? "Gesendet" : "Senden";
 }
 function anteil(d){ S.anteil = Math.min(80, Math.max(20, (Number(S.anteil) || 75) + d)); geaendert(); ergebnisZeigen(); }
@@ -470,7 +380,6 @@ $("anteil").addEventListener("change", () => { S.anteil = Math.min(80, Math.max(
 // Datensatz für eingang/ und Angebots-Tool
 function datensatz(){
   const r = rechne(), wH = wzVon(S.bereiche[0].wz);
-  const ordnen = (g, liste) => liste.map(([id, t, tip]) => ({id, titel: t, stand: S[g][id] || "offen", grundlage: tip.split(" · ").pop()}));
   return {
     art: "oak-istaufnahme", version: 1, id: S.id, datum: S.datum,
     betrieb: {firma: S.firma, ort: S.ort, berufsgenossenschaft: S.bg, bisherige_sifa: S.bisher, betriebsarzt: S.arzt},
@@ -478,7 +387,7 @@ function datensatz(){
     beschaeftigte: {bereiche: S.bereiche.map(b => Object.assign({wz: b.wz}, b.ma)), koepfe: r.koepfe, gewichtet: r.gew},
     betreuung: {modell: r.anl1 ? "Anlage 1" : "Anlage 2", bereiche: r.teile, grundbetreuung_h: r.anl1 ? null : r.gb, sifa_anteil: r.anteil, sifa_h: r.sifa,
       hinweis: "Grundbetreuung = Köpfe × Gruppe; Teilzeit-Gewichtung nur für die Schwellen 20/50 (§ 2 Abs. 5 DGUV V2). Betriebsspezifischer Teil im Angebots-Tool."},
-    organisation: ordnen("org", ORG), pruefungen: ordnen("pruef", PRUEF), luecken: luecken(), notiz: S.notiz, fotos: fotoListe.length,
+    notiz: S.notiz, fotos: fotoListe.length,
     // Für tools/OAK_Angebot.html → „Angebote“ → „Ist-Aufnahme laden“
     angebot: {wz: S.bereiche[0].wz, felder: {ma: String(r.koepfe || 1), "r:grp": String(wH ? GRP[wH[2]] : 1.5), anteil: String(r.anteil),
       kFirma: S.firma, kAnrede: S.anrede, kName: S.name, kFunktion: S.funktion, kMail: S.mail, kTel: S.tel, kBG: S.bg, kBisher: S.bisher,
@@ -486,17 +395,15 @@ function datensatz(){
   };
 }
 function notizText(r){
-  const l = luecken();
   return [S.notiz.trim(), r.teile.length > 1 ? "Bereiche: " + r.teile.map(t => t.text + " (Gr. " + t.gruppe + ", " + t.koepfe + " Köpfe)").join(", ") : "",
-    S.arzt ? "Betriebsarzt: " + S.arzt : "", l.length ? "Lücken Ist-Aufnahme: " + l.map(x => x.titel + (x.stand === "teils" ? " (teils)" : "")).join(", ") : ""].filter(Boolean).join("\n\n");
+    S.arzt ? "Betriebsarzt: " + S.arzt : ""].filter(Boolean).join("\n\n");
 }
 function markdown(d){
   const t = x => x == null || x === "" ? "–" : x, b = d.betreuung, z = (m) => m ? ARTEN.map(([k, l]) => `${l}: ${m[k] || 0}`).join(" · ") : "";
-  const tab = (titel, l) => `## ${titel}\n\n| Punkt | Stand | Grundlage |\n|---|---|---|\n` + l.map(x => `| ${x.titel} | ${({da:"da",teils:"teilweise",fehlt:"fehlt",nv:"entfällt",offen:"nicht erfasst"})[x.stand]} | ${x.grundlage} |`).join("\n") + "\n";
   return `# Ist-Aufnahme ${t(d.betrieb.firma)}\n\n- Datum: ${new Date(d.datum).toLocaleDateString("de-DE")}\n- Standort: ${t(d.betrieb.ort)}\n- Ansprechpartner: ${[d.kontakt.anrede, d.kontakt.name].filter(Boolean).join(" ") || "–"}${d.kontakt.funktion ? ", " + d.kontakt.funktion : ""} · ${[d.kontakt.tel, d.kontakt.mail].filter(Boolean).join(" · ") || "–"}\n- Berufsgenossenschaft: ${t(d.betrieb.berufsgenossenschaft)} · bisherige Sifa: ${t(d.betrieb.bisherige_sifa)} · Betriebsarzt: ${t(d.betrieb.betriebsarzt)}\n\n`
     + `## Betreuungsumfang (DGUV V2)\n\n| Bereich | WZ | Gruppe | Köpfe | h/Jahr |\n|---|---|---|---|---|\n` + b.bereiche.map(x => `| ${x.text} | ${x.wz} | ${x.gruppe} | ${x.koepfe} | ${zahl(x.stunden, 1)} |`).join("\n")
     + `\n\n- Beschäftigte: ${d.beschaeftigte.koepfe} Köpfe, gewichtet ${zahl(d.beschaeftigte.gewichtet, 2)} → ${b.modell}\n${d.beschaeftigte.bereiche.map((m, i) => "- Bereich " + (i + 1) + " (" + (m.wz || "–") + "): " + z(m)).join("\n")}\n- Grundbetreuung: ${b.grundbetreuung_h == null ? "Anlage 1 (keine festen Einsatzzeiten)" : zahl(b.grundbetreuung_h, 1) + " h/Jahr, davon Sifa " + b.sifa_anteil + " % = " + zahl(b.sifa_h, 1) + " h/Jahr"}\n- ${b.hinweis}\n\n`
-    + tab("Organisation", d.organisation) + "\n" + tab("Prüfungen und Anlagen", d.pruefungen) + `\n## Notizen\n\n${t(d.notiz)}\n\n_Fotos: ${d.fotos}_\n`;
+    + `## Notizen\n\n${t(d.notiz)}\n\n_Fotos: ${d.fotos}_\n`;
 }
 function dateiname(){ const f = (S.firma || "Betrieb").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); return `IstAufnahme_${S.id}_${f}`; }
 $("sichern").onclick = () => {
@@ -533,7 +440,7 @@ async function senden(){
     S.gesendet = new Date().toISOString(); sichernLokal();
   } catch(e) {
     $("stand").textContent = navigator.onLine === false ? "Kein Netz, Daten bleiben im Gerät" : "Senden fehlgeschlagen, Daten bleiben im Gerät";
-  } finally { sendet = false; zeigeStand(); if (seite === 7) ergebnisZeigen(); }
+  } finally { sendet = false; zeigeStand(); if (seite === 5) ergebnisZeigen(); }
 }
 $("senden").onclick = senden;
 $("lAbbr").onclick = () => $("login").close();
@@ -559,22 +466,22 @@ $("neu").onclick = async () => {
 // ---------- Navigation ----------
 let seite = 1;
 function zeige(n){
-  seite = Math.min(7, Math.max(1, n)); S.seite = seite; sichernLokal();
+  seite = Math.min(5, Math.max(1, n)); S.seite = seite; sichernLokal();
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("an", s.id === "s" + seite));
   document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("an", +b.dataset.s === seite));
-  $("zurueck").disabled = seite === 1; $("weiter").textContent = seite === 7 ? "Senden" : "Weiter";
+  $("zurueck").disabled = seite === 1; $("weiter").textContent = seite === 5 ? "Senden" : "Weiter";
   if (seite === 2) { bereicheZeigen(); wzListe(); }
   if (seite === 3) zaehlerZeigen();
-  if (seite === 7) ergebnisZeigen();
+  if (seite === 5) ergebnisZeigen();
   fertigMarken();
 }
 function fertigMarken(){
-  const r = rechne(), f = {1: !!S.firma, 2: S.bereiche.every(b => b.wz), 3: r.koepfe > 0, 4: ORG.every(([i]) => S.org[i]), 5: PRUEF.every(([i]) => S.pruef[i]), 6: !!(S.notiz || fotoListe.length), 7: !!S.gesendet};
+  const r = rechne(), f = {1: !!S.firma, 2: S.bereiche.every(b => b.wz), 3: r.koepfe > 0, 4: !!(S.notiz || fotoListe.length), 5: !!S.gesendet};
   document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("fertig", f[b.dataset.s]));
 }
 $("schritte").onclick = e => { const b = e.target.closest("button"); if (b) zeige(+b.dataset.s); };
 $("zurueck").onclick = () => zeige(seite - 1);
-$("weiter").onclick = () => seite === 7 ? senden() : zeige(seite + 1);
+$("weiter").onclick = () => seite === 5 ? senden() : zeige(seite + 1);
 function zeigeStand(){
   $("stand").textContent = S.gesendet ? "Gesendet " + new Date(S.gesendet).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) : "Im Gerät gespeichert";
   fertigMarken();
@@ -582,9 +489,9 @@ function zeigeStand(){
 function alles(){
   FELDER.forEach(id => $(id).value = S[id] || ""); $("notiz").value = S.notiz || "";
   $("datum").textContent = new Date(S.datum).toLocaleDateString("de-DE");
-  bgZeigen(); titel(); punkteZeigen("org", ORG); punkteZeigen("pruef", PRUEF); fotosLaden(); zeigeStand();
+  bgZeigen(); titel(); fotosLaden(); zeigeStand();
 }
-alles(); zeige(S.seite || 1);
+alles(); zeige(Math.min(S.seite || 1, 5));
 history.replaceState({ist: "basis"}, "");
 history.pushState({ist: "anker"}, "");
 addEventListener("popstate", () => {
@@ -593,7 +500,7 @@ addEventListener("popstate", () => {
   if (seite > 1) { zeige(seite - 1); history.pushState({ist: "anker"}, ""); return; }
   history.back();   // Schritt 1: App verlassen
 });
-addEventListener("online", () => { if (!S.gesendet && sitzung() && seite === 7) zeigeStand(); });
+addEventListener("online", () => { if (!S.gesendet && sitzung() && seite === 5) zeigeStand(); });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 </script>
