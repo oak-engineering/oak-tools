@@ -479,9 +479,13 @@ function fertigMarken(){
   const r = rechne(), f = {1: !!S.firma, 2: S.bereiche.every(b => b.wz), 3: r.koepfe > 0, 4: !!(S.notiz || fotoListe.length), 5: !!S.gesendet};
   document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("fertig", f[b.dataset.s]));
 }
-$("schritte").onclick = e => { const b = e.target.closest("button"); if (b) zeige(+b.dataset.s); };
-$("zurueck").onclick = () => zeige(seite - 1);
-$("weiter").onclick = () => seite === 5 ? senden() : zeige(seite + 1);
+// Zurück-Geste des Handys: Chrome überspringt Verlaufseinträge, die ohne Antippen entstanden sind.
+// Darum legt jedes Antippen eines Schritts einen Eintrag an; jede Zurück-Geste heißt „ein Schritt zurück“,
+// auf Schritt 1 bleibt die App stehen, solange Einträge da sind (nie die App verlassen, kein schwarzer Bildschirm).
+function eintrag(){ history.pushState({ist: 1}, ""); }
+$("schritte").onclick = e => { const b = e.target.closest("button"); if (b) { eintrag(); zeige(+b.dataset.s); } };
+$("zurueck").onclick = () => { eintrag(); zeige(seite - 1); };
+$("weiter").onclick = () => { if (seite === 5) senden(); else { eintrag(); zeige(seite + 1); } };
 function zeigeStand(){
   $("stand").textContent = S.gesendet ? "Gesendet " + new Date(S.gesendet).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) : "Im Gerät gespeichert";
   fertigMarken();
@@ -492,13 +496,13 @@ function alles(){
   bgZeigen(); titel(); fotosLaden(); zeigeStand();
 }
 alles(); zeige(Math.min(S.seite || 1, 5));
-history.replaceState({ist: "basis"}, "");
-history.pushState({ist: "anker"}, "");
+// Puffer: die ersten Berührungen (mit Nutzeraktion, daher nicht übersprungen) legen zwei Einträge an
+let puffer = 0;
+document.addEventListener("pointerdown", () => { if (puffer < 2) { puffer++; eintrag(); } }, true);
 addEventListener("popstate", () => {
   const dlg = $("login");
-  if (dlg.open) { dlg.close(); history.pushState({ist: "anker"}, ""); return; }
-  if (seite > 1) { zeige(seite - 1); history.pushState({ist: "anker"}, ""); return; }
-  history.back();   // Schritt 1: App verlassen
+  if (dlg.open) { dlg.close(); return; }
+  zeige(Math.max(1, seite - 1));
 });
 addEventListener("online", () => { if (!S.gesendet && sitzung() && seite === 5) zeigeStand(); });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
