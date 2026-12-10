@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ist-Aufnahme</title>
+<meta name="theme-color" content="#2D6A4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* OAK Ist-Aufnahme (10.12.2026): Ist-Stand für den Betreuungsumfang im Erstgespräch erfassen.
+   App-Hülle: feste Fußleiste, eine Aufgabe je Bildschirm, kein Scrollen. Daten bleiben im Gerät,
+   Senden legt JSON + Zusammenfassung + Fotos in _eingang/festhalten/ (tools/festhalten_holen.py -> eingang/).
+   Rechenkern wie tools/angebot_vorlage.html (DGUV V2), WZ-Liste aus tools/angebot_wz.json.
+   Bei Änderungen CACHE in tools/istaufnahme-sw.js hochzählen, dann tools/deploy_begehung.ps1. */
+:root{--oak:#2D6A4F;--deep:#1B4332;--mid:#40916C;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#6B7C70;--paper:#FDFCFA;
+  --gelb:#8A6100;--gelb-h:#FFF1C9;--rot:#A4161A;--rot-h:#FBE3E1;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.3 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--border);background:#fff}
+header h1{margin:0;font:600 24px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stand{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.schritte{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 16px 0}
+.schritte button{height:30px;border:1px solid var(--border);border-radius:15px;background:#fff;font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.schritte button span{display:none}
+@media(min-width:520px){.schritte button span{display:inline}.schritte button b{display:none}}
+.schritte button.an{background:var(--oak);border-color:var(--oak);color:#fff}
+.schritte button.fertig:not(.an){background:var(--ghost);border-color:var(--mid);color:var(--deep)}
+main{min-height:0;padding:10px 16px;overflow:hidden}
+section{display:none;height:100%;min-height:0;flex-direction:column;gap:10px}
+section.an{display:flex}
+h2{margin:0;font:600 22px var(--serif);color:var(--deep);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font:400 12.5px var(--sans);color:var(--muted)}
+.feld{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;color:var(--muted)}
+.feld input,.feld select,textarea{height:42px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink);font-size:15px;min-width:0;width:100%}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chips button,.pills button{height:38px;border:1px solid var(--border);border-radius:19px;background:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.chips button.an,.pills button.an{background:var(--oak);border-color:var(--oak);color:#fff}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hinweis{font-size:12.5px;color:var(--muted);margin:0}
+/* Betriebsart */
+.wahl{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;height:48px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--ghost)}
+.wahl.leer{background:#fff;border-style:dashed;color:var(--muted)}
+.wahl.aktiv{border-color:var(--oak);box-shadow:0 0 0 1px var(--oak)}
+.wahl code,.wz code{font:600 13px var(--sans);color:var(--deep)}
+.wahl span,.wz span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.wahl i,.wz i{font-style:normal;font-size:12px;font-weight:600;text-align:center;border-radius:9px;padding:2px 0;background:var(--pale);color:var(--deep)}
+.g1{background:#F6E3D3!important;color:#7A3E10!important}.g2{background:#FFF1C9!important;color:#6B5200!important}
+.wzliste{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.wz{flex:none;display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;height:44px;border:0;border-bottom:1px solid var(--border);background:#fff;text-align:left;padding:0 10px}
+.wz.an{background:var(--pale)}
+/* Zähler */
+.zaehler{display:flex;flex-direction:column;gap:6px}
+.z{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px 44px;gap:6px;align-items:center;height:48px;padding:0 4px 0 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.z b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z button{height:40px;border:1px solid var(--oak);border-radius:8px;background:#fff;color:var(--oak);font-size:20px;line-height:1}
+.z input{height:40px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:18px;font-weight:600;width:100%;min-width:0}
+.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kachel{display:flex;flex-direction:column;justify-content:center;gap:2px;height:62px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:#fff;min-width:0}
+.kachel span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kachel b{font-size:19px;font-weight:600;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kacheln .z{height:62px;grid-template-columns:minmax(0,1fr) 36px 50px 36px}
+.kachel.haupt{background:linear-gradient(158deg,#2A6650,#173D2D);border-color:#173D2D}
+.kachel.haupt span{color:var(--pale)}.kachel.haupt b{color:#fff}
+/* Punkte da/teils/fehlt */
+.punkte{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,46px);gap:5px;align-content:start}
+.p{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,42px);gap:4px;align-items:center;padding:0 4px 0 10px;border:1px solid var(--border);border-left:4px solid var(--border);border-radius:8px;background:#fff;min-height:0}
+.p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.p button{height:34px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12.5px;padding:0;color:var(--ink2)}
+.p[data-w=da]{border-left-color:var(--oak)}.p[data-w=teils]{border-left-color:var(--gelb)}.p[data-w=fehlt]{border-left-color:var(--rot)}.p[data-w=nv]{border-left-color:var(--muted)}
+.p button.an[data-v=da]{background:var(--oak);border-color:var(--oak);color:#fff}
+.p button.an[data-v=teils]{background:var(--gelb);border-color:var(--gelb);color:#fff}
+.p button.an[data-v=fehlt]{background:var(--rot);border-color:var(--rot);color:#fff}
+.p button.an[data-v=nv]{background:var(--muted);border-color:var(--muted);color:#fff}
+.legende{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,42px);gap:4px;padding:0 4px 0 10px;font-size:11.5px;color:var(--muted);text-align:center}
+.legende span:first-child{text-align:left}
+/* Notizen */
+textarea{flex:1 1 auto;height:auto;min-height:80px;padding:10px;resize:none;line-height:1.4}
+.fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.foto{position:relative;aspect-ratio:1;border:1px dashed var(--border);border-radius:8px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto button{position:absolute;top:3px;right:3px;width:26px;height:26px;border:0;border-radius:13px;background:rgba(17,26,20,.7);color:#fff;font-size:15px;line-height:1}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 14px;border:1px solid var(--oak);border-radius:9px;background:#fff;color:var(--oak);font-weight:500;white-space:nowrap}
+.knopf.voll{background:var(--oak);color:#fff}
+.knopf.sicher{background:var(--rot);border-color:var(--rot);color:#fff}
+.knopf svg{width:17px;height:17px;stroke:currentColor}
+.reihe3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.luecken{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:34px;gap:5px;align-content:start}
+.luecken div{display:block;line-height:32px;height:34px;padding:0 10px;border:1px solid var(--border);border-left:4px solid var(--rot);border-radius:8px;background:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.luecken div.teils{border-left-color:var(--gelb)}
+.luecken p{grid-column:1/-1}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:#fff}
+footer button{height:48px;border:1px solid var(--oak);border-radius:10px;background:#fff;color:var(--oak);font-size:16px;font-weight:500}
+footer button.voll{background:var(--oak);color:#fff}
+footer button:disabled{opacity:.4}
+dialog{border:0;border-radius:12px;padding:18px;width:min(360px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(17,26,20,.45)}
+dialog form{display:flex;flex-direction:column;gap:10px}
+dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
+#lFehler{color:var(--rot);font-size:13px;min-height:16px}
+/* PC: zweispaltig, wo es Platz gibt */
+@media(min-width:900px){
+  .app{max-width:none}
+  .schritte{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .punkte{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,48px)}
+  .legende{display:none}
+  #s1 .grid-pc{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+}
+@media(max-height:700px){.z,.wahl{height:42px}.kachel,.kacheln .z{height:54px}.punkte{grid-auto-rows:minmax(0,40px)}.p button{height:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1 id="titel">Ist-Aufnahme</h1><span id="stand">Bereit</span></header>
+  <nav class="schritte" id="schritte">
+    <button data-s="1" title="Betrieb und Ansprechpartner"><b>1</b><span>Betrieb</span></button>
+    <button data-s="2" title="Betriebsart (WZ) und Betreuungsgruppe"><b>2</b><span>Branche</span></button>
+    <button data-s="3" title="Beschäftigte"><b>3</b><span>Personal</span></button>
+    <button data-s="4" title="Organisation des Arbeitsschutzes"><b>4</b><span>Orga</span></button>
+    <button data-s="5" title="Prüfungen und Anlagen"><b>5</b><span>Prüfung</span></button>
+    <button data-s="6" title="Notizen und Fotos"><b>6</b><span>Notiz</span></button>
+    <button data-s="7" title="Ergebnis und Senden"><b>7</b><span>Ergebnis</span></button>
+  </nav>
+  <main>
+    <!-- 1 Betrieb -->
+    <section id="s1">
+      <h2>Betrieb <small id="datum"></small></h2>
+      <div class="grid-pc">
+        <label class="feld">Firma<input id="firma" autocomplete="off" placeholder="Name des Betriebs"></label>
+        <label class="feld">Standort<input id="ort" autocomplete="off" placeholder="Straße, Ort"></label>
+        <div class="r2"><label class="feld">Anrede<select id="anrede"><option>Herr</option><option>Frau</option><option value="">ohne</option></select></label>
+          <label class="feld">Ansprechpartner<input id="name" autocomplete="off" placeholder="Vor- und Nachname"></label></div>
+        <label class="feld">Funktion<input id="funktion" autocomplete="off" placeholder="z. B. Betriebsleitung"></label>
+        <div class="r2"><label class="feld">Telefon<input id="tel" type="tel" autocomplete="off"></label>
+          <label class="feld">E-Mail<input id="mail" type="email" autocomplete="off"></label></div>
+        <div class="r2"><label class="feld">Bisherige Sifa<input id="bisher" autocomplete="off" placeholder="z. B. extern, keine"></label>
+          <label class="feld">Betriebsarzt<input id="arzt" autocomplete="off" placeholder="Name oder keiner"></label></div>
+      </div>
+      <div class="feld">Berufsgenossenschaft<div class="chips" id="bg">
+        <button type="button" data-v="BGN">BGN</button><button type="button" data-v="VBG">VBG</button><button type="button" data-v="BGHW">BGHW</button><button type="button" data-v="BGHM">BGHM</button><button type="button" data-v="andere">andere</button></div></div>
+    </section>
+
+    <!-- 2 Branche -->
+    <section id="s2">
+      <h2>Betriebsart <small>DGUV V2, Anlage 2</small></h2>
+      <button type="button" class="wahl" id="wHaupt" data-slot="haupt"></button>
+      <button type="button" class="wahl" id="wNeben" data-slot="neben"></button>
+      <label class="feld">Suchen (Branche oder WZ-Code)<input id="wzSuche" autocomplete="off" placeholder="z. B. Gaststätte, Metzgerei, 56.1"></label>
+      <div class="wzliste" id="wzListe"></div>
+      <p class="hinweis">Eigener Bereich mit anderer Betriebsart (z. B. eigene Metzgerei) als zweiten Bereich wählen.</p>
+    </section>
+
+    <!-- 3 Personal -->
+    <section id="s3">
+      <h2>Beschäftigte <small>Jahresdurchschnitt</small></h2>
+      <div class="pills" id="bereichWahl" hidden><button type="button" data-b="haupt" class="an">Hauptbereich</button><button type="button" data-b="neben">2. Bereich</button></div>
+      <div class="zaehler" id="zaehler"></div>
+      <div class="kacheln">
+        <div class="kachel"><span>Köpfe</span><b id="kKoepfe">0</b></div>
+        <div class="kachel"><span>gewichtet</span><b id="kGew">0</b></div>
+        <div class="kachel haupt"><span>Grundbetreuung</span><b id="kGb">–</b></div>
+      </div>
+      <p class="hinweis" id="pHinweis"></p>
+    </section>
+
+    <!-- 4 Organisation -->
+    <section id="s4">
+      <h2>Organisation <small id="orgZahl"></small></h2>
+      <div class="legende"><span></span><span>da</span><span>teils</span><span>fehlt</span><span>entf.</span></div>
+      <div class="punkte" data-gruppe="org"></div>
+    </section>
+
+    <!-- 5 Prüfungen -->
+    <section id="s5">
+      <h2>Prüfungen &amp; Anlagen <small id="prZahl"></small></h2>
+      <div class="legende"><span></span><span>da</span><span>teils</span><span>fehlt</span><span>entf.</span></div>
+      <div class="punkte" data-gruppe="pruef"></div>
+    </section>
+
+    <!-- 6 Notizen -->
+    <section id="s6">
+      <h2>Notizen <small>Fotos höchstens 4</small></h2>
+      <textarea id="notiz" placeholder="Was ist dem Betrieb wichtig? Probleme, Fristen, Behördenkontakt, Wünsche zur Betreuung …"></textarea>
+      <div class="fotos" id="fotos"></div>
+      <label class="knopf"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M2 5h2.5l1.2-1.8h4.6L11.5 5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg>Foto aufnehmen<input id="kamera" type="file" accept="image/*" capture="environment" hidden></label>
+    </section>
+
+    <!-- 7 Ergebnis -->
+    <section id="s7">
+      <h2>Ergebnis <small id="eFirma"></small></h2>
+      <div class="kacheln">
+        <div class="kachel"><span>Beschäftigte</span><b id="eMa">–</b></div>
+        <div class="kachel"><span>Betreuung</span><b id="eModell">–</b></div>
+        <div class="kachel"><span>Grundbetreuung</span><b id="eGb">–</b></div>
+      </div>
+      <div class="kacheln">
+        <div class="z" style="grid-column:1/3"><b>Sifa-Anteil<small>mind. 20 %</small></b><button type="button" id="aMinus">−</button><input id="anteil" inputmode="numeric" value="75"><button type="button" id="aPlus">+</button></div>
+        <div class="kachel haupt"><span>Sifa pro Jahr</span><b id="eSifa">–</b></div>
+      </div>
+      <div class="luecken" id="luecken"></div>
+      <div class="reihe3">
+        <button type="button" class="knopf" id="neu">Neu</button>
+        <button type="button" class="knopf" id="sichern">Datei</button>
+        <button type="button" class="knopf voll" id="senden">Senden</button>
+      </div>
+    </section>
+  </main>
+  <footer><button type="button" id="zurueck">Zurück</button><button type="button" class="voll" id="weiter">Weiter</button></footer>
+</div>
+
+<dialog id="login"><form id="lForm">
+  <h3>Anmelden</h3>
+  <p class="hinweis">Einmalig mit dem OAK-Admin-Zugang. Danach wird ohne Anmeldung übertragen.</p>
+  <label class="feld">E-Mail<input id="lMail" type="email" autocomplete="username" required></label>
+  <label class="feld">Passwort<input id="lPw" type="password" autocomplete="current-password" required></label>
+  <div id="lFehler"></div>
+  <div class="r2"><button type="button" class="knopf" id="lAbbr">Später</button><button class="knopf voll">Anmelden</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const WZ = [["01.5","Gemischte Landwirtschaft",2,""],["02.1","Forstwirtschaft",1,"Forstwirtschaft und Holzeinschlag"],["02.2","Holzeinschlag",1,"Forstwirtschaft und Holzeinschlag"],["02.4","Erbringung von Dienstleistungen für Forstwirtschaft und Holzeinschlag",1,"Forstwirtschaft und Holzeinschlag"],["05.1","Steinkohlenbergbau",1,"Kohlenbergbau"],["05.2","Braunkohlenbergbau",1,"Kohlenbergbau"],["06.1","Gewinnung von Erdöl",2,"Gewinnung von Erdöl und Erdgas"],["06.2","Gewinnung von Erdgas",2,"Gewinnung von Erdöl und Erdgas"],["07.1","Eisenerzbergbau",1,"Erzbergbau"],["07.2","NE-Metallerzbergbau",1,"Erzbergbau"],["08.11","Gewinnung von Naturwerksteinen und Natursteinen, Kalk- und Gipsstein, Kreide und Schiefer",1,"Gewinnung von Steinen und Erden, sonstiger Bergbau"],["08.12","Gewinnung von Ton und Kaolin",2,"Gewinnung von Steinen und Erden, sonstiger Bergbau"],["08.9","Sonstiger Bergbau; Gewinnung von Steinen und Erden a. n. g.",1,"Gewinnung von Steinen und Erden, sonstiger Bergbau"],["09.1","Erbringung von Dienstleistungen für die Gewinnung von Erdöl und Erdgas",2,"Erbringung von Dienstleistungen für den Bergbau und für die Gewinnung von Steinen und Erden"],["09.9","Erbringung von Dienstleistungen für den sonstigen Bergbau und die Gewinnung von Steinen und Erden",1,"Erbringung von Dienstleistungen für den Bergbau und für die Gewinnung von Steinen und Erden"],["10.1","Schlachten und Fleischverarbeitung",1,"Herstellung von Nahrungs- und Futtermitteln"],["10.2","Fischverarbeitung",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.3","Obst- und Gemüseverarbeitung",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.4","Herstellung von pflanzlichen und tierischen Ölen und Fetten",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.51","Milchverarbeitung (ohne Herstellung von Speiseeis)",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.52.1","Industriell",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.52.2","Kleingewerblich",3,"Herstellung von Nahrungs- und Futtermitteln"],["10.6","Mahl- und Schälmühlen, Herstellung von Stärke und Stärkeerzeugnissen",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.7","Herstellung von Back- und Teigwaren",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.81","Herstellung von Zucker",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.82","Herstellung von Süßwaren (ohne Dauerbackwaren)",3,"Herstellung von Nahrungs- und Futtermitteln"],["10.89","Herstellung von sonstigen Nahrungsmitteln a. n. g.",2,"Herstellung von Nahrungs- und Futtermitteln"],["10.9","Herstellung von Futtermitteln",2,"Herstellung von Nahrungs- und Futtermitteln"],["11.01","Herstellung von Spirituosen",3,"Getränkeherstellung"],["11.02","Herstellung von Traubenwein",3,"Getränkeherstellung"],["11.05","Herstellung von Bier",2,"Getränkeherstellung"],["11.06","Herstellung von Malz",3,"Getränkeherstellung"],["11.07","Herstellung von Erfrischungsgetränken; Gewinnung natürlicher Mineralwässer",2,"Getränkeherstellung"],["11.08","Herstellung von sonstigen Getränken a. n. g.",3,"Getränkeherstellung"],["12.0","Tabakverarbeitung",3,""],["13.1","Spinnstoffaufbereitung und Spinnerei",2,"Herstellung von Textilien"],["13.2","Weberei",2,"Herstellung von Textilien"],["13.3","Veredlung von Textilien und Bekleidung",3,"Herstellung von Textilien"],["13.91","Herstellung von gewirktem und gestricktem Stoff",3,"Herstellung von Textilien"],["13.92","Herstellung von konfektionierten Textilwaren (ohne Bekleidung)",2,"Herstellung von Textilien"],["13.93","Herstellung von Teppichen",2,"Herstellung von Textilien"],["13.94","Herstellung von Seilerwaren",2,"Herstellung von Textilien"],["13.95","Herstellung von Vliesstoff und Erzeugnissen daraus (ohne Bekleidung)",2,"Herstellung von Textilien"],["13.96","Herstellung von technischen Textilien",2,"Herstellung von Textilien"],["13.99","Herstellung von sonstigen Textilwaren",2,"Herstellung von Textilien"],["14.1","Herstellung von Bekleidung (ohne Pelzbekleidung)",3,"Herstellung von Bekleidung"],["14.2","Herstellung von Pelzwaren",3,"Herstellung von Bekleidung"],["14.3","Herstellung von Bekleidung aus gewirktem und gestricktem Stoff",3,"Herstellung von Bekleidung"],["15.11","Herstellung von Leder und Lederfaserstoff; Zurichtung und Färben von Fellen",2,"Herstellung von Leder, Lederwaren und Schuhen"],["15.12","Lederverarbeitung (ohne Herstellung von Lederbekleidung)",3,"Herstellung von Leder, Lederwaren und Schuhen"],["15.2","Herstellung von Schuhen",3,"Herstellung von Leder, Lederwaren und Schuhen"],["16.1","Säge-, Hobel- und Holzimprägnierwerke",1,"Herstellung von Holz-, Flecht-, Korb- und Korkwaren (ohne Möbel)"],["16.2","Herstellung von sonstigen Holz-, Kork-, Flecht- und Korbwaren (ohne Möbel)",2,"Herstellung von Holz-, Flecht-, Korb- und Korkwaren (ohne Möbel)"],["17.1","Herstellung von Holz- und Zellstoff, Papier, Karton und Pappe",2,"Herstellung von Papier, Pappe und Waren daraus"],["17.2","Herstellung von Waren aus Papier, Karton und Pappe",2,"Herstellung von Papier, Pappe und Waren daraus"],["18.11","Drucken von Zeitungen",2,"Herstellung von Druckerzeugnissen; Vervielfältigung von bespielten Ton-, Bild-und Datenträgern"],["18.12","Drucken a. n. g.",2,"Herstellung von Druckerzeugnissen; Vervielfältigung von bespielten Ton-, Bild-und Datenträgern"],["18.13","Druck- und Medienvorstufe",3,"Herstellung von Druckerzeugnissen; Vervielfältigung von bespielten Ton-, Bild-und Datenträgern"],["18.14","Binden von Druckerzeugnissen u. damit verbundene Dienstleistung",2,"Herstellung von Druckerzeugnissen; Vervielfältigung von bespielten Ton-, Bild-und Datenträgern"],["18.2","Vervielfältigung von bespielten Ton-, Bild- und Datenträgern",2,"Herstellung von Druckerzeugnissen; Vervielfältigung von bespielten Ton-, Bild-und Datenträgern"],["19.1","Kokerei",1,"Kokerei und Mineralölverarbeitung"],["19.2","Mineralölverarbeitung",2,"Kokerei und Mineralölverarbeitung"],["20.1","Herstellung von chemischen Grundstoffen, Düngemitteln und Stickstoffverbindungen, Kunststoffen in Primärformen und synthetischem Kautschuk in Primärformen",2,"Herstellung von chemischen Erzeugnissen"],["20.2","Herstellung von Schädlingsbekämpfungs-, Pflanzenschutz- und Desinfektionsmitteln",2,"Herstellung von chemischen Erzeugnissen"],["20.3","Herstellung von Anstrichmitteln, Druckfarben und Kitten",2,"Herstellung von chemischen Erzeugnissen"],["20.4","Herstellung von Seifen, Wasch-, Reinigungs- und Körperpflegemitteln sowie von Duftstoffen",2,"Herstellung von chemischen Erzeugnissen"],["20.5","Herstellung von sonstigen chemischen Erzeugnissen",2,"Herstellung von chemischen Erzeugnissen"],["20.6","Herstellung von Chemiefasern",2,"Herstellung von chemischen Erzeugnissen"],["21.1","Herstellung von pharmazeutischen Grundstoffen",2,"Herstellung von pharmazeutischen Erzeugnissen"],["21.2","Herstellung von pharmazeutischen Spezialitäten und sonstigen pharmazeutischen Erzeugnissen",2,"Herstellung von pharmazeutischen Erzeugnissen"],["22.1","Herstellung von Gummiwaren",2,"Herstellung von Gummi- und Kunststoffwaren"],["22.2","Herstellung von Kunststoffwaren",2,"Herstellung von Gummi- und Kunststoffwaren"],["23.1","Herstellung von Glas und Glaswaren",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.2","Herstellung von feuerfesten keramischen Werkstoffen und Waren",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.3","Herstellung von keramischen Baumaterialien",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.4","Herstellung von sonstigen Porzellan- und keramischen Erzeugnissen",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.5","Herstellung von Zement, Kalk und gebranntem Gips",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.61","Herstellung von Erzeugnissen aus Kalksandstein für den Bau",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.62","Herstellung von Gipserzeugnissen für den Bau",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.63","Herstellung von Frischbeton (Transportbeton)",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.64","Herstellung von Mörtel und anderem Beton (Trockenbeton)",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.65","Herstellung von Faserzementwaren",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.69","Herstellung von sonstigen Erzeugnissen aus Beton, Zement und Gips a. n. g.",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.71","Industrielle Be- und Verarbeitung von Naturwerksteinen und Natursteinen",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.72","Steinmetzmäßige Bearbeitung von Naturwerkstein",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.91","Herstellung von Schleifkörpern und Schleifmitteln auf Unterlage",2,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["23.99","Herstellung von sonstigen Erzeugnissen aus nichtmetallischen Mineralien a. n. g.",1,"Herstellung von Glas und Glaswaren, Keramik, Verarbeitung von Steinen und Erden"],["24.1","Erzeugung von Roheisen, Stahl und Ferrolegierungen",1,"Metallerzeugung und -bearbeitung"],["24.2","Herstellung von Stahlrohren, Rohrform-, Rohrverschluss- und Rohrverbindungsstücken aus Stahl",2,"Metallerzeugung und -bearbeitung"],["24.4","Erzeugung und erste Bearbeitung von NE-Metallen",2,"Metallerzeugung und -bearbeitung"],["24.5","Gießereien",1,"Metallerzeugung und -bearbeitung"],["25.1","Stahl- und Leichtbau",2,"Herstellung von Metallerzeugnissen"],["25.4","Herstellung von Waffen und Munition",2,"Herstellung von Metallerzeugnissen"],["25.5","Herstellung von Schmiede-, Press-, Zieh- und Stanzteilen, gewalzten Ringen und pulvermetallurgischen Erzeugnissen",2,"Herstellung von Metallerzeugnissen"],["25.61.1","Oberflächenveredlung und Wärmebehandlung (ohne Galvanotechnik/elektrochemische Oberflächenbehandlung)",2,"Herstellung von Metallerzeugnissen"],["25.61.2","Oberflächenveredlung und Wärmebehandlung (Galvanotechnik/elektrochemische Oberflächenbehandlung)",1,"Herstellung von Metallerzeugnissen"],["25.62","Mechanik a. n. g.",2,"Herstellung von Metallerzeugnissen"],["25.7","Herstellung von Schneidwaren, Werkzeugen, Schlössern und Beschlägen aus unedlen Metallen",2,"Herstellung von Metallerzeugnissen"],["25.9","Herstellung von sonstigen Metallwaren",2,"Herstellung von Metallerzeugnissen"],["26.1","Herstellung von elektronischen Bauelementen und Leiterplatten",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.2","Herstellung von Datenverarbeitungsgeräten und peripheren Geräten",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.3","Herstellung von Geräten und Einrichtungen der Telekommunikationstechnik",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.4","Herstellung von Geräten der Unterhaltungselektronik",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.51","Herstellung von Mess-, Kontroll-, Navigations- u. ä. Instrumenten und Vorrichtungen",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.52","Herstellung von Uhren",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.53","Herstellung von Mess-, Steuer-, Automations- und Regeltechnik a. n. g.",3,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.6","Herstellung von Bestrahlungs- und Elektrotherapiegeräten und elektromedizinischen Geräten",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.7","Herstellung von optischen und fotografischen Instrumenten und Geräten",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["26.8","Herstellung von magnetischen und optischen Datenträgern",2,"Herstellung von Datenverarbeitungsgeräten, elektronischen und optischen Erzeugnissen"],["27.11","Herstellung von Elektromotoren, Generatoren und Transformatoren",2,"Herstellung von elektrischen Ausrüstungen"],["27.12","Herstellung von Elektrizitätsverteilungs- und -schalteinrichtungen",2,"Herstellung von elektrischen Ausrüstungen"],["27.2","Herstellung von Batterien und Akkumulatoren",2,"Herstellung von elektrischen Ausrüstungen"],["27.3","Herstellung von Kabeln und elektrischem Installationsmaterial",2,"Herstellung von elektrischen Ausrüstungen"],["27.4","Herstellung von elektrischen Lampen und Leuchten",2,"Herstellung von elektrischen Ausrüstungen"],["27.5","Herstellung von Haushaltsgeräten",2,"Herstellung von elektrischen Ausrüstungen"],["27.9","Herstellung von sonstigen elektrischen Ausrüstungen und Geräten a. n. g.",2,"Herstellung von elektrischen Ausrüstungen"],["28.11","Herstellung von Verbrennungsmotoren und Turbinen (ohne Motoren für Luft-und Straßenfahrzeuge)",2,"Maschinenbau"],["28.12","Herstellung von hydraulischen und pneumatischen Komponenten und Systemen",2,"Maschinenbau"],["28.13","Herstellung von Pumpen und Kompressoren a. n. g.",2,"Maschinenbau"],["28.14","Herstellung von Armaturen a. n. g.",3,"Maschinenbau"],["28.15","Herstellung von Lagern, Getrieben, Zahnrädern und Antriebselementen",3,"Maschinenbau"],["28.16","Antriebs- und Regelungstechnik",2,"Maschinenbau"],["28.2","Herstellung von sonstigen nicht wirtschaftszweigspezifischen Maschinen",2,"Maschinenbau"],["28.4","Herstellung von Werkzeugmaschinen",2,"Maschinenbau"],["28.9","Herstellung von Maschinen für sonstige bestimmte Wirtschaftszweige",2,"Maschinenbau"],["29.1","Herstellung von Kraftwagen und Kraftwagenmotoren",3,"Herstellung von Kraftwagen und Kraftwagenteilen"],["29.2","Herstellung von Karosserien, Aufbauten und Anhängern",2,"Herstellung von Kraftwagen und Kraftwagenteilen"],["29.3","Herstellung von Teilen und Zubehör für Kraftwagen",2,"Herstellung von Kraftwagen und Kraftwagenteilen"],["30.1","Schiff- und Bootsbau",1,"Sonstiger Fahrzeugbau"],["30.20.1","Herstellung von Lokomotiven und anderen Schienenfahrzeugen",2,"Sonstiger Fahrzeugbau"],["30.20.2","Herstellung von Eisenbahninfrastruktur",2,"Sonstiger Fahrzeugbau"],["30.3.1","Herstellung von Luft- und Raumfahrzeugen",2,"Sonstiger Fahrzeugbau"],["30.3.2","Herstellung von Flugzeugteilen und Zubehör",2,"Sonstiger Fahrzeugbau"],["30.3.3","Luftfahrzeugkomponenten",3,"Sonstiger Fahrzeugbau"],["30.3.4","Herstellung und Wartung von Turbinen für Luftfahrzeuge",3,"Sonstiger Fahrzeugbau"],["30.3.5","Instandhaltung, Wartung und Umbau von Luftfahrzeugen",2,"Sonstiger Fahrzeugbau"],["30.3.6","Herstellung von Hubschraubern",3,"Sonstiger Fahrzeugbau"],["30.9","Herstellung von Fahrzeugen a. n. g.",3,"Sonstiger Fahrzeugbau"],["31.0","Herstellung von Möbeln",2,""],["31.03","Herstellung von Matratzen",2,"Herstellung von Möbeln"],["31.09","Herstellung von sonstigen Möbeln",2,"Herstellung von Möbeln"],["32.1","Herstellung von Münzen, Schmuck und ähnlichen Erzeugnissen",2,"Herstellung von sonstigen Waren"],["32.2","Herstellung von Musikinstrumenten",2,"Herstellung von sonstigen Waren"],["32.3","Herstellung von Sportgeräten",2,"Herstellung von sonstigen Waren"],["32.4","Herstellung von Spielwaren",2,"Herstellung von sonstigen Waren"],["32.5","Herstellung von medizinischen und zahnmedizinischen Apparaten und Materialien",2,"Herstellung von sonstigen Waren"],["32.9","Herstellung von Erzeugnissen a. n. g.",2,"Herstellung von sonstigen Waren"],["33.1","Reparatur von Metallerzeugnissen, Maschinen und Ausrüstungen",2,"Reparatur und Installation von Maschinen und Ausrüstungen"],["33.2","Installation von Maschinen und Ausrüstungen a. n. g.",2,"Reparatur und Installation von Maschinen und Ausrüstungen"],["35.1","Elektrizitätsversorgung",2,"Energieversorgung"],["35.2","Gasversorgung",2,"Energieversorgung"],["35.3","Wärme- und Kälteversorgung",2,"Energieversorgung"],["36","Wasserversorgung",2,""],["37","Abwasserentsorgung",2,""],["38.1","Sammlung von Abfällen",2,"Sammlung, Behandlung und Beseitigung von Abfällen; Rückgewinnung"],["38.21","Abfallbehandlung und -beseitigung",2,"Sammlung, Behandlung und Beseitigung von Abfällen; Rückgewinnung"],["38.22","Behandlung und Beseitigung gefährlicher Abfälle",1,"Sammlung, Behandlung und Beseitigung von Abfällen; Rückgewinnung"],["38.3","Rückgewinnung",2,"Sammlung, Behandlung und Beseitigung von Abfällen; Rückgewinnung"],["39","Beseitigung von Umweltverschmutzungen und sonstige Entsorgung",2,""],["41.2","Bau von Gebäuden",1,"Hochbau"],["42.11","Bau von Straßen",2,"Tiefbau"],["42.12.1","Bau von Bahnverkehrsstrecken",2,"Tiefbau"],["42.12.2","Errichtung, Wartung und Instandhaltung von elektrischen Anlagen der Bahninfrastruktur",1,"Tiefbau"],["42.13.1","Brückenbau",1,"Tiefbau"],["42.13.2","Tunnelbau",2,"Tiefbau"],["42.21","Rohrleitungstiefbau, Brunnenbau und Kläranlagenbau",2,"Tiefbau"],["42.22","Kabelnetzleitungstiefbau",1,"Tiefbau"],["42.23","Rohrleitungstiefbau, Brunnenbau und Kläranlagenbau, Schwerpunkt Wartung und Instandsetzung",1,"Tiefbau"],["42.9","Sonstiger Tiefbau",2,"Tiefbau"],["43.1","Abbrucharbeiten und vorbereitende Baustellenarbeiten",1,"Vorbereitende Baustellenarbeiten, Bauinstallation und sonstiges Ausbaugewerbe"],["43.21","Elektroinstallation",2,"Vorbereitende Baustellenarbeiten, Bauinstallation und sonstiges Ausbaugewerbe"],["43.22","Gas-, Wasser-, Heizungs- sowie Lüftungs- und Klimainstallation",2,"Vorbereitende Baustellenarbeiten, Bauinstallation und sonstiges Ausbaugewerbe"],["43.29","Sonstige Bauinstallation; Elektrotechnische Großinstallation",1,"Vorbereitende Baustellenarbeiten, Bauinstallation und sonstiges Ausbaugewerbe"],["43.3","Sonstiger Ausbau",2,"Vorbereitende Baustellenarbeiten, Bauinstallation und sonstiges Ausbaugewerbe"],["45.1","Handel mit Kraftwagen",3,"Handel mit Kraftfahrzeugen; Instandhaltung und Reparatur von Kraftfahrzeugen"],["45.2","Instandhaltung und Reparatur von Kraftwagen",2,"Handel mit Kraftfahrzeugen; Instandhaltung und Reparatur von Kraftfahrzeugen"],["45.3","Handel mit Kraftwagenteilen und -zubehör",3,"Handel mit Kraftfahrzeugen; Instandhaltung und Reparatur von Kraftfahrzeugen"],["45.4","Handel mit Krafträdern, Kraftradteilen und -zubehör; Instandhaltung und Reparatur von Krafträdern",2,"Handel mit Kraftfahrzeugen; Instandhaltung und Reparatur von Kraftfahrzeugen"],["46.1","Handelsvermittlung",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.2","Großhandel mit landwirtschaftlichen Grundstoffen und lebenden Tieren",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.3","Großhandel mit Nahrungs- und Genussmitteln, Getränken und Tabakwaren",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.4","Großhandel mit Gebrauchs- und Verbrauchsgütern",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.5","Großhandel mit Geräten der Informations- und Kommunikationstechnik",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.6","Großhandel mit sonstigen Maschinen, Ausrüstungen und Zubehör",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.71","Großhandel mit festen Brennstoffen und Mineralölerzeugnissen",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.72","Großhandel mit Erzen, Metallen und Metallhalbzeug",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.73","Großhandel mit Holz, Baustoffen, Anstrichmitteln und Sanitärkeramik",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.74","Großhandel mit Metall- und Kunststoffwaren für Bauzwecke sowie Installationsbedarf für Gas, Wasser und Heizung",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.75","Großhandel mit chemischen Erzeugnissen",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.76","Großhandel mit sonstigen Halbwaren",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.77","Großhandel mit Altmaterialien und Reststoffen",2,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["46.9","Großhandel ohne ausgeprägten Schwerpunkt",3,"Großhandel (ohne Handel mit Kraftfahrzeugen)"],["47.1","Einzelhandel mit Waren verschiedener Art (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.2","Einzelhandel mit Nahrungs- und Genussmitteln, Getränken und Tabakwaren (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.3","Einzelhandel mit Motorenkraftstoffen (Tankstellen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.4","Einzelhandel mit Geräten der Informations- und Kommunikationstechnik (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.5","Einzelhandel mit sonstigen Haushaltsgeräten, Textilien, Heimwerker- und Einrichtungsbedarf (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.6","Einzelhandel mit Verlagsprodukten, Sportausrüstungen und Spielwaren (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.7","Einzelhandel mit sonstigen Gütern (in Verkaufsräumen)",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.73","Apotheken",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.8","Einzelhandel an Verkaufsständen und auf Märkten",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["47.9","Einzelhandel, nicht in Verkaufsräumen, an Verkaufsständen oder auf Märkten",3,"Einzelhandel (ohne Handel mit Kraftfahrzeugen)"],["49.1","Personenbeförderung im Eisenbahnfernverkehr",3,"Landverkehr und Transport in Rohrfernleitungen"],["49.2","Güterbeförderung im Eisenbahnverkehr",2,"Landverkehr und Transport in Rohrfernleitungen"],["49.3","Sonstige Personenbeförderung im Landverkehr",3,"Landverkehr und Transport in Rohrfernleitungen"],["49.4","Güterbeförderung im Straßenverkehr, Umzugstransporte",2,"Landverkehr und Transport in Rohrfernleitungen"],["49.5","Transport in Rohrfernleitungen",2,"Landverkehr und Transport in Rohrfernleitungen"],["50.1","Personenbeförderung in der See- und Küstenschifffahrt",2,"Schifffahrt"],["50.2","Güterbeförderung in der See- und Küstenschifffahrt",2,"Schifffahrt"],["50.3","Personenbeförderung in der Binnenschifffahrt",2,"Schifffahrt"],["50.4","Güterbeförderung in der Binnenschifffahrt",2,"Schifffahrt"],["51.1","Personenbeförderung in der Luftfahrt",3,"Luftfahrt"],["51.2","Güterbeförderung in der Luftfahrt und Raumtransport",3,"Luftfahrt"],["52.1","Lagerei",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["52.2","Erbringung von sonstigen Dienstleistungen für den Verkehr",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["52.21.2","Betrieb von Verkehrswegen für Straßenfahrzeuge",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["52.22.1","Betrieb von Wasserstraßen",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["52.22.2","Betrieb von Häfen",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["52.23","Erbringung von sonstigen Dienstleistungen für die Luftfahrt",2,"Lagerei sowie Erbringung von sonstigen Dienstleistungen für den Verkehr"],["53.1","Postdienste von Universaldienstleistungsanbietern",2,"Post-, Kurier- und Expressdienste"],["53.2","Sonstige Post-, Kurier- und Expressdienste",2,"Post-, Kurier- und Expressdienste"],["55.1","Hotels, Gasthöfe und Pensionen",2,"Beherbergung"],["55.2","Ferienunterkünfte und ähnliche Beherbergungsstätten",3,"Beherbergung"],["55.3","Campingplätze",3,"Beherbergung"],["56.1","Restaurants, Gaststätten, Imbissstuben, Cafés, Eissalons u. Ä.",2,"Gastronomie"],["56.21","Caterer",2,"Gastronomie"],["56.22","Sonstige Verpflegungseinrichtungen",3,"Gastronomie"],["58.1","Verlegen von Büchern und Zeitschriften; sonstiges Verlagswesen (ohne Software)",3,"Verlagswesen"],["58.13","Verlegen von Zeitungen",3,"Verlagswesen"],["58.2","Verlegen von Software",3,"Verlagswesen"],["59.1","Herstellung von Filmen und Fernsehprogrammen, deren Verleih und Vertrieb; Kinos",3,"Herstellung, Verleih und Vertrieb von Filmen und Fernsehprogrammen; Kinos; Tonstudios und Verlegen von Musik"],["59.2","Tonstudios; Herstellung von Hörfunkbeiträgen; Verlegen von bespielten Tonträgern und Musikalien",3,"Herstellung, Verleih und Vertrieb von Filmen und Fernsehprogrammen; Kinos; Tonstudios und Verlegen von Musik"],["60.1","Hörfunkveranstalter",3,"Rundfunkveranstalter"],["60.2","Fernsehveranstalter",3,"Rundfunkveranstalter"],["61.1","Leitungsgebundene Telekommunikation",2,"Telekommunikation"],["61.2","Drahtlose Telekommunikation",2,"Telekommunikation"],["61.3","Satellitentelekommunikation",2,"Telekommunikation"],["61.9","Sonstige Telekommunikation",2,"Telekommunikation"],["62","Erbringung von Dienstleistungen der Informationstechnologie",3,""],["63.1","Datenverarbeitung, Hosting und damit verbundene Tätigkeiten; Webportale",3,"Informationsdienstleistungen"],["63.9","Erbringung von sonstigen Informationsdienstleistungen",3,"Informationsdienstleistungen"],["64.1","Zentralbanken und Kreditinstitute",3,"Erbringung von Finanzdienstleistungen"],["64.9","Sonstige Finanzierungsinstitutionen",3,"Erbringung von Finanzdienstleistungen"],["65.1","Versicherungen",3,"Versicherungen, Rückversicherungen und Pensionskassen (ohne Sozialversicherung)"],["65.3","Pensionskassen und Pensionsfonds",3,"Versicherungen, Rückversicherungen und Pensionskassen (ohne Sozialversicherung)"],["66.1","Mit Finanzdienstleistungen verbundene Tätigkeiten",3,"Mit Finanz- und Versicherungsdienstleistungen verbundene Tätigkeiten"],["66.2","Mit Versicherungsdienstleistungen und Pensionskassen verbundene Tätigkeiten",3,"Mit Finanz- und Versicherungsdienstleistungen verbundene Tätigkeiten"],["66.3","Fondsmanagement",3,"Mit Finanz- und Versicherungsdienstleistungen verbundene Tätigkeiten"],["68.1","Kauf und Verkauf von eigenen Grundstücken, Gebäuden und Wohnungen",3,"Grundstücks- und Wohnungswesen"],["68.2","Vermietung, Verpachtung von eigenen oder geleasten Grundstücken, Gebäuden und Wohnungen",3,"Grundstücks- und Wohnungswesen"],["68.3","Vermittlung und Verwaltung von Grundstücken, Gebäuden und Wohnungen für Dritte",3,"Grundstücks- und Wohnungswesen"],["69.1","Rechtsberatung",3,"Rechts- und Steuerberatung, Wirtschaftsprüfung"],["69.2","Wirtschaftsprüfung und Steuerberatung; Buchführung",3,"Rechts- und Steuerberatung, Wirtschaftsprüfung"],["70.1","Verwaltung und Führung von Unternehmen und Betrieben",3,"Verwaltung und Führung von Unternehmen und Betrieben; Unternehmensberatung"],["70.2","Public-Relations- und Unternehmensberatung",3,"Verwaltung und Führung von Unternehmen und Betrieben; Unternehmensberatung"],["71.1","Architektur- und Ingenieurbüros",3,"Architektur- und Ingenieurbüros; technische, physikalische und chemische Untersuchung"],["71.2","Technische, physikalische und chemische Untersuchung",3,"Architektur- und Ingenieurbüros; technische, physikalische und chemische Untersuchung"],["72.1","Forschung und Entwicklung im Bereich Natur-, Ingenieur-, Agrarwissenschaften und Medizin",2,"Forschung und Entwicklung"],["72.19","Sonstige Forschung und Entwicklung im Bereich Natur-, Ingenieur-, Agrarwissenschaften und Medizin",2,"Forschung und Entwicklung"],["72.2","Forschung und Entwicklung im Bereich Rechts-, Wirtschafts- und Sozialwissenschaften sowie im Bereich Sprach-, Kultur- und Kunstwissenschaften",3,"Forschung und Entwicklung"],["73.1","Werbung",3,"Werbung und Marktforschung"],["73.2","Markt- und Meinungsforschung",3,"Werbung und Marktforschung"],["74.1","Ateliers für Textil-, Schmuck-, Grafik- u. ä. Design",3,"Sonstige freiberufliche, wissenschaftliche und technische Tätigkeiten"],["74.2","Fotografie und Fotolabors",3,"Sonstige freiberufliche, wissenschaftliche und technische Tätigkeiten"],["74.9","Sonstige freiberufliche, wissenschaftliche und technische Tätigkeiten a. n. g.",3,"Sonstige freiberufliche, wissenschaftliche und technische Tätigkeiten"],["75","Veterinärwesen",3,""],["77.1","Vermietung von Kraftwagen",3,"Vermietung von beweglichen Sachen"],["77.2","Vermietung von Gebrauchsgütern",3,"Vermietung von beweglichen Sachen"],["77.3","Vermietung von Maschinen, Geräten und sonstigen beweglichen Sachen",3,"Vermietung von beweglichen Sachen"],["78.1","Vermittlung von Arbeitskräften",2,"Vermittlung und Überlassung von Arbeitskräften"],["78.2","Befristete Überlassung von Arbeitskräften (gewerblich)",2,"Vermittlung und Überlassung von Arbeitskräften"],["78.3","Befristete Überlassung von Arbeitskräften (kaufm.-verw.)",3,"Vermittlung und Überlassung von Arbeitskräften"],["79.1","Reisebüros und Reiseveranstalter",3,"Reisebüros, Reiseveranstalter und Erbringung sonstiger Reservierungsdienstleistungen"],["79.9","Erbringung sonstiger Reservierungsdienstleistungen",3,"Reisebüros, Reiseveranstalter und Erbringung sonstiger Reservierungsdienstleistungen"],["80.1","Private Wach- und Sicherheitsdienste",3,"Wach- und Sicherheitsdienste sowie Detekteien"],["80.2","Sicherheitsdienste mithilfe von Überwachungs- und Alarmsystemen",3,"Wach- und Sicherheitsdienste sowie Detekteien"],["80.3","Detekteien",3,"Wach- und Sicherheitsdienste sowie Detekteien"],["81.1","Hausmeisterdienste",3,"Gebäudebetreuung; Garten- und Landschaftsbau"],["81.21","Allgemeine Gebäudereinigung",3,"Gebäudebetreuung; Garten- und Landschaftsbau"],["81.22.9","Sonstige spezielle Reinigung von Gebäuden und Reinigung von Maschinen",2,"Gebäudebetreuung; Garten- und Landschaftsbau"],["81.29.1","Reinigung von Verkehrsmitteln",3,"Gebäudebetreuung; Garten- und Landschaftsbau"],["81.29.2","Desinfektion und Schädlingsbekämpfung",2,"Gebäudebetreuung; Garten- und Landschaftsbau"],["81.29.9","Sonstige Reinigung a. n. g.",2,"Gebäudebetreuung; Garten- und Landschaftsbau"],["82.1","Sekretariats- und Schreibdienste, Copy-Shops",3,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["82.2","Call Center",3,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["82.3","Messe-, Ausstellungs- und Kongressveranstalter",3,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["82.91","Inkassobüros und Auskunfteien",3,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["82.92","Abfüllen und Verpacken",2,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["82.99","Erbringung sonstiger wirtschaftlicher Dienstleistungen für Unternehmen und Privatpersonen a. n. g.",3,"Erbringung von wirtschaftlichen Dienstleistungen für Unternehmen und Privatpersonen a. n. g."],["84.1","Öffentliche Verwaltung",3,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.21","Auswärtige Angelegenheiten",3,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.22","Verteidigung",2,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.23.1","Justizvollzugsanstalten",2,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.23.2","Gerichte",3,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.24","Öffentliche Sicherheit und Ordnung",2,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.251","Feuerwehren",2,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["84.3","Sozialversicherung",3,"Öffentliche Verwaltung, Verteidigung; Sozialversicherung"],["85.1","Kindertageseinrichtungen und Vorschulen",3,"Erziehung und Unterricht"],["85.2","Grundschulen",3,"Erziehung und Unterricht"],["85.3","Weiterführende Schulen",3,"Erziehung und Unterricht"],["85.4","Tertiärer und post-sekundärer, nicht tertiärer Unterricht",3,"Erziehung und Unterricht"],["85.5","Sonstiger Unterricht",3,"Erziehung und Unterricht"],["85.6","Erbringung von Dienstleistungen für den Unterricht",3,"Erziehung und Unterricht"],["86.10.1","Krankenhäuser (ohne Hochschulkliniken, Vorsorge- und Rehabilitationskliniken)",2,"Gesundheitswesen"],["86.10.2","Hochschulkliniken",2,"Gesundheitswesen"],["86.10.3","Vorsorge- und Rehabilitationskliniken",2,"Gesundheitswesen"],["86.2","Arzt- und Zahnarztpraxen",3,"Gesundheitswesen"],["86.9","Gesundheitswesen a. n. g.",3,"Gesundheitswesen"],["87.1","Pflegeheime",3,"Heime (ohne Erholungs- und Ferienheime)"],["87.2","Stationäre Einrichtungen zur psychosozialen Betreuung, Suchtbekämpfung u. Ä.",3,"Heime (ohne Erholungs- und Ferienheime)"],["87.3","Altenheime; Alten- und Behindertenwohnheime",3,"Heime (ohne Erholungs- und Ferienheime)"],["87.9","Sonstige Heime (ohne Erholungs- und Ferienheime)",3,"Heime (ohne Erholungs- und Ferienheime)"],["88.10.1","Ambulante soziale Dienste",3,"Sozialwesen (ohne Heime)"],["88.10.2.1","Sonstige soziale Betreuung älterer Menschen und Menschen mit Behinderungen: Tagespflege",3,"Sozialwesen (ohne Heime)"],["88.10.2.2","Werkstätten für Menschen mit Behinderungen",2,"Sozialwesen (ohne Heime)"],["88.9","Sonstiges Sozialwesen (ohne Heime)",3,"Sozialwesen (ohne Heime)"],["88.91","Tagesbetreuung von Kindern mit Ausnahme von Kindertageseinrichtungen und Vorschulen",3,"Sozialwesen (ohne Heime)"],["88.99","Sonstiges Sozialwesen a. n. g.",3,"Sozialwesen (ohne Heime)"],["90.01","Darstellende Kunst",3,"Kreative, künstlerische und unterhaltende Tätigkeiten"],["90.02","Erbringung von Dienstleistungen für die darstellende Kunst",2,"Kreative, künstlerische und unterhaltende Tätigkeiten"],["90.03","Künstlerisches und schriftstellerisches Schaffen (Journalisten, Pressefotografen)",3,"Kreative, künstlerische und unterhaltende Tätigkeiten"],["90.04","Betrieb von Kultur- und Unterhaltungseinrichtungen",2,"Kreative, künstlerische und unterhaltende Tätigkeiten"],["91.01","Bibliotheken und Archive",3,"Bibliotheken, Archive, Museen, botanische und zoologische Gärten"],["91.02","Museen",3,"Bibliotheken, Archive, Museen, botanische und zoologische Gärten"],["91.03","Betrieb von historischen Stätten und Gebäuden und ähnlichen Attraktionen",3,"Bibliotheken, Archive, Museen, botanische und zoologische Gärten"],["91.04","Botanische und zoologische Gärten sowie Naturparks",2,"Bibliotheken, Archive, Museen, botanische und zoologische Gärten"],["92","Spiel-, Wett- und Lotteriewesen",3,""],["93.1","Erbringung von Dienstleistungen des Sports",3,"Erbringung von Dienstleistungen des Sports, der Unterhaltung und der Erholung"],["93.11.1","Schwimmbäder und -stadien",2,"Erbringung von Dienstleistungen des Sports, der Unterhaltung und der Erholung"],["93.11.2","Betrieb von Sportanlagen",3,"Erbringung von Dienstleistungen des Sports, der Unterhaltung und der Erholung"],["93.21","Vergnügungs- und Themenparks",3,"Erbringung von Dienstleistungen des Sports, der Unterhaltung und der Erholung"],["93.29","Erbringung von Dienstleistungen der Unterhaltung und der Erholung a. n. g.",2,"Erbringung von Dienstleistungen des Sports, der Unterhaltung und der Erholung"],["94.1","Wirtschafts- und Arbeitgeberverbände, Berufsorganisationen",3,"Interessenvertretungen sowie kirchliche und sonstige religiöse Vereinigungen (ohne Sozialwesen und Sport)"],["94.2","Arbeitnehmervereinigungen",3,"Interessenvertretungen sowie kirchliche und sonstige religiöse Vereinigungen (ohne Sozialwesen und Sport)"],["94.9","Kirchliche Vereinigungen; politische Parteien sowie sonstige Interessenvertretungen und Vereinigungen a. n. g.",3,"Interessenvertretungen sowie kirchliche und sonstige religiöse Vereinigungen (ohne Sozialwesen und Sport)"],["94.99","Sonstige Interessenvertretungen und Vereinigungen a. n. g.",3,"Interessenvertretungen sowie kirchliche und sonstige religiöse Vereinigungen (ohne Sozialwesen und Sport)"],["95.1","Reparatur von Datenverarbeitungs- und Telekommunikationsgeräten",2,"Reparatur von Datenverarbeitungsgeräten und Gebrauchsgütern"],["95.21","Reparatur von Geräten der Unterhaltungselektronik",2,"Reparatur von Datenverarbeitungsgeräten und Gebrauchsgütern"],["95.22","Reparatur von elektrischen Haushaltsgeräten und Gartengeräten",2,"Reparatur von Datenverarbeitungsgeräten und Gebrauchsgütern"],["95.23","Reparatur von Schuhen und Lederwaren",3,"Reparatur von Datenverarbeitungsgeräten und Gebrauchsgütern"],["95.25","Reparatur von Uhren und Schmuck",3,"Reparatur von Datenverarbeitungsgeräten und Gebrauchsgütern"],["96.01","Wäscherei und chemische Reinigung",3,"Erbringung von sonstigen überwiegend persönlichen Dienstleistungen"],["96.02","Frisör- und Kosmetiksalons",3,"Erbringung von sonstigen überwiegend persönlichen Dienstleistungen"],["96.03","Bestattungswesen",3,"Erbringung von sonstigen überwiegend persönlichen Dienstleistungen"],["96.04","Saunas, Solarien, Bäder u. Ä.",3,"Erbringung von sonstigen überwiegend persönlichen Dienstleistungen"],["96.09","Erbringung von sonstigen Dienstleistungen a. n. g.",3,"Erbringung von sonstigen überwiegend persönlichen Dienstleistungen"],["99.00","Exterritoriale Organisation und Körperschaft",3,""]];
+const GRP = {1:2.5, 2:1.5, 3:0.5}, GNAME = {1:"I", 2:"II", 3:"III"};
+// Vorauswahl ohne Suche (Codes aus der DGUV-Liste)
+const WZ_VOR = ["56.1","56.21","56.22","10.1","10.7","11.05","55.1","47.2","47.1","82.3"];
+const ARTEN = [
+  ["vz","Vollzeit","über 30 h/Woche",1],
+  ["tz30","Teilzeit bis 30 h","zählt 0,75",.75],
+  ["tz20","Teilzeit bis 20 h","zählt 0,5",.5],
+  ["mini","Minijob / Aushilfe","zählt 0,5",.5],
+  ["azubi","Auszubildende","zählen 1",1]
+];
+// Kernpunkte: [id, Kurztitel, Tooltip mit Rechtsgrundlage]
+const ORG = [
+  ["gbu","Gefährdungsbeurteilung","Gefährdungsbeurteilung je Tätigkeit dokumentiert · §§ 5, 6 ArbSchG"],
+  ["unterw","Unterweisungen","Unterweisung mindestens jährlich, dokumentiert · § 12 ArbSchG, § 4 DGUV V1"],
+  ["pflicht","Pflichtenübertragung","Schriftliche Pflichtenübertragung an Führungskräfte · § 13 ArbSchG, § 13 DGUV V1"],
+  ["arzt","Betriebsarzt bestellt","Betriebsärztliche Betreuung · § 2 ASiG, DGUV V2"],
+  ["vorsorge","Arbeitsmed. Vorsorge","Pflicht-/Angebotsvorsorge veranlasst · ArbMedVV"],
+  ["ersthelfer","Ersthelfer","Ersthelfer ausgebildet (ab 2 Anwesenden, 10 %) · § 26 DGUV V1"],
+  ["brandschutz","Brandschutzhelfer","Brandschutzhelfer 5 % · ASR A2.2"],
+  ["sibe","Sicherheitsbeauftragte","Ab mehr als 20 Beschäftigten · § 22 SGB VII, § 20 DGUV V1"],
+  ["asa","Arbeitsschutzausschuss","Ab mehr als 20 Beschäftigten, vierteljährlich · § 11 ASiG"],
+  ["gefstoff","Gefahrstoffe / BA","Gefahrstoffverzeichnis und Betriebsanweisungen (Reiniger, Entkalker) · §§ 6, 14 GefStoffV"],
+  ["notfall","Flucht- und Notfallplan","Flucht- und Rettungsplan, Alarmplan, Erste-Hilfe-Material · ASR A2.3, ASR A4.3"],
+  ["mutter","Mutterschutz / Jugend","Anlassunabhängige GBU Mutterschutz, Jugendliche unter 18 · § 10 MuSchG, § 28a JArbSchG"]
+];
+const PRUEF = [
+  ["elektro","Elektroprüfung","Ortsveränderliche und ortsfeste Betriebsmittel · DGUV V3, § 14 BetrSichV"],
+  ["loescher","Feuerlöscher","Prüfung alle 2 Jahre durch Sachkundige · ASR A2.2"],
+  ["schank","Schankanlage / CO2","Getränkeschankanlage, CO2-Warnanlage in Räumen mit Gasflaschen · BetrSichV, DGUV R 110-007"],
+  ["gas","Gasanlage / Herde","Gasgeräte und Leitungen, Flammüberwachung · DVGW, DGUV R 110-001"],
+  ["lueftung","Dunstabzug / Lüftung","Reinigung Fettfilter und Abluftkanal (Brandschutz) · DGUV R 110-001, VDI 2052"],
+  ["kuehl","Kühl- und Tiefkühlräume","Notöffnung von innen, Notruf, Beleuchtung · DGUV R 110-001"],
+  ["aufzug","Aufzug / Speiseaufzug","Prüfung durch ZÜS bzw. befähigte Person · BetrSichV Anhang 2 Abschnitt 2"],
+  ["leitern","Leitern und Tritte","Regelmäßige Sichtprüfung, Prüfnachweis · § 14 BetrSichV, TRBS 2121-2"],
+  ["kueche","Küchenmaschinen","Aufschnittmaschine, Fleischwolf, Spülmaschine: Prüfung, Schutzeinrichtungen · § 14 BetrSichV"],
+  ["tueren","Kraftbetätigte Türen / Tore","Jährliche Prüfung durch Sachkundige · ASR A1.7"],
+  ["sibel","Sicherheitsbeleuchtung / BMA","Sicherheitsbeleuchtung, Brandmeldeanlage, RWA · ASR A3.4/7, Landesbauordnung"],
+  ["boden","Fußböden / Rutschgefahr","Rutschhemmung Küche (R12), Reinigung, Schuhe · ASR A1.5/1,2"]
+];
+const KEY = "oak_istaufnahme_v1", SKEY = "oak_istaufnahme_session";
+const P = {url:"https://ayieotppxrjrzdpeofkx.supabase.co", anon:"sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket:"kundendokumente", ordner:"_eingang/festhalten"};
+const $ = i => document.getElementById(i);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const zahl = (n, d = 0) => Number(n || 0).toLocaleString("de-DE", {maximumFractionDigits: d, minimumFractionDigits: 0});
+
+function leer(){
+  return {id: neueId(), datum: new Date().toISOString(), seite: 1, firma:"", ort:"", anrede:"Herr", name:"", funktion:"", tel:"", mail:"", bisher:"", arzt:"", bg:"",
+    haupt: "56.1", neben: null, ma: {haupt:{vz:0,tz30:0,tz20:0,mini:0,azubi:0}, neben:{vz:0,tz30:0,tz20:0,mini:0,azubi:0}},
+    org:{}, pruef:{}, notiz:"", fotos:0, anteil:75, gesendet:null};
+}
+function neueId(){ const z = new Date(), p = n => String(n).padStart(2,"0"); return `${z.getFullYear()}-${p(z.getMonth()+1)}-${p(z.getDate())}_${p(z.getHours())}${p(z.getMinutes())}_${Math.random().toString(36).slice(2,6)}`; }
+let S;
+try { S = Object.assign(leer(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch(e) { S = leer(); }
+let slot = "haupt", bereich = "haupt";
+function sichernLokal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { $("stand").textContent = "Speicher voll"; } }
+function geaendert(){ S.gesendet = null; sichernLokal(); zeigeStand(); }
+
+// ---------- Fotos in IndexedDB (localStorage wäre zu klein) ----------
+function dbAuf(){ return new Promise((ok, nein) => { const r = indexedDB.open("oak-istaufnahme", 1); r.onupgradeneeded = () => r.result.createObjectStore("fotos"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); }); }
+async function db(modus, tun){ const d = await dbAuf(); return new Promise((ok, nein) => { const t = d.transaction("fotos", modus), r = tun(t.objectStore("fotos")); t.oncomplete = () => ok(r && r.result); t.onerror = () => nein(t.error); }); }
+let fotoListe = [];  // [{key, blob, url}]
+async function fotosLaden(){
+  fotoListe.forEach(f => URL.revokeObjectURL(f.url)); fotoListe = [];
+  try { for (let i = 1; i <= 4; i++) { const b = await db("readonly", s => s.get(S.id + "_" + i)); if (b) fotoListe.push({key: S.id + "_" + i, blob: b, url: URL.createObjectURL(b)}); } } catch(e) {}
+  fotosZeigen();
+}
+function fotosZeigen(){
+  const f = $("fotos"); f.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const k = document.createElement("div"); k.className = "foto";
+    if (fotoListe[i]) { const im = document.createElement("img"); im.src = fotoListe[i].url; im.alt = "Foto " + (i+1); const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Foto entfernen"); x.onclick = () => fotoWeg(i); k.append(im, x); }
+    else k.textContent = "Foto " + (i+1);
+    f.append(k);
+  }
+}
+async function fotoWeg(i){
+  const rest = fotoListe.filter((_, j) => j !== i).map(f => f.blob);
+  await db("readwrite", s => { for (let j = 1; j <= 4; j++) s.delete(S.id + "_" + j); rest.forEach((b, j) => s.put(b, S.id + "_" + (j+1))); });
+  S.fotos = rest.length; geaendert(); fotosLaden();
+}
+async function verkleinern(datei){
+  try {
+    const bild = await createImageBitmap(datei, {imageOrientation: "from-image"});
+    const m = Math.min(1, 1800 / Math.max(bild.width, bild.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bild.width * m); c.height = Math.round(bild.height * m);
+    c.getContext("2d").drawImage(bild, 0, 0, c.width, c.height); bild.close();
+    const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", .82)); return b && b.size ? b : datei;
+  } catch(e) { return datei; }
+}
+$("kamera").onchange = async e => {
+  const d = e.target.files[0]; e.target.value = ""; if (!d) return;
+  if (fotoListe.length >= 4) { $("stand").textContent = "Höchstens 4 Fotos"; return; }
+  const b = await verkleinern(d);
+  try { await db("readwrite", s => s.put(b, S.id + "_" + (fotoListe.length + 1))); } catch(x) { $("stand").textContent = "Foto nicht gespeichert"; return; }
+  S.fotos = fotoListe.length + 1; geaendert(); fotosLaden();
+};
+
+// ---------- Schritt 1: Betrieb ----------
+const FELDER = ["firma","ort","anrede","name","funktion","tel","mail","bisher","arzt"];
+FELDER.forEach(id => $(id).addEventListener("input", () => { S[id] = $(id).value; if (id === "firma") titel(); geaendert(); }));
+$("bg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.bg = S.bg === b.dataset.v ? "" : b.dataset.v; bgZeigen(); geaendert(); };
+function bgZeigen(){ $("bg").querySelectorAll("button").forEach(b => b.classList.toggle("an", b.dataset.v === S.bg)); }
+function titel(){ $("titel").textContent = S.firma.trim() || "Ist-Aufnahme"; }
+
+// ---------- Schritt 2: Betriebsart ----------
+const wzVon = c => WZ.find(w => w[0] === c) || null;
+const norm = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+function wahlZeigen(){
+  [["haupt","wHaupt","Hauptbereich wählen"],["neben","wNeben","2. Bereich (optional)"]].forEach(([k, id, txt]) => {
+    const w = wzVon(S[k]), el = $(id);
+    el.classList.toggle("leer", !w); el.classList.toggle("aktiv", slot === k);
+    el.innerHTML = w ? `<code>${esc(w[0])}</code><span title="${esc(w[1])}">${k === "neben" ? "2. Bereich: " : ""}${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i>`
+                     : `<code>–</code><span>${txt}</span><i></i>`;
+  });
+}
+function wzListe(){
+  const q = norm($("wzSuche").value.trim());
+  let l = q ? WZ.filter(w => w[0].startsWith(q) || q.split(/\s+/).every(t => norm(w[1] + " " + (w[3] || "")).includes(t))) : WZ_VOR.map(wzVon).filter(Boolean);
+  l = l.slice(0, 40);
+  $("wzListe").innerHTML = l.map(w => `<button type="button" class="wz${S[slot] === w[0] ? " an" : ""}" data-wz="${esc(w[0])}" title="${esc(w[0] + " " + w[1])}"><code>${esc(w[0])}</code><span>${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i></button>`).join("")
+    + (slot === "neben" && S.neben ? `<button type="button" class="wz" data-wz=""><code>×</code><span>2. Bereich entfernen</span><i></i></button>` : "")
+    + (!l.length ? `<p class="hinweis" style="padding:8px 2px">Kein Treffer. WZ-Code steht im Bescheid der Berufsgenossenschaft.</p>` : "");
+}
+["wHaupt","wNeben"].forEach(id => $(id).onclick = () => { slot = $(id).dataset.slot; wahlZeigen(); wzListe(); });
+$("wzSuche").oninput = wzListe;
+$("wzListe").onclick = e => {
+  const b = e.target.closest(".wz"); if (!b) return;
+  S[slot] = b.dataset.wz || null;
+  if (slot === "haupt" && !S.haupt) S.haupt = "56.1";
+  if (!S.neben) bereich = "haupt";
+  $("wzSuche").value = ""; wahlZeigen(); wzListe(); geaendert();
+};
+
+// ---------- Schritt 3: Beschäftigte + Rechenkern (wie Angebots-Tool) ----------
+function rechne(){
+  const sum = (m, f) => ARTEN.reduce((a, [k, , , g]) => a + (m[k] || 0) * f(g), 0);
+  const bereiche = [["haupt", S.haupt]].concat(S.neben ? [["neben", S.neben]] : []);
+  let koepfe = 0, gew = 0, gb = 0; const teile = [];
+  bereiche.forEach(([k, c]) => {
+    const w = wzVon(c), m = S.ma[k], n = sum(m, () => 1), g = sum(m, x => x);
+    const f = w ? GRP[w[2]] : 0; koepfe += n; gew += g; gb += n * f;
+    teile.push({bereich: k, wz: c, text: w ? w[1] : "", gruppe: w ? GNAME[w[2]] : "", faktor: f, koepfe: n, gewichtet: g, stunden: n * f});
+  });
+  const anl1 = gew <= 20, anteil = Math.min(80, Math.max(20, Number(S.anteil) || 75));
+  return {koepfe, gew, gb, anl1, alt50: gew <= 50, anteil, sifa: anl1 ? null : gb * anteil / 100, teile};
+}
+function zaehlerZeigen(){
+  const m = S.ma[bereich];
+  $("zaehler").innerHTML = ARTEN.map(([k, t, s]) => `<div class="z"><b>${t}<small>${s}</small></b><button type="button" data-k="${k}" data-d="-1" aria-label="weniger">−</button><input data-k="${k}" inputmode="numeric" value="${m[k] || 0}"><button type="button" data-k="${k}" data-d="1" aria-label="mehr">+</button></div>`).join("");
+  $("bereichWahl").hidden = !S.neben;
+  $("bereichWahl").querySelectorAll("button").forEach(b => b.classList.toggle("an", b.dataset.b === bereich));
+  rechnenZeigen();
+}
+$("zaehler").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const m = S.ma[bereich]; m[b.dataset.k] = Math.max(0, (m[b.dataset.k] || 0) + Number(b.dataset.d));
+  b.parentElement.querySelector("input").value = m[b.dataset.k]; geaendert(); rechnenZeigen();
+});
+$("zaehler").addEventListener("input", e => {
+  const i = e.target.closest("input[data-k]"); if (!i) return;
+  S.ma[bereich][i.dataset.k] = Math.max(0, parseInt(i.value.replace(/\D/g, ""), 10) || 0); geaendert(); rechnenZeigen();
+});
+$("zaehler").addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
+$("bereichWahl").onclick = e => { const b = e.target.closest("button"); if (!b) return; bereich = b.dataset.b; zaehlerZeigen(); };
+function rechnenZeigen(){
+  const r = rechne();
+  $("kKoepfe").textContent = zahl(r.koepfe); $("kGew").textContent = zahl(r.gew, 2);
+  $("kGb").textContent = r.koepfe ? (r.anl1 ? "Anlage 1" : zahl(r.gb, 1) + " h") : "–";
+  $("pHinweis").textContent = !r.koepfe ? "Grundbetreuung zählt Köpfe, Teilzeit zählt nur für die Schwellen 20 und 50 (§ 2 Abs. 5 DGUV V2)."
+    : r.anl1 ? "Bis 20 (gewichtet): Anlage 1, keine festen Einsatzzeiten, Betreuung bei Anlässen."
+    : "Köpfe × Gruppe (" + r.teile.map(t => zahl(t.koepfe) + " × " + zahl(t.faktor, 1)).join(" + ") + ") · Teilzeit nur für die Schwellen 20/50.";
+}
+
+// ---------- Schritt 4/5: Punkte ----------
+function punkteZeigen(gruppe, liste){
+  const box = document.querySelector(`.punkte[data-gruppe="${gruppe}"]`);
+  box.innerHTML = liste.map(([id, t, tip]) => { const w = S[gruppe][id] || ""; return `<div class="p" data-id="${id}" data-w="${w}" title="${esc(tip)}"><span>${esc(t)}</span>`
+    + [["da","da"],["teils","teils"],["fehlt","fehlt"],["nv","–"]].map(([v, l]) => `<button type="button" data-v="${v}" class="${w === v ? "an" : ""}" aria-label="${esc(t)}: ${v === "nv" ? "entfällt" : v}">${l}</button>`).join("") + `</div>`; }).join("");
+  zaehlPunkte();
+}
+document.querySelectorAll(".punkte").forEach(box => box.addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  const p = b.closest(".p"), g = box.dataset.gruppe, id = p.dataset.id;
+  S[g][id] = S[g][id] === b.dataset.v ? "" : b.dataset.v;
+  p.dataset.w = S[g][id]; p.querySelectorAll("button").forEach(x => x.classList.toggle("an", x.dataset.v === S[g][id]));
+  geaendert(); zaehlPunkte();
+}));
+function zaehlPunkte(){
+  const z = (g, l) => l.filter(([id]) => S[g][id]).length + " von " + l.length;
+  $("orgZahl").textContent = z("org", ORG); $("prZahl").textContent = z("pruef", PRUEF);
+}
+
+// ---------- Schritt 6: Notiz ----------
+$("notiz").addEventListener("input", () => { S.notiz = $("notiz").value; geaendert(); });
+
+// ---------- Schritt 7: Ergebnis ----------
+function luecken(){
+  const l = [];
+  [["org", ORG], ["pruef", PRUEF]].forEach(([g, liste]) => liste.forEach(([id, t, tip]) => { const w = S[g][id]; if (w === "fehlt" || w === "teils") l.push({bereich: g, id, titel: t, stand: w, grundlage: tip.split(" · ").pop()}); }));
+  return l.sort((a, b) => (a.stand === "fehlt" ? 0 : 1) - (b.stand === "fehlt" ? 0 : 1));
+}
+function ergebnisZeigen(){
+  const r = rechne(), l = luecken();
+  $("eFirma").textContent = S.firma || "";
+  $("eMa").textContent = r.koepfe ? zahl(r.koepfe) + " (" + zahl(r.gew, 1) + ")" : "–";
+  $("eModell").textContent = !r.koepfe ? "–" : r.anl1 ? "Anlage 1" : "Anlage 2";
+  $("eGb").textContent = r.koepfe && !r.anl1 ? zahl(r.gb, 1) + " h" : "–";
+  $("eSifa").textContent = r.sifa != null && r.koepfe ? zahl(r.sifa, 1) + " h" : "–";
+  $("anteil").value = r.anteil;
+  const offen = [["org", ORG], ["pruef", PRUEF]].reduce((a, [g, li]) => a + li.filter(([id]) => !S[g][id]).length, 0);
+  $("luecken").innerHTML = l.length ? l.map(x => `<div class="${x.stand}" title="${esc(x.titel + " · " + x.grundlage)}">${esc(x.titel)}</div>`).join("")
+    + (offen ? `<p class="hinweis">${offen} Punkte nicht erfasst.</p>` : "")
+    : `<p class="hinweis">${offen ? offen + " Punkte nicht erfasst, keine Lücken markiert." : "Keine Lücken markiert."}</p>`;
+  // Lücken auf die verfügbare Höhe begrenzen (kein Scrollen): überzählige ausblenden + Zähler
+  requestAnimationFrame(() => {
+    const box = $("luecken"), kids = [...box.querySelectorAll("div")]; kids.forEach(k => k.hidden = false);
+    let versteckt = 0;
+    while (box.scrollHeight > box.clientHeight + 1 && kids.length) { const k = kids.pop(); k.hidden = true; versteckt++; }
+    if (versteckt) { const p = box.querySelector("p") || box.appendChild(document.createElement("p")); p.className = "hinweis"; p.textContent = "+ " + versteckt + " weitere Lücken (in der Datei vollständig)"; }
+  });
+  $("senden").textContent = S.gesendet ? "Gesendet" : "Senden";
+}
+function anteil(d){ S.anteil = Math.min(80, Math.max(20, (Number(S.anteil) || 75) + d)); geaendert(); ergebnisZeigen(); }
+$("aMinus").onclick = () => anteil(-5); $("aPlus").onclick = () => anteil(5);
+$("anteil").addEventListener("change", () => { S.anteil = Math.min(80, Math.max(20, parseInt($("anteil").value, 10) || 75)); geaendert(); ergebnisZeigen(); });
+
+// Datensatz für eingang/ und Angebots-Tool
+function datensatz(){
+  const r = rechne(), wH = wzVon(S.haupt);
+  const ordnen = (g, liste) => liste.map(([id, t, tip]) => ({id, titel: t, stand: S[g][id] || "offen", grundlage: tip.split(" · ").pop()}));
+  return {
+    art: "oak-istaufnahme", version: 1, id: S.id, datum: S.datum,
+    betrieb: {firma: S.firma, ort: S.ort, berufsgenossenschaft: S.bg, bisherige_sifa: S.bisher, betriebsarzt: S.arzt},
+    kontakt: {anrede: S.anrede, name: S.name, funktion: S.funktion, tel: S.tel, mail: S.mail},
+    beschaeftigte: {haupt: S.ma.haupt, neben: S.neben ? S.ma.neben : null, koepfe: r.koepfe, gewichtet: r.gew},
+    betreuung: {modell: r.anl1 ? "Anlage 1" : "Anlage 2", bereiche: r.teile, grundbetreuung_h: r.anl1 ? null : r.gb, sifa_anteil: r.anteil, sifa_h: r.sifa,
+      hinweis: "Grundbetreuung = Köpfe × Gruppe; Teilzeit-Gewichtung nur für die Schwellen 20/50 (§ 2 Abs. 5 DGUV V2). Betriebsspezifischer Teil im Angebots-Tool."},
+    organisation: ordnen("org", ORG), pruefungen: ordnen("pruef", PRUEF), luecken: luecken(), notiz: S.notiz, fotos: fotoListe.length,
+    // Für tools/OAK_Angebot.html → „Angebote“ → „Ist-Aufnahme laden“
+    angebot: {wz: S.haupt, felder: {ma: String(r.koepfe || 1), "r:grp": String(wH ? GRP[wH[2]] : 1.5), anteil: String(r.anteil),
+      kFirma: S.firma, kAnrede: S.anrede, kName: S.name, kFunktion: S.funktion, kMail: S.mail, kTel: S.tel, kBG: S.bg, kBisher: S.bisher,
+      kNotizen: notizText(r)}}
+  };
+}
+function notizText(r){
+  const l = luecken();
+  return [S.notiz.trim(), r.teile.length > 1 ? "Bereiche: " + r.teile.map(t => t.text + " (Gr. " + t.gruppe + ", " + t.koepfe + " Köpfe)").join(", ") : "",
+    S.arzt ? "Betriebsarzt: " + S.arzt : "", l.length ? "Lücken Ist-Aufnahme: " + l.map(x => x.titel + (x.stand === "teils" ? " (teils)" : "")).join(", ") : ""].filter(Boolean).join("\n\n");
+}
+function markdown(d){
+  const t = x => x == null || x === "" ? "–" : x, b = d.betreuung, z = (m) => m ? ARTEN.map(([k, l]) => `${l}: ${m[k] || 0}`).join(" · ") : "";
+  const tab = (titel, l) => `## ${titel}\n\n| Punkt | Stand | Grundlage |\n|---|---|---|\n` + l.map(x => `| ${x.titel} | ${({da:"da",teils:"teilweise",fehlt:"fehlt",nv:"entfällt",offen:"nicht erfasst"})[x.stand]} | ${x.grundlage} |`).join("\n") + "\n";
+  return `# Ist-Aufnahme ${t(d.betrieb.firma)}\n\n- Datum: ${new Date(d.datum).toLocaleDateString("de-DE")}\n- Standort: ${t(d.betrieb.ort)}\n- Ansprechpartner: ${[d.kontakt.anrede, d.kontakt.name].filter(Boolean).join(" ") || "–"}${d.kontakt.funktion ? ", " + d.kontakt.funktion : ""} · ${[d.kontakt.tel, d.kontakt.mail].filter(Boolean).join(" · ") || "–"}\n- Berufsgenossenschaft: ${t(d.betrieb.berufsgenossenschaft)} · bisherige Sifa: ${t(d.betrieb.bisherige_sifa)} · Betriebsarzt: ${t(d.betrieb.betriebsarzt)}\n\n`
+    + `## Betreuungsumfang (DGUV V2)\n\n| Bereich | WZ | Gruppe | Köpfe | h/Jahr |\n|---|---|---|---|---|\n` + b.bereiche.map(x => `| ${x.text} | ${x.wz} | ${x.gruppe} | ${x.koepfe} | ${zahl(x.stunden, 1)} |`).join("\n")
+    + `\n\n- Beschäftigte: ${d.beschaeftigte.koepfe} Köpfe, gewichtet ${zahl(d.beschaeftigte.gewichtet, 2)} → ${b.modell}\n- Hauptbereich: ${z(d.beschaeftigte.haupt)}${d.beschaeftigte.neben ? "\n- 2. Bereich: " + z(d.beschaeftigte.neben) : ""}\n- Grundbetreuung: ${b.grundbetreuung_h == null ? "Anlage 1 (keine festen Einsatzzeiten)" : zahl(b.grundbetreuung_h, 1) + " h/Jahr, davon Sifa " + b.sifa_anteil + " % = " + zahl(b.sifa_h, 1) + " h/Jahr"}\n- ${b.hinweis}\n\n`
+    + tab("Organisation", d.organisation) + "\n" + tab("Prüfungen und Anlagen", d.pruefungen) + `\n## Notizen\n\n${t(d.notiz)}\n\n_Fotos: ${d.fotos}_\n`;
+}
+function dateiname(){ const f = (S.firma || "Betrieb").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); return `IstAufnahme_${S.id}_${f}`; }
+$("sichern").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(datensatz(), null, 1)], {type: "application/json"}));
+  a.download = dateiname() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// ---------- Senden: Supabase-Rohordner (wie App „Festhalten“), wiederholbar ----------
+function sitzung(){ try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch(e) { return null; } }
+function sitzungSetzen(d){ localStorage.setItem(SKEY, JSON.stringify({access_token: d.access_token, refresh_token: d.refresh_token, bis: Date.now() + (d.expires_in || 3600) * 900})); }
+async function zugang(){
+  const s = sitzung(); if (!s) return null;
+  if (s.bis > Date.now()) return s.access_token;
+  const r = await fetch(P.url + "/auth/v1/token?grant_type=refresh_token", {method: "POST", headers: {apikey: P.anon, "Content-Type": "application/json"}, body: JSON.stringify({refresh_token: s.refresh_token})});
+  if (r.status === 400 || r.status === 401) { localStorage.removeItem(SKEY); return null; }
+  if (!r.ok) throw new Error("netz");
+  const d = await r.json(); sitzungSetzen(d); return d.access_token;
+}
+async function hoch(t, name, inhalt, typ){
+  const r = await fetch(`${P.url}/storage/v1/object/${P.bucket}/${P.ordner}/${encodeURIComponent(name)}`, {method: "POST", headers: {apikey: P.anon, Authorization: "Bearer " + t, "Content-Type": typ, "x-upsert": "true"}, body: inhalt});
+  if (!r.ok) throw new Error(String(r.status));
+}
+let sendet = false;
+async function senden(){
+  if (sendet) return; sendet = true; $("senden").textContent = "Sendet …";
+  try {
+    if (navigator.onLine === false) throw new Error("offline");
+    const t = await zugang();
+    if (!t) { $("login").showModal(); return; }
+    const d = datensatz(), n = dateiname();
+    for (let i = 0; i < fotoListe.length; i++) await hoch(t, `${n}_${i+1}.jpg`, fotoListe[i].blob, "image/jpeg");
+    await hoch(t, n + ".md", new Blob([markdown(d)], {type: "text/markdown"}), "text/markdown");
+    await hoch(t, n + ".json", new Blob([JSON.stringify(d, null, 1)], {type: "application/json"}), "application/json");
+    S.gesendet = new Date().toISOString(); sichernLokal();
+  } catch(e) {
+    $("stand").textContent = navigator.onLine === false ? "Kein Netz, Daten bleiben im Gerät" : "Senden fehlgeschlagen, Daten bleiben im Gerät";
+  } finally { sendet = false; zeigeStand(); if (seite === 7) ergebnisZeigen(); }
+}
+$("senden").onclick = senden;
+$("lAbbr").onclick = () => $("login").close();
+$("lForm").onsubmit = async e => {
+  e.preventDefault(); $("lFehler").textContent = "";
+  try {
+    const r = await fetch(P.url + "/auth/v1/token?grant_type=password", {method: "POST", headers: {apikey: P.anon, "Content-Type": "application/json"}, body: JSON.stringify({email: $("lMail").value.trim(), password: $("lPw").value})});
+    if (!r.ok) throw 0;
+    sitzungSetzen(await r.json()); $("lPw").value = ""; $("login").close(); senden();
+  } catch(x) { $("lFehler").textContent = "Anmeldung fehlgeschlagen"; }
+};
+
+// Neu: zweimal tippen (kein Browser-Dialog); nicht gesendete Daten vorher als Datei sichern
+let neuSicher = null;
+$("neu").onclick = async () => {
+  if (!neuSicher) { $("neu").classList.add("sicher"); $("neu").textContent = S.gesendet ? "Sicher?" : "Ungesendet!"; neuSicher = setTimeout(() => { neuSicher = null; $("neu").classList.remove("sicher"); $("neu").textContent = "Neu"; }, 3000); return; }
+  clearTimeout(neuSicher); neuSicher = null; $("neu").classList.remove("sicher"); $("neu").textContent = "Neu";
+  if (!S.gesendet && (S.firma || rechne().koepfe)) $("sichern").click();
+  try { await db("readwrite", s => { for (let j = 1; j <= 4; j++) s.delete(S.id + "_" + j); }); } catch(e) {}
+  S = leer(); sichernLokal(); slot = "haupt"; bereich = "haupt"; alles(); zeige(1);
+};
+
+// ---------- Navigation ----------
+let seite = 1;
+function zeige(n){
+  seite = Math.min(7, Math.max(1, n)); S.seite = seite; sichernLokal();
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("an", s.id === "s" + seite));
+  document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("an", +b.dataset.s === seite));
+  $("zurueck").disabled = seite === 1; $("weiter").textContent = seite === 7 ? "Senden" : "Weiter";
+  if (seite === 2) { wahlZeigen(); wzListe(); }
+  if (seite === 3) zaehlerZeigen();
+  if (seite === 7) ergebnisZeigen();
+  fertigMarken();
+}
+function fertigMarken(){
+  const r = rechne(), f = {1: !!S.firma, 2: !!S.haupt, 3: r.koepfe > 0, 4: ORG.every(([i]) => S.org[i]), 5: PRUEF.every(([i]) => S.pruef[i]), 6: !!(S.notiz || fotoListe.length), 7: !!S.gesendet};
+  document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("fertig", f[b.dataset.s]));
+}
+$("schritte").onclick = e => { const b = e.target.closest("button"); if (b) zeige(+b.dataset.s); };
+$("zurueck").onclick = () => zeige(seite - 1);
+$("weiter").onclick = () => seite === 7 ? senden() : zeige(seite + 1);
+function zeigeStand(){
+  $("stand").textContent = S.gesendet ? "Gesendet " + new Date(S.gesendet).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) : "Im Gerät gespeichert";
+  fertigMarken();
+}
+function alles(){
+  FELDER.forEach(id => $(id).value = S[id] || ""); $("notiz").value = S.notiz || "";
+  $("datum").textContent = new Date(S.datum).toLocaleDateString("de-DE");
+  bgZeigen(); titel(); punkteZeigen("org", ORG); punkteZeigen("pruef", PRUEF); fotosLaden(); zeigeStand();
+}
+alles(); zeige(S.seite || 1);
+addEventListener("online", () => { if (!S.gesendet && sitzung() && seite === 7) zeigeStand(); });
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
