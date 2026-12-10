@@ -48,6 +48,10 @@ h2 small{font:400 12.5px var(--sans);color:var(--muted)}
 .wahl{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;height:48px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--ghost)}
 .wahl.leer{background:#fff;border-style:dashed;color:var(--muted)}
 .wahl.aktiv{border-color:var(--oak);box-shadow:0 0 0 1px var(--oak)}
+.bereiche{display:flex;flex-direction:column;gap:6px}
+.wahl{grid-template-columns:62px minmax(0,1fr) 44px 32px;cursor:pointer;text-align:left;width:100%}
+.wahl .x{width:32px;height:32px;border:1px solid var(--border);border-radius:16px;background:#fff;color:var(--muted);font-size:16px;line-height:1;padding:0}
+.plus{height:44px;border:1px dashed var(--oak);border-radius:8px;background:#fff;color:var(--oak);font-weight:500;width:100%}
 .wahl code,.wz code{font:600 13px var(--sans);color:var(--deep)}
 .wahl span,.wz span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .wahl i,.wz i{font-style:normal;font-size:12px;font-weight:600;text-align:center;border-radius:9px;padding:2px 0;background:var(--pale);color:var(--deep)}
@@ -151,17 +155,16 @@ dialog h3{margin:0;font:600 22px var(--serif);color:var(--deep)}
     <!-- 2 Branche -->
     <section id="s2">
       <h2>Betriebsart <small>DGUV V2, Anlage 2</small></h2>
-      <button type="button" class="wahl" id="wHaupt" data-slot="haupt"></button>
-      <button type="button" class="wahl" id="wNeben" data-slot="neben"></button>
-      <label class="feld">Suchen (Branche oder WZ-Code)<input id="wzSuche" autocomplete="off" placeholder="z. B. Gaststätte, Metzgerei, 56.1"></label>
+      <div class="bereiche" id="bereiche"></div>
+      <label class="feld">Betriebsart suchen (Branche oder WZ-Code)<input id="wzSuche" autocomplete="off" placeholder="z. B. Gaststätte, Metzgerei, 56.1"></label>
       <div class="wzliste" id="wzListe"></div>
-      <p class="hinweis">Eigener Bereich mit anderer Betriebsart (z. B. eigene Metzgerei) als zweiten Bereich wählen.</p>
+      <p class="hinweis">Weiterer Bereich nur für einen eigenen Betriebsteil mit anderer Betriebsart, z. B. eigene Metzgerei oder Hotel.</p>
     </section>
 
     <!-- 3 Personal -->
     <section id="s3">
       <h2>Beschäftigte <small>Jahresdurchschnitt</small></h2>
-      <div class="pills" id="bereichWahl" hidden><button type="button" data-b="haupt" class="an">Hauptbereich</button><button type="button" data-b="neben">2. Bereich</button></div>
+      <div class="pills" id="bereichWahl" hidden></div>
       <div class="zaehler" id="zaehler"></div>
       <div class="kacheln">
         <div class="kachel"><span>Köpfe</span><b id="kKoepfe">0</b></div>
@@ -275,13 +278,18 @@ const zahl = (n, d = 0) => Number(n || 0).toLocaleString("de-DE", {maximumFracti
 
 function leer(){
   return {id: neueId(), datum: new Date().toISOString(), seite: 1, firma:"", ort:"", anrede:"Herr", name:"", funktion:"", tel:"", mail:"", bisher:"", arzt:"", bg:"",
-    haupt: "56.1", neben: null, ma: {haupt:{vz:0,tz30:0,tz20:0,mini:0,azubi:0}, neben:{vz:0,tz30:0,tz20:0,mini:0,azubi:0}},
+    bereiche: [neuerBereich("56.1")],
     org:{}, pruef:{}, notiz:"", fotos:0, anteil:75, gesendet:null};
 }
 function neueId(){ const z = new Date(), p = n => String(n).padStart(2,"0"); return `${z.getFullYear()}-${p(z.getMonth()+1)}-${p(z.getDate())}_${p(z.getHours())}${p(z.getMinutes())}_${Math.random().toString(36).slice(2,6)}`; }
+function neuerBereich(wz){ return {wz: wz || null, ma: {vz:0, tz30:0, tz20:0, mini:0, azubi:0}}; }
+const MAX_BEREICHE = 3;
 let S;
 try { S = Object.assign(leer(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch(e) { S = leer(); }
-let slot = "haupt", bereich = "haupt";
+// alte Fassung (haupt/neben) übernehmen
+if (S.haupt !== undefined && S.ma) { S.bereiche = [{wz: S.haupt || "56.1", ma: S.ma.haupt}].concat(S.neben ? [{wz: S.neben, ma: S.ma.neben}] : []); delete S.haupt; delete S.neben; delete S.ma; }
+if (!Array.isArray(S.bereiche) || !S.bereiche.length) S.bereiche = [neuerBereich("56.1")];
+let slot = 0, bereich = 0;   // aktiver Bereich in Schritt 2 bzw. 3
 function sichernLokal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { $("stand").textContent = "Speicher voll"; } }
 function geaendert(){ S.gesendet = null; sichernLokal(); zeigeStand(); }
 
@@ -332,66 +340,71 @@ $("bg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S
 function bgZeigen(){ $("bg").querySelectorAll("button").forEach(b => b.classList.toggle("an", b.dataset.v === S.bg)); }
 function titel(){ $("titel").textContent = S.firma.trim() || "Ist-Aufnahme"; }
 
-// ---------- Schritt 2: Betriebsart ----------
+// ---------- Schritt 2: Betriebsart (Bereiche) ----------
 const wzVon = c => WZ.find(w => w[0] === c) || null;
 const norm = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
-function wahlZeigen(){
-  [["haupt","wHaupt","Hauptbereich wählen"],["neben","wNeben","2. Bereich (optional)"]].forEach(([k, id, txt]) => {
-    const w = wzVon(S[k]), el = $(id);
-    el.classList.toggle("leer", !w); el.classList.toggle("aktiv", slot === k);
-    el.innerHTML = w ? `<code>${esc(w[0])}</code><span title="${esc(w[1])}">${k === "neben" ? "2. Bereich: " : ""}${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i>`
-                     : `<code>–</code><span>${txt}</span><i></i>`;
-  });
+const kurzname = b => { const w = wzVon(b.wz); return w ? w[1].split(/[ ,]/)[0] : "Bereich"; };
+function bereicheZeigen(){
+  if (slot >= S.bereiche.length) slot = 0;
+  $("bereiche").innerHTML = S.bereiche.map((b, i) => {
+    const w = wzVon(b.wz);
+    return `<div class="wahl${w ? "" : " leer"}${slot === i ? " aktiv" : ""}" data-i="${i}" role="button" tabindex="0">`
+      + (w ? `<code>${esc(w[0])}</code><span title="${esc(w[1])}">${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i>` : `<code>–</code><span>Betriebsart unten wählen</span><i></i>`)
+      + (i ? `<button type="button" class="x" data-weg="${i}" aria-label="Bereich entfernen">×</button>` : `<span></span>`) + `</div>`;
+  }).join("") + (S.bereiche.length < MAX_BEREICHE ? `<button type="button" class="plus" id="plus">+ Bereich hinzufügen</button>` : "");
 }
 function wzListe(){
-  const q = norm($("wzSuche").value.trim());
+  const q = norm($("wzSuche").value.trim()), akt = (S.bereiche[slot] || {}).wz;
   let l = q ? WZ.filter(w => w[0].startsWith(q) || q.split(/\s+/).every(t => norm(w[1] + " " + (w[3] || "")).includes(t))) : WZ_VOR.map(wzVon).filter(Boolean);
   l = l.slice(0, 40);
-  $("wzListe").innerHTML = l.map(w => `<button type="button" class="wz${S[slot] === w[0] ? " an" : ""}" data-wz="${esc(w[0])}" title="${esc(w[0] + " " + w[1])}"><code>${esc(w[0])}</code><span>${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i></button>`).join("")
-    + (slot === "neben" && S.neben ? `<button type="button" class="wz" data-wz=""><code>×</code><span>2. Bereich entfernen</span><i></i></button>` : "")
+  $("wzListe").innerHTML = l.map(w => `<button type="button" class="wz${akt === w[0] ? " an" : ""}" data-wz="${esc(w[0])}" title="${esc(w[0] + " " + w[1])}"><code>${esc(w[0])}</code><span>${esc(w[1])}</span><i class="g${w[2]}">Gr. ${GNAME[w[2]]}</i></button>`).join("")
     + (!l.length ? `<p class="hinweis" style="padding:8px 2px">Kein Treffer. WZ-Code steht im Bescheid der Berufsgenossenschaft.</p>` : "");
 }
-["wHaupt","wNeben"].forEach(id => $(id).onclick = () => { slot = $(id).dataset.slot; wahlZeigen(); wzListe(); });
+$("bereiche").onclick = e => {
+  const weg = e.target.closest("[data-weg]");
+  if (weg) { S.bereiche.splice(+weg.dataset.weg, 1); slot = 0; bereich = 0; bereicheZeigen(); wzListe(); geaendert(); return; }
+  if (e.target.closest("#plus")) { S.bereiche.push(neuerBereich(null)); slot = S.bereiche.length - 1; bereicheZeigen(); wzListe(); $("wzSuche").focus(); geaendert(); return; }
+  const z = e.target.closest(".wahl"); if (z) { slot = +z.dataset.i; bereicheZeigen(); wzListe(); }
+};
 $("wzSuche").oninput = wzListe;
 $("wzListe").onclick = e => {
   const b = e.target.closest(".wz"); if (!b) return;
-  S[slot] = b.dataset.wz || null;
-  if (slot === "haupt" && !S.haupt) S.haupt = "56.1";
-  if (!S.neben) bereich = "haupt";
-  $("wzSuche").value = ""; wahlZeigen(); wzListe(); geaendert();
+  S.bereiche[slot].wz = b.dataset.wz;
+  $("wzSuche").value = ""; bereicheZeigen(); wzListe(); geaendert();
 };
 
 // ---------- Schritt 3: Beschäftigte + Rechenkern (wie Angebots-Tool) ----------
 function rechne(){
   const sum = (m, f) => ARTEN.reduce((a, [k, , , g]) => a + (m[k] || 0) * f(g), 0);
-  const bereiche = [["haupt", S.haupt]].concat(S.neben ? [["neben", S.neben]] : []);
   let koepfe = 0, gew = 0, gb = 0; const teile = [];
-  bereiche.forEach(([k, c]) => {
-    const w = wzVon(c), m = S.ma[k], n = sum(m, () => 1), g = sum(m, x => x);
+  S.bereiche.forEach((b, i) => {
+    const w = wzVon(b.wz), n = sum(b.ma, () => 1), g = sum(b.ma, x => x);
     const f = w ? GRP[w[2]] : 0; koepfe += n; gew += g; gb += n * f;
-    teile.push({bereich: k, wz: c, text: w ? w[1] : "", gruppe: w ? GNAME[w[2]] : "", faktor: f, koepfe: n, gewichtet: g, stunden: n * f});
+    if (w || n) teile.push({bereich: i + 1, wz: b.wz, text: w ? w[1] : "ohne Betriebsart", gruppe: w ? GNAME[w[2]] : "", faktor: f, koepfe: n, gewichtet: g, stunden: n * f});
   });
   const anl1 = gew <= 20, anteil = Math.min(80, Math.max(20, Number(S.anteil) || 75));
-  return {koepfe, gew, gb, anl1, alt50: gew <= 50, anteil, sifa: anl1 ? null : gb * anteil / 100, teile};
+  return {koepfe, gew, gb, anl1, anteil, sifa: anl1 ? null : gb * anteil / 100, teile};
 }
 function zaehlerZeigen(){
-  const m = S.ma[bereich];
+  if (bereich >= S.bereiche.length) bereich = 0;
+  const m = S.bereiche[bereich].ma;
   $("zaehler").innerHTML = ARTEN.map(([k, t, s]) => `<div class="z"><b>${t}<small>${s}</small></b><button type="button" data-k="${k}" data-d="-1" aria-label="weniger">−</button><input data-k="${k}" inputmode="numeric" value="${m[k] || 0}"><button type="button" data-k="${k}" data-d="1" aria-label="mehr">+</button></div>`).join("");
-  $("bereichWahl").hidden = !S.neben;
-  $("bereichWahl").querySelectorAll("button").forEach(b => b.classList.toggle("an", b.dataset.b === bereich));
+  const wb = $("bereichWahl"); wb.hidden = S.bereiche.length < 2;
+  wb.style.gridTemplateColumns = `repeat(${S.bereiche.length},minmax(0,1fr))`;
+  wb.innerHTML = S.bereiche.map((b, i) => `<button type="button" data-b="${i}" class="${i === bereich ? "an" : ""}" title="${esc((wzVon(b.wz) || [, ""])[1])}">${esc(kurzname(b))}</button>`).join("");
   rechnenZeigen();
 }
 $("zaehler").addEventListener("click", e => {
   const b = e.target.closest("button[data-k]"); if (!b) return;
-  const m = S.ma[bereich]; m[b.dataset.k] = Math.max(0, (m[b.dataset.k] || 0) + Number(b.dataset.d));
+  const m = S.bereiche[bereich].ma; m[b.dataset.k] = Math.max(0, (m[b.dataset.k] || 0) + Number(b.dataset.d));
   b.parentElement.querySelector("input").value = m[b.dataset.k]; geaendert(); rechnenZeigen();
 });
 $("zaehler").addEventListener("input", e => {
   const i = e.target.closest("input[data-k]"); if (!i) return;
-  S.ma[bereich][i.dataset.k] = Math.max(0, parseInt(i.value.replace(/\D/g, ""), 10) || 0); geaendert(); rechnenZeigen();
+  S.bereiche[bereich].ma[i.dataset.k] = Math.max(0, parseInt(i.value.replace(/\D/g, ""), 10) || 0); geaendert(); rechnenZeigen();
 });
 $("zaehler").addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
-$("bereichWahl").onclick = e => { const b = e.target.closest("button"); if (!b) return; bereich = b.dataset.b; zaehlerZeigen(); };
+$("bereichWahl").onclick = e => { const b = e.target.closest("button"); if (!b) return; bereich = +b.dataset.b; zaehlerZeigen(); };
 function rechnenZeigen(){
   const r = rechne();
   $("kKoepfe").textContent = zahl(r.koepfe); $("kGew").textContent = zahl(r.gew, 2);
@@ -456,18 +469,18 @@ $("anteil").addEventListener("change", () => { S.anteil = Math.min(80, Math.max(
 
 // Datensatz für eingang/ und Angebots-Tool
 function datensatz(){
-  const r = rechne(), wH = wzVon(S.haupt);
+  const r = rechne(), wH = wzVon(S.bereiche[0].wz);
   const ordnen = (g, liste) => liste.map(([id, t, tip]) => ({id, titel: t, stand: S[g][id] || "offen", grundlage: tip.split(" · ").pop()}));
   return {
     art: "oak-istaufnahme", version: 1, id: S.id, datum: S.datum,
     betrieb: {firma: S.firma, ort: S.ort, berufsgenossenschaft: S.bg, bisherige_sifa: S.bisher, betriebsarzt: S.arzt},
     kontakt: {anrede: S.anrede, name: S.name, funktion: S.funktion, tel: S.tel, mail: S.mail},
-    beschaeftigte: {haupt: S.ma.haupt, neben: S.neben ? S.ma.neben : null, koepfe: r.koepfe, gewichtet: r.gew},
+    beschaeftigte: {bereiche: S.bereiche.map(b => Object.assign({wz: b.wz}, b.ma)), koepfe: r.koepfe, gewichtet: r.gew},
     betreuung: {modell: r.anl1 ? "Anlage 1" : "Anlage 2", bereiche: r.teile, grundbetreuung_h: r.anl1 ? null : r.gb, sifa_anteil: r.anteil, sifa_h: r.sifa,
       hinweis: "Grundbetreuung = Köpfe × Gruppe; Teilzeit-Gewichtung nur für die Schwellen 20/50 (§ 2 Abs. 5 DGUV V2). Betriebsspezifischer Teil im Angebots-Tool."},
     organisation: ordnen("org", ORG), pruefungen: ordnen("pruef", PRUEF), luecken: luecken(), notiz: S.notiz, fotos: fotoListe.length,
     // Für tools/OAK_Angebot.html → „Angebote“ → „Ist-Aufnahme laden“
-    angebot: {wz: S.haupt, felder: {ma: String(r.koepfe || 1), "r:grp": String(wH ? GRP[wH[2]] : 1.5), anteil: String(r.anteil),
+    angebot: {wz: S.bereiche[0].wz, felder: {ma: String(r.koepfe || 1), "r:grp": String(wH ? GRP[wH[2]] : 1.5), anteil: String(r.anteil),
       kFirma: S.firma, kAnrede: S.anrede, kName: S.name, kFunktion: S.funktion, kMail: S.mail, kTel: S.tel, kBG: S.bg, kBisher: S.bisher,
       kNotizen: notizText(r)}}
   };
@@ -482,7 +495,7 @@ function markdown(d){
   const tab = (titel, l) => `## ${titel}\n\n| Punkt | Stand | Grundlage |\n|---|---|---|\n` + l.map(x => `| ${x.titel} | ${({da:"da",teils:"teilweise",fehlt:"fehlt",nv:"entfällt",offen:"nicht erfasst"})[x.stand]} | ${x.grundlage} |`).join("\n") + "\n";
   return `# Ist-Aufnahme ${t(d.betrieb.firma)}\n\n- Datum: ${new Date(d.datum).toLocaleDateString("de-DE")}\n- Standort: ${t(d.betrieb.ort)}\n- Ansprechpartner: ${[d.kontakt.anrede, d.kontakt.name].filter(Boolean).join(" ") || "–"}${d.kontakt.funktion ? ", " + d.kontakt.funktion : ""} · ${[d.kontakt.tel, d.kontakt.mail].filter(Boolean).join(" · ") || "–"}\n- Berufsgenossenschaft: ${t(d.betrieb.berufsgenossenschaft)} · bisherige Sifa: ${t(d.betrieb.bisherige_sifa)} · Betriebsarzt: ${t(d.betrieb.betriebsarzt)}\n\n`
     + `## Betreuungsumfang (DGUV V2)\n\n| Bereich | WZ | Gruppe | Köpfe | h/Jahr |\n|---|---|---|---|---|\n` + b.bereiche.map(x => `| ${x.text} | ${x.wz} | ${x.gruppe} | ${x.koepfe} | ${zahl(x.stunden, 1)} |`).join("\n")
-    + `\n\n- Beschäftigte: ${d.beschaeftigte.koepfe} Köpfe, gewichtet ${zahl(d.beschaeftigte.gewichtet, 2)} → ${b.modell}\n- Hauptbereich: ${z(d.beschaeftigte.haupt)}${d.beschaeftigte.neben ? "\n- 2. Bereich: " + z(d.beschaeftigte.neben) : ""}\n- Grundbetreuung: ${b.grundbetreuung_h == null ? "Anlage 1 (keine festen Einsatzzeiten)" : zahl(b.grundbetreuung_h, 1) + " h/Jahr, davon Sifa " + b.sifa_anteil + " % = " + zahl(b.sifa_h, 1) + " h/Jahr"}\n- ${b.hinweis}\n\n`
+    + `\n\n- Beschäftigte: ${d.beschaeftigte.koepfe} Köpfe, gewichtet ${zahl(d.beschaeftigte.gewichtet, 2)} → ${b.modell}\n${d.beschaeftigte.bereiche.map((m, i) => "- Bereich " + (i + 1) + " (" + (m.wz || "–") + "): " + z(m)).join("\n")}\n- Grundbetreuung: ${b.grundbetreuung_h == null ? "Anlage 1 (keine festen Einsatzzeiten)" : zahl(b.grundbetreuung_h, 1) + " h/Jahr, davon Sifa " + b.sifa_anteil + " % = " + zahl(b.sifa_h, 1) + " h/Jahr"}\n- ${b.hinweis}\n\n`
     + tab("Organisation", d.organisation) + "\n" + tab("Prüfungen und Anlagen", d.pruefungen) + `\n## Notizen\n\n${t(d.notiz)}\n\n_Fotos: ${d.fotos}_\n`;
 }
 function dateiname(){ const f = (S.firma || "Betrieb").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); return `IstAufnahme_${S.id}_${f}`; }
@@ -540,7 +553,7 @@ $("neu").onclick = async () => {
   clearTimeout(neuSicher); neuSicher = null; $("neu").classList.remove("sicher"); $("neu").textContent = "Neu";
   if (!S.gesendet && (S.firma || rechne().koepfe)) $("sichern").click();
   try { await db("readwrite", s => { for (let j = 1; j <= 4; j++) s.delete(S.id + "_" + j); }); } catch(e) {}
-  S = leer(); sichernLokal(); slot = "haupt"; bereich = "haupt"; alles(); zeige(1);
+  S = leer(); sichernLokal(); slot = 0; bereich = 0; alles(); zeige(1);
 };
 
 // ---------- Navigation ----------
@@ -550,13 +563,13 @@ function zeige(n){
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("an", s.id === "s" + seite));
   document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("an", +b.dataset.s === seite));
   $("zurueck").disabled = seite === 1; $("weiter").textContent = seite === 7 ? "Senden" : "Weiter";
-  if (seite === 2) { wahlZeigen(); wzListe(); }
+  if (seite === 2) { bereicheZeigen(); wzListe(); }
   if (seite === 3) zaehlerZeigen();
   if (seite === 7) ergebnisZeigen();
   fertigMarken();
 }
 function fertigMarken(){
-  const r = rechne(), f = {1: !!S.firma, 2: !!S.haupt, 3: r.koepfe > 0, 4: ORG.every(([i]) => S.org[i]), 5: PRUEF.every(([i]) => S.pruef[i]), 6: !!(S.notiz || fotoListe.length), 7: !!S.gesendet};
+  const r = rechne(), f = {1: !!S.firma, 2: S.bereiche.every(b => b.wz), 3: r.koepfe > 0, 4: ORG.every(([i]) => S.org[i]), 5: PRUEF.every(([i]) => S.pruef[i]), 6: !!(S.notiz || fotoListe.length), 7: !!S.gesendet};
   document.querySelectorAll("#schritte button").forEach(b => b.classList.toggle("fertig", f[b.dataset.s]));
 }
 $("schritte").onclick = e => { const b = e.target.closest("button"); if (b) zeige(+b.dataset.s); };
@@ -572,6 +585,14 @@ function alles(){
   bgZeigen(); titel(); punkteZeigen("org", ORG); punkteZeigen("pruef", PRUEF); fotosLaden(); zeigeStand();
 }
 alles(); zeige(S.seite || 1);
+history.replaceState({ist: "basis"}, "");
+history.pushState({ist: "anker"}, "");
+addEventListener("popstate", () => {
+  const dlg = $("login");
+  if (dlg.open) { dlg.close(); history.pushState({ist: "anker"}, ""); return; }
+  if (seite > 1) { zeige(seite - 1); history.pushState({ist: "anker"}, ""); return; }
+  history.back();   // Schritt 1: App verlassen
+});
 addEventListener("online", () => { if (!S.gesendet && sitzung() && seite === 7) zeigeStand(); });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
