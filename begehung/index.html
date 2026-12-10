@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+.heim{flex:none;width:38px;height:38px;border:1px solid #D6E4DA;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;color:#2D6A4F;text-decoration:none}.heim svg{width:20px;height:20px;stroke:currentColor}.hrow .logo{flex:none;font-size:13px}
+
   :root{
     --gruen:#2D6A4F; --dunkel:#1B4332; --hell:#52B788; --akzent:#D8F3DC;
     --bg:#f4f7f5; --card:#ffffff; --line:#dbe5df; --text:#1d2b25; --muted:#6b7d74;
@@ -455,6 +457,7 @@
 <body>
 <header>
   <div class="hrow">
+    <a class="heim" href="../" title="Zur Startseite (alle Tools)" aria-label="Startseite"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
     <div class="logo">OAK</div>
     <div>
       <h1>Begehungsbogen</h1>
@@ -5121,8 +5124,8 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
 }
 /* STANDARD Update-Pop-up (10.12.2026): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in
    tools/begehung-sw.js hochzählen. Die App lädt ihre eigene Seite (?t=, no-store) und vergleicht die Version. */
-const APP_VERSION = "2026-12-10.1";
-const APP_NEU = "Hinweis bei jeder neuen Version als Fenster";
+const APP_VERSION = "2026-12-10.2";
+const APP_NEU = "Start-Knopf oben links: zurück zur Übersicht aller Tools";
 function zeigeUpdateBanner(neuText){
   let f = document.getElementById("updFenster");
   if(!f){

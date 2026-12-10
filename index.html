@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OAK Tools</title>
+<meta name="theme-color" content="#2D6A4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* OAK Tools – Startseite (Shell) für alle Feld-Tools: eine Verknüpfung am Handy statt vieler.
+   Live: https://www.oak-engineering.de/oak-tools/ (Wurzel des Repos oak-engineering/oak-tools).
+   Neues Tool = eine Kachel in KACHELN unten + Eintrag in tools/deploy_begehung.ps1.
+   UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/start-sw.js hochzählen. */
+:root{--oak:#2D6A4F;--deep:#1B4332;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#6B7C70;--paper:#FDFCFA;
+  --serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.3 var(--sans)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
+header .signet{width:40px;height:40px;border-radius:10px;background:linear-gradient(158deg,#2A6650,#173D2D);display:flex;align-items:center;justify-content:center}
+header .signet svg{width:22px;height:22px;stroke:var(--pale)}
+header h1{margin:0;font:600 26px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{min-height:0;padding:14px 16px;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:12px}
+.kachel{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:14px;row-gap:3px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff;color:inherit;text-decoration:none;min-height:0;overflow:hidden;position:relative}
+.kachel:active{background:var(--ghost)}
+.kachel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--oak)}
+.kachel .icon{grid-row:1/3;width:56px;height:56px;border-radius:14px;background:var(--ghost);display:flex;align-items:center;justify-content:center}
+.kachel .icon svg{width:30px;height:30px;stroke:var(--oak)}
+.kachel b{font:600 24px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kachel span{font-size:13.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+footer{display:flex;justify-content:space-between;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:#fff;font-size:12.5px;color:var(--muted)}
+footer a{color:var(--muted)}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:16px;padding:20px 24px}.kachel{padding:24px 28px}}
+#updateFenster{position:fixed;inset:0;z-index:90;background:rgba(17,26,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#updateFenster[hidden]{display:none}
+#updateFenster>div{background:#fff;border-radius:14px;padding:22px;width:min(360px,100%);display:flex;flex-direction:column;gap:10px;text-align:center}
+#updateFenster b{font:600 24px var(--serif);color:var(--deep)}
+#updateFenster span{font-size:14.5px;color:var(--ink2)}
+#updateFenster #updateNeu{padding:8px 10px;border-radius:8px;background:var(--ghost);color:var(--deep);font-weight:500}
+#updateFenster #updateNeu:empty{display:none}
+#updateFenster button{height:50px;border:0;border-radius:10px;background:var(--oak);color:#fff;font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="signet"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div>
+    <div><h1>OAK Tools</h1><small>Feld-Werkzeuge · Daten bleiben im Gerät</small></div>
+  </header>
+  <main id="kacheln"></main>
+  <footer><span id="ver"></span><span><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></span></footer>
+</div>
+<div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
+<script>
+"use strict";
+const APP_VERSION = "2026-12-10.1";
+const APP_NEU = "Startseite für alle Tools";
+// [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
+const KACHELN = [
+  ["ist/", "Erstgespräch", "Ist-Aufnahme: Beschäftigte, Betreuungsumfang, Notizen fürs Angebot",
+   '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'],
+  ["schnell/", "Schnellbegehung", "Kernpunkte mit Foto und Notiz, auch nur etwas festhalten",
+   '<path d="M3.5 7.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13" r="3.5"/>'],
+  ["begehung/", "Begehungsbogen", "Ausführliche Begehung je Anlage mit Hallenplan",
+   '<path d="M3.5 6l5-2 7 2 5-2v14l-5 2-7-2-5 2z"/><path d="M8.5 4v14M15.5 6v14"/>'],
+  ["pruefung/", "Prüfung", "Maschinen und Arbeitsmittel nach § 14 BetrSichV prüfen",
+   '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3l-5.2 5.2 2 2 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2-2z"/>']
+];
+const $ = i => document.getElementById(i);
+$("kacheln").innerHTML = KACHELN.map(([href, t, s, svg]) =>
+  `<a class="kachel" href="${href}" title="${t}: ${s}"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><b>${t}</b><span>${s}</span></a>`).join("");
+$("ver").textContent = "Version " + APP_VERSION;
+
+// ---------- Update-Pop-up (Standard für alle Feld-Tools) ----------
+async function updatePruefen(){
+  if (location.protocol !== "https:" || navigator.onLine === false || !$("updateFenster").hidden) return;
+  try {
+    const t = await (await fetch(location.pathname + "?t=" + Date.now(), {cache: "no-store"})).text();
+    const v = (t.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+    if (v && v !== APP_VERSION) {
+      const n = (t.match(/const APP_NEU = "([^"]*)"/) || [])[1] || "";
+      $("updateNeu").textContent = n ? "Neu: " + n : ""; $("updateFenster").hidden = false;
+    }
+  } catch(e) {}
+}
+$("updateJetzt").onclick = async () => {
+  try { const k = await caches.keys(); await Promise.all(k.filter(x => x.startsWith("oak-start")).map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch(e) {}
+  location.replace(location.pathname + "?v=" + Date.now());
+};
+setTimeout(updatePruefen, 1500); setInterval(updatePruefen, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updatePruefen(); });
+addEventListener("online", updatePruefen);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+</script>
+</body>
+</html>
