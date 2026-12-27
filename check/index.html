@@ -3133,7 +3133,7 @@ window.addEventListener("error", e => oakFehler(e.message || String(e)));
 window.addEventListener("unhandledrejection", e => oakFehler((e.reason && e.reason.message) || String(e.reason)));
 function oakFehler(m){ const a = document.getElementById("app"); if (!a || a.querySelector(".kopf,.adm,.login,.prot")) { console.error(m); return; }
   a.innerHTML = `<div style="margin:auto;max-width:420px;padding:24px;font:15px Jost,sans-serif;display:flex;flex-direction:column;gap:12px"><b style="font:700 26px 'Cormorant Garamond',serif;color:#1B4332">OAK Check konnte nicht starten</b><span style="color:#5C6F64">Fehler: ${String(m).replace(/</g, "&lt;")}</span><button id="oakReset" style="height:48px;border-radius:14px;background:#2D6A4F;color:#fff;font-weight:600">Testdaten zurücksetzen und neu laden</button></div>`;
-  document.getElementById("oakReset").onclick = () => { Object.keys(localStorage).filter(k => k.startsWith("oak_check_") && k !== "oak_check_session").forEach(k => localStorage.removeItem(k)); history.replaceState(null, "");
+  document.getElementById("oakReset").onclick = () => { Object.keys(localStorage).filter(k => k.startsWith("oak_check_")).forEach(k => localStorage.removeItem(k)); history.replaceState(null, "");
     const r = indexedDB.open("oak_check", 1); r.onupgradeneeded = () => { r.result.createObjectStore("foto"); r.result.createObjectStore("kv"); };
     r.onsuccess = () => { const st = r.result.transaction("kv", "readwrite").objectStore("kv"), c = st.openCursor(); c.onsuccess = () => { const x = c.result; if (x) { if (String(x.key).startsWith("demo_")) x.delete(); x.continue(); } else location.reload(); }; };
     r.onerror = () => location.reload(); }; }
@@ -3142,9 +3142,11 @@ function oakFehler(m){ const a = document.getElementById("app"); if (!a || a.que
 "use strict";
 /* ============ Konfiguration (publishable Key ist öffentlich; Zugriff regeln Login + RLS) ============ */
 /* UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/check-sw.js hochzählen */
-const APP_VERSION = "2026-12-27f";
-const APP_NEU = "Kamera direkt, Fotos im Mangel, Übersicht mit i. O. und offenen Bereichen, Vorbegehung vor dem Abschluss, Gesamteindruck mit Sternen, Mängeltexte allgemeiner, Sortieren in der Verwaltung";
-const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket: "oak-check", sess: "oak_check_session"};
+const APP_VERSION = "2026-12-27g";
+const APP_NEU = "Nur noch mit Anmeldung – ein Login für Cockpit und alle OAK-Tools; neuer Mängelkatalog auch im echten Betrieb";
+const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket: "oak-check", sess: "oak_portal_session"};
+/* Ein Login für alle OAK-Werkzeuge: gleiche Sitzung wie Cockpit (portal/auth.js, Schlüssel oak_portal_session) – gleiche Domain, gleicher localStorage. */
+try { const alt = localStorage.getItem("oak_check_session"); if (alt) { if (!localStorage.getItem("oak_portal_session")) localStorage.setItem("oak_portal_session", alt); localStorage.removeItem("oak_check_session"); } } catch {}
 
 /* ============ Hilfen ============ */
 const $ = id => document.getElementById(id);
@@ -3376,13 +3378,12 @@ const SEITEN = {};
 
 /* ============ Anmeldung ============ */
 SEITEN.login = p => {
-  zeige(`<div class="scr"><div class="login"><form id="lf"><h1>OAK Check</h1><div class="feld"><span class="lbl">E-Mail</span><input type="email" id="lE" autocomplete="username" required></div>
+  zeige(`<div class="scr"><div class="login"><form id="lf"><h1>OAK Check</h1><div class="g-t">Mit deinem OAK-Zugang anmelden – derselbe Login gilt für Cockpit und alle OAK-Tools.</div><div class="feld"><span class="lbl">E-Mail</span><input type="email" id="lE" autocomplete="username" required></div>
     <div class="feld"><span class="lbl">Passwort</span><input type="password" id="lP" autocomplete="current-password" required></div><div class="fehler" id="lF">${esc(p.meldung || "")}</div>
-    <button class="btn prim" type="submit">Anmelden</button><button class="btn" type="button" id="lDemo">Ohne Anmeldung testen</button><div class="g-t" style="display:flex;gap:14px"><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div></form></div></div>`);
+    <button class="btn prim" type="submit">Anmelden</button><div class="g-t" style="display:flex;gap:14px"><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div></form></div></div>`);
   $("lf").onsubmit = async e => { e.preventDefault(); $("lF").textContent = "";
     try { sess.set(await authPost("/auth/v1/token?grant_type=password", {email: $("lE").value.trim(), password: $("lP").value})); DEMO = false; BEG = begAlle(LS.get("begehungen", {})); PRUEFER = []; await stammLaden(); go(ICH.rolle === "admin" && istPC() ? "admin" : "start", {}, {replace: true}); sync(); }
     catch (er) { $("lF").textContent = er.message === "KEIN_ZUGANG" ? "Kein Zugang zu OAK Check. Bitte beim Admin melden." : "Anmeldung fehlgeschlagen."; if (er.message === "KEIN_ZUGANG") sess.weg(); } };
-  $("lDemo").onclick = () => { demoStarten(); go("start", {}, {replace: true}); };
 };
 
 /* ============ Meine Begehungen ============ */
@@ -4180,7 +4181,8 @@ async function starten(){
       KAT = k.daten; KATV = k.version; STORES = LS.get("stores", []); ZUW = LS.get("zuweisungen", []); toast("Offline – lokaler Stand"); }
     if (ICH.rolle === "admin") prueferLaden();
     sync();
-  } else demoStarten();
+  } else if (new URLSearchParams(location.search).has("demo")) demoStarten();   // Testdaten nur noch über ?demo (automatische Tests)
+  else { history.replaceState({root: 1}, ""); return go("login", {}); }
   history.replaceState({root: 1}, "");   // Sperre: weiter zurück als die Startseite geht nicht
   if (st0 && st0.s && SEITEN[st0.s] && st0.s !== "login" && (!st0.p || !st0.p.bid || BEG[st0.p.bid])) go(st0.s, st0.p || {});
   else go(ICH.rolle === "admin" && istPC() && !DEMO ? "admin" : "start", {});

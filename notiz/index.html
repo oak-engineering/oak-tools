@@ -10,10 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* OAK Notiz (27.12.2026): Feedback- und Notizzettel für OAK und Kunden – Fehler, Wunsch, Idee, Notiz mit Foto.
+/* OAK Notiz (27.12.2026): Notizzettel nur für Nik – Fehler, Wunsch, Idee, Notiz mit Foto an Claude/OAK.
+   Login: gemeinsame Sitzung mit Cockpit und allen OAK-Tools (localStorage oak_portal_session, wie portal/auth.js).
    App-Hülle: feste Fußleiste, ein Bildschirm, kein Scrollen. Senden -> Supabase RPC oak_notiz_senden (Tabelle oak_notiz),
    ohne Netz Warteschlange im Gerät. Lesen nur Admin (tools/notizen.py).
-   Vorbelegung per URL: ?bereich=OAK%20Check&betrifft=Musterkunde&art=fehler (für den Knopf in anderen Tools).
+   Vorbelegung per URL: ?bereich=OAK%20Check&art=fehler (für den Knopf in anderen Tools).
    UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU unten ändern und CACHE in tools/notiz-sw.js
    hochzählen, dann tools/deploy_begehung.ps1. */
 :root{--oak:#2D6A4F;--deep:#1B4332;--mid:#40916C;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#6B7C70;--paper:#FDFCFA;
@@ -56,7 +57,7 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
 .btn{height:52px;border-radius:14px;border:1.5px solid var(--border);background:#fff;font-weight:600;font-size:16px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.prim{background:var(--oak);border-color:var(--oak);color:#fff}
 .btn:disabled{opacity:.6}
-.recht{display:flex;gap:14px;font-size:12px;color:var(--muted);justify-content:center}
+.recht{display:flex;gap:14px;font-size:12px;color:var(--muted);justify-content:center;flex-wrap:nowrap;white-space:nowrap} .recht #wer{overflow:hidden;text-overflow:ellipsis}
 .recht a{color:var(--muted)}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;z-index:90;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .dimm{position:fixed;inset:0;background:rgba(17,26,20,.45);z-index:50}
@@ -95,18 +96,12 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
   </header>
   <main>
     <div><div class="lbl">Worum geht es?</div><div class="art" id="art"></div></div>
-    <div class="zeile">
-      <div class="feld"><div class="lbl">Bereich / Tool</div><input class="in" id="bereich" list="bereiche" placeholder="z. B. OAK Check" autocomplete="off"></div>
-      <div class="feld"><div class="lbl">Betrifft (Firma)</div><input class="in" id="betrifft" placeholder="optional" autocomplete="organization"></div>
-    </div>
+    <div class="feld"><div class="lbl">Bereich / Tool</div><input class="in" id="bereich" list="bereiche" placeholder="z. B. OAK Check, WIBO, Angebot" autocomplete="off"></div>
     <datalist id="bereiche"><option value="OAK Check"><option value="Begehungsbogen"><option value="Schnellbegehung"><option value="Ist-Aufnahme"><option value="Cockpit / Portal"><option value="Unterweisung"><option value="Dokumente / Protokoll"><option value="Allgemein"></datalist>
     <div><div class="lbl">Dringlichkeit</div><div class="dr" id="dr"></div></div>
     <div class="textfeld"><div class="lbl">Was genau?</div><textarea class="in" id="text" placeholder="Kurz beschreiben: Was ist passiert bzw. was soll anders sein?"></textarea></div>
     <div><div class="lbl">Fotos (optional, bis 3)</div><div class="fotos" id="fotos"></div></div>
-    <div class="zeile">
-      <div class="feld"><div class="lbl">Von (optional)</div><input class="in" id="absender" placeholder="Dein Name" autocomplete="name"></div>
-      <div class="feld" style="justify-content:flex-end"><div class="recht"><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div></div>
-    </div>
+    <div class="recht"><span id="wer"></span><button id="abm" style="color:var(--muted);text-decoration:underline">Abmelden</button><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div>
   </main>
   <footer><button class="btn" id="leeren">Leeren</button><button class="btn prim" id="senden">Senden</button></footer>
 </div>
@@ -114,8 +109,8 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
 <div id="ueber"></div>
 <script>
 {
-const APP_VERSION = "2026-12-27a";
-const APP_NEU = "Erste Fassung: Fehler, Wünsche, Ideen und Notizen mit Foto an OAK senden";
+const APP_VERSION = "2026-12-27b";
+const APP_NEU = "Nur noch mit Anmeldung – derselbe Login wie Cockpit und alle OAK-Tools";
 const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS"};
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -128,8 +123,8 @@ const DRING = [["niedrig", "Niedrig"], ["normal", "Normal"], ["hoch", "Dringend"
 const ls = {get: (k, d) => { try { const v = localStorage.getItem("oak_notiz_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem("oak_notiz_" + k, JSON.stringify(v)); return true; } catch { return false; } }};
 const url = new URLSearchParams(location.search);
-let S = ls.get("entwurf", null) || {art: "", dringlichkeit: "normal", bereich: "", betrifft: "", text: "", absender: ls.get("absender", ""), fotos: []};
-["bereich", "betrifft", "art"].forEach(k => { if (url.get(k)) S[k] = url.get(k).slice(0, 120); });
+let S = ls.get("entwurf", null) || {art: "", dringlichkeit: "normal", bereich: "", text: "", fotos: []};
+["bereich", "art"].forEach(k => { if (url.get(k)) S[k] = url.get(k).slice(0, 120); });
 if (!ARTEN.some(a => a[0] === S.art)) S.art = "";
 
 function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -144,7 +139,7 @@ function zeichnen(){
   const fn = $("fotoNeu"); if (fn) fn.onclick = fotoAufnehmen;
   const wq = ls.get("warteschlange", []).length; $("verlauf").innerHTML = $("verlauf").innerHTML.replace(/<b>.*<\/b>/, "") + (wq ? `<b>${wq}</b>` : "");
 }
-["bereich", "betrifft", "text", "absender"].forEach(k => { $(k).value = S[k] || ""; $(k).oninput = e => { S[k] = e.target.value; if (k === "absender") ls.set("absender", S.absender); merken(); }; });
+["bereich", "text"].forEach(k => { $(k).value = S[k] || ""; $(k).oninput = e => { S[k] = e.target.value; merken(); }; });
 
 /* Fotos: Kamera direkt, Galerie als Ausweg; klein gerechnet (max. 1280 px) */
 function verkleinern(src){ return new Promise(ok => { const img = new Image(); img.onload = () => { const s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .75)); }; img.src = src; }); }
@@ -162,26 +157,48 @@ async function fotoAufnehmen(){
   d.querySelector("#kA").onclick = async () => { if (!v.videoWidth) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); ende(); fotoDazu(await verkleinern(c.toDataURL("image/jpeg", .9))); };
 }
 
+/* Ein Login für alles: gleiche Sitzung wie Cockpit (portal/auth.js) */
+const SKEY = "oak_portal_session";
+const sitz = {get(){ try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch { return null; } }, set(d){ d.expires_at = Date.now() + (d.expires_in || 3600) * 1000 - 60000; localStorage.setItem(SKEY, JSON.stringify(d)); }, weg(){ localStorage.removeItem(SKEY); }};
+async function authPost(pfad, body){ const r = await fetch(CFG.url + pfad, {method: "POST", headers: {apikey: CFG.anon, "Content-Type": "application/json"}, body: JSON.stringify(body)}); const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error_description || d.msg || "Anmeldung fehlgeschlagen"); e.status = r.status; throw e; } return d; }
+async function token(){ const s = sitz.get(); if (!s) return null; if (Date.now() < (s.expires_at || 0)) return s.access_token;
+  try { sitz.set(await authPost("/auth/v1/token?grant_type=refresh_token", {refresh_token: s.refresh_token})); return sitz.get().access_token; }
+  catch (e) { if (e.status === 400 || e.status === 401) { sitz.weg(); return null; } throw e; } }
+function loginZeigen(meldung){
+  $("ueber").innerHTML = `<div class="dimm" style="background:var(--paper)"></div><div class="blatt" style="top:0;max-height:none;border-radius:0;justify-content:center;padding:24px"><form id="lf" style="width:min(380px,100%);margin:0 auto;display:flex;flex-direction:column;gap:12px">
+    <h3>Notiz an OAK</h3><div style="color:var(--muted);font-size:14px">Mit deinem OAK-Zugang anmelden. Derselbe Login gilt für Cockpit und alle OAK-Tools – einmal anmelden reicht.</div>
+    <div class="feld"><div class="lbl">E-Mail</div><input class="in" type="email" id="lE" autocomplete="username" required></div>
+    <div class="feld"><div class="lbl">Passwort</div><input class="in" type="password" id="lP" autocomplete="current-password" required></div>
+    <div id="lF" style="color:var(--rot);font-size:14px;min-height:18px">${esc(meldung || "")}</div><button class="btn prim" type="submit">Anmelden</button></form></div>`;
+  $("lf").onsubmit = async e => { e.preventDefault(); $("lF").textContent = "";
+    try { sitz.set(await authPost("/auth/v1/token?grant_type=password", {email: $("lE").value.trim(), password: $("lP").value})); $("ueber").innerHTML = ""; werZeigen(); nachreichen(); }
+    catch (er) { $("lF").textContent = er.status ? "Anmeldung fehlgeschlagen – E-Mail oder Passwort prüfen." : "Keine Verbindung."; } };
+}
+function werZeigen(){ const s = sitz.get(); $("wer").textContent = s && s.user ? s.user.email : ""; }
+$("abm").onclick = () => { sitz.weg(); loginZeigen("Abgemeldet – gilt auch für Cockpit und die anderen Tools."); };
+
 /* Senden: direkt, ohne Netz in die Warteschlange */
 async function sendeEins(row){
-  const r = await fetch(CFG.url + "/rest/v1/rpc/oak_notiz_senden", {method: "POST", headers: {apikey: CFG.anon, Authorization: "Bearer " + CFG.anon, "Content-Type": "application/json"}, body: JSON.stringify({p: row})});
+  const t = await token(); if (!t) { const e = new Error("LOGIN"); e.status = 401; throw e; }
+  const r = await fetch(CFG.url + "/rest/v1/rpc/oak_notiz_senden", {method: "POST", headers: {apikey: CFG.anon, Authorization: "Bearer " + t, "Content-Type": "application/json"}, body: JSON.stringify({p: row})});
   if (!r.ok) { const t = await r.text(); const e = new Error(t.slice(0, 200)); e.status = r.status; throw e; }
 }
 function verlaufMerken(row, gesendet){ const v = ls.get("verlauf", []); v.unshift({id: row.lokal, art: row.art, bereich: row.bereich, text: row.text.slice(0, 120), zeit: row.kontext.zeit, gesendet}); ls.set("verlauf", v.slice(0, 30)); }
 function verlaufStatus(id){ const v = ls.get("verlauf", []); const x = v.find(y => y.id === id); if (x) { x.gesendet = true; ls.set("verlauf", v); } }
-async function nachreichen(){ const q = ls.get("warteschlange", []); while (q.length && navigator.onLine !== false) { try { await sendeEins(q[0]); verlaufStatus(q[0].lokal); q.shift(); ls.set("warteschlange", q); } catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) { q.shift(); ls.set("warteschlange", q); continue; } break; } } zeichnen(); }
+async function nachreichen(){ const q = ls.get("warteschlange", []); while (q.length && navigator.onLine !== false) { try { await sendeEins(q[0]); verlaufStatus(q[0].lokal); q.shift(); ls.set("warteschlange", q); } catch (e) { if (e.status === 401 || e.status === 403) break; if (e.status >= 400 && e.status < 500 && e.status !== 429) { q.shift(); ls.set("warteschlange", q); continue; } break; } } zeichnen(); }
 $("senden").onclick = async () => {
   if (!S.art) { toast("Bitte wählen: Fehler, Wunsch, Idee oder Notiz"); return; }
   if (!S.text.trim()) { toast("Bitte kurz beschreiben, worum es geht"); $("text").focus(); return; }
-  const row = {lokal: Date.now().toString(36), art: S.art, dringlichkeit: S.dringlichkeit, bereich: S.bereich.trim(), betrifft: S.betrifft.trim(), text: S.text.trim(), absender: S.absender.trim(), fotos: S.fotos,
+  const row = {lokal: Date.now().toString(36), art: S.art, dringlichkeit: S.dringlichkeit, bereich: S.bereich.trim(), text: S.text.trim(), fotos: S.fotos,
     kontext: {von: url.get("von") || document.referrer.slice(0, 200), version: APP_VERSION, geraet: navigator.userAgent.slice(0, 160), breite: innerWidth, zeit: new Date().toISOString()}};
   $("senden").disabled = true;
   try { await sendeEins(row); verlaufMerken(row, true); toast("Danke – ist bei OAK angekommen"); }
-  catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) { toast("Senden abgelehnt: " + (e.message.match(/"message":"([^"]+)/) || [, "bitte prüfen"])[1]); $("senden").disabled = false; return; }
+  catch (e) { if (e.status === 401 || e.status === 403) { $("senden").disabled = false; loginZeigen("Bitte anmelden – deine Notiz bleibt erhalten."); return; }
+    if (e.status >= 400 && e.status < 500 && e.status !== 429) { toast("Senden abgelehnt: " + (e.message.match(/"message":"([^"]+)/) || [, "bitte prüfen"])[1]); $("senden").disabled = false; return; }
     const q = ls.get("warteschlange", []); q.push(row); if (!ls.set("warteschlange", q)) { q[q.length - 1].fotos = []; ls.set("warteschlange", q); } verlaufMerken(row, false); toast("Kein Netz – wird automatisch gesendet, sobald Empfang da ist"); }
   $("senden").disabled = false;
-  S = {art: "", dringlichkeit: "normal", bereich: url.get("bereich") || S.bereich, betrifft: url.get("betrifft") || S.betrifft, text: "", absender: S.absender, fotos: []};
-  merken(); ["bereich", "betrifft", "text", "absender"].forEach(k => $(k).value = S[k] || ""); zeichnen();
+  S = {art: "", dringlichkeit: "normal", bereich: url.get("bereich") || S.bereich, text: "", fotos: []};
+  merken(); ["bereich", "text"].forEach(k => $(k).value = S[k] || ""); zeichnen();
 };
 $("leeren").onclick = () => { S.text = ""; S.fotos = []; S.art = ""; S.dringlichkeit = "normal"; $("text").value = ""; merken(); zeichnen(); };
 $("verlauf").onclick = () => { const v = ls.get("verlauf", []);
@@ -190,7 +207,7 @@ $("verlauf").onclick = () => { const v = ls.get("verlauf", []);
 addEventListener("online", nachreichen);
 /* Tastatur: Fußleiste bleibt sichtbar */
 if (window.visualViewport) { const vv = visualViewport, an = () => { document.documentElement.style.setProperty("--vvh", Math.round(vv.height) + "px"); scrollTo(0, 0); }; vv.addEventListener("resize", an); an(); }
-zeichnen(); nachreichen();
+zeichnen(); werZeigen(); if (!sitz.get()) loginZeigen(); else nachreichen();
 
 /* ---------- Update-Pop-up (Standard für alle Feld-Tools) ---------- */
 async function updatePruefen(){
