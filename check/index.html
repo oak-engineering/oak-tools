@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#1B4332">
 <title>OAK Check</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2D6A4F">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -309,6 +311,13 @@ td.rot{color:var(--rot);font-weight:600}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--rand2);border-radius:9px;font-size:13px}
 .ed i{color:var(--grau);font-style:normal;font-size:12px;display:block} .ed em{display:flex;gap:4px} .ed em button{color:var(--grau2);width:26px;height:26px;display:grid;place-items:center;border-radius:6px} .ed em button:hover{background:var(--bg)}
 .ed em svg{width:16px;height:16px}
+#updateFenster{position:fixed;inset:0;z-index:99;background:rgba(17,26,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#updateFenster[hidden]{display:none}
+#updateFenster>div{background:#fff;border-radius:20px;padding:22px;width:min(360px,100%);display:flex;flex-direction:column;gap:10px;text-align:center}
+#updateFenster b{font:600 24px "Cormorant Garamond",serif;color:var(--gd)}
+#updateFenster span{font-size:14.5px;color:var(--txt2)}
+#updateFenster #updateNeu{padding:8px 10px;border-radius:10px;background:var(--gg);color:var(--gd);font-weight:500}
+#updateFenster #updateNeu:empty{display:none}
 .toast{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 18px;border-radius:16px;font-size:14px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .toast.an{opacity:1}
 .login{flex:1;display:grid;place-items:center;padding:20px}
@@ -340,6 +349,7 @@ td.rot{color:var(--rot);font-weight:600}
 </style>
 </head>
 <body>
+<div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Deine Eingaben bleiben erhalten.</span><button class="btn prim" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <div id="app"></div>
 <div id="ueber"></div>
 <input type="file" id="fotoIn" accept="image/*" capture="environment" hidden>
@@ -358,7 +368,9 @@ function oakFehler(m){ const a = document.getElementById("app"); if (!a || a.que
 <script>
 "use strict";
 /* ============ Konfiguration (publishable Key ist öffentlich; Zugriff regeln Login + RLS) ============ */
-const APP_VERSION = "2026-12-27d";
+/* UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/check-sw.js hochzählen */
+const APP_VERSION = "2026-12-27e";
+const APP_NEU = "Hinweis bei jeder neuen Version; Mängel direkt wählen, Notiz optional, Tastatur verdeckt keine Knöpfe mehr";
 const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket: "oak-check", sess: "oak_check_session"};
 
 /* ============ Hilfen ============ */
@@ -1296,6 +1308,22 @@ async function starten(){
   else go(ICH.rolle === "admin" && istPC() && !DEMO ? "admin" : "start", {}, {replace: true});
 }
 starten().catch(e => oakFehler(e.message));
+/* ---------- Update-Pop-up (Standard für alle Feld-Tools) ---------- */
+async function updatePruefen(){
+  if (location.protocol !== "https:" || navigator.onLine === false || !$("updateFenster").hidden) return;
+  try { const t = await (await fetch(location.pathname + "?t=" + Date.now(), {cache: "no-store"})).text();
+    const v = (t.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+    if (v && v !== APP_VERSION) { const n = (t.match(/const APP_NEU = "([^"]*)"/) || [])[1] || ""; $("updateNeu").textContent = n ? "Neu: " + n : ""; $("updateFenster").hidden = false; }
+  } catch {}
+}
+$("updateJetzt").onclick = async () => {
+  try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch {}
+  location.replace(location.pathname + "?v=" + Date.now());
+};
+setTimeout(updatePruefen, 1500); setInterval(updatePruefen, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updatePruefen(); });
+addEventListener("online", updatePruefen);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
 </script>
 </body>
 </html>
