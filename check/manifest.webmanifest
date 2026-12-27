@@ -1,6 +1,6 @@
 {
-  "name": "OAK Check",
-  "short_name": "OAK Check",
+  "name": "OAK Begehung",
+  "short_name": "OAK Begehung",
   "description": "Begehungen in der Systemgastronomie erfassen.",
   "start_url": "./",
   "scope": "./",

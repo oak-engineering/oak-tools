@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1B4332">
-<title>OAK Check</title>
+<title>OAK Begehung</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#2D6A4F">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3132,7 +3132,7 @@ td.rot{color:var(--rot);font-weight:600}
 window.addEventListener("error", e => oakFehler(e.message || String(e)));
 window.addEventListener("unhandledrejection", e => oakFehler((e.reason && e.reason.message) || String(e.reason)));
 function oakFehler(m){ const a = document.getElementById("app"); if (!a || a.querySelector(".kopf,.adm,.login,.prot")) { console.error(m); return; }
-  a.innerHTML = `<div style="margin:auto;max-width:420px;padding:24px;font:15px Jost,sans-serif;display:flex;flex-direction:column;gap:12px"><b style="font:700 26px 'Cormorant Garamond',serif;color:#1B4332">OAK Check konnte nicht starten</b><span style="color:#5C6F64">Fehler: ${String(m).replace(/</g, "&lt;")}</span><button id="oakReset" style="height:48px;border-radius:14px;background:#2D6A4F;color:#fff;font-weight:600">Testdaten zurücksetzen und neu laden</button></div>`;
+  a.innerHTML = `<div style="margin:auto;max-width:420px;padding:24px;font:15px Jost,sans-serif;display:flex;flex-direction:column;gap:12px"><b style="font:700 26px 'Cormorant Garamond',serif;color:#1B4332">OAK Begehung konnte nicht starten</b><span style="color:#5C6F64">Fehler: ${String(m).replace(/</g, "&lt;")}</span><button id="oakReset" style="height:48px;border-radius:14px;background:#2D6A4F;color:#fff;font-weight:600">Testdaten zurücksetzen und neu laden</button></div>`;
   document.getElementById("oakReset").onclick = () => { Object.keys(localStorage).filter(k => k.startsWith("oak_check_")).forEach(k => localStorage.removeItem(k)); history.replaceState(null, "");
     const r = indexedDB.open("oak_check", 1); r.onupgradeneeded = () => { r.result.createObjectStore("foto"); r.result.createObjectStore("kv"); };
     r.onsuccess = () => { const st = r.result.transaction("kv", "readwrite").objectStore("kv"), c = st.openCursor(); c.onsuccess = () => { const x = c.result; if (x) { if (String(x.key).startsWith("demo_")) x.delete(); x.continue(); } else location.reload(); }; };
@@ -3142,8 +3142,8 @@ function oakFehler(m){ const a = document.getElementById("app"); if (!a || a.que
 "use strict";
 /* ============ Konfiguration (publishable Key ist öffentlich; Zugriff regeln Login + RLS) ============ */
 /* UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/check-sw.js hochzählen */
-const APP_VERSION = "2026-12-27g";
-const APP_NEU = "Nur noch mit Anmeldung – ein Login für Cockpit und alle OAK-Tools; neuer Mängelkatalog auch im echten Betrieb";
+const APP_VERSION = "2026-12-27h";
+const APP_NEU = "Neuer Name: OAK Begehung";
 const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS", bucket: "oak-check", sess: "oak_portal_session"};
 /* Ein Login für alle OAK-Werkzeuge: gleiche Sitzung wie Cockpit (portal/auth.js, Schlüssel oak_portal_session) – gleiche Domain, gleicher localStorage. */
 try { const alt = localStorage.getItem("oak_check_session"); if (alt) { if (!localStorage.getItem("oak_portal_session")) localStorage.setItem("oak_portal_session", alt); localStorage.removeItem("oak_check_session"); } } catch {}
@@ -3378,12 +3378,12 @@ const SEITEN = {};
 
 /* ============ Anmeldung ============ */
 SEITEN.login = p => {
-  zeige(`<div class="scr"><div class="login"><form id="lf"><h1>OAK Check</h1><div class="g-t">Mit deinem OAK-Zugang anmelden – derselbe Login gilt für Cockpit und alle OAK-Tools.</div><div class="feld"><span class="lbl">E-Mail</span><input type="email" id="lE" autocomplete="username" required></div>
+  zeige(`<div class="scr"><div class="login"><form id="lf"><h1>OAK Begehung</h1><div class="g-t">Mit deinem OAK-Zugang anmelden – derselbe Login gilt für Cockpit und alle OAK-Tools.</div><div class="feld"><span class="lbl">E-Mail</span><input type="email" id="lE" autocomplete="username" required></div>
     <div class="feld"><span class="lbl">Passwort</span><input type="password" id="lP" autocomplete="current-password" required></div><div class="fehler" id="lF">${esc(p.meldung || "")}</div>
     <button class="btn prim" type="submit">Anmelden</button><div class="g-t" style="display:flex;gap:14px"><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div></form></div></div>`);
   $("lf").onsubmit = async e => { e.preventDefault(); $("lF").textContent = "";
     try { sess.set(await authPost("/auth/v1/token?grant_type=password", {email: $("lE").value.trim(), password: $("lP").value})); DEMO = false; BEG = begAlle(LS.get("begehungen", {})); PRUEFER = []; await stammLaden(); go(ICH.rolle === "admin" && istPC() ? "admin" : "start", {}, {replace: true}); sync(); }
-    catch (er) { $("lF").textContent = er.message === "KEIN_ZUGANG" ? "Kein Zugang zu OAK Check. Bitte beim Admin melden." : "Anmeldung fehlgeschlagen."; if (er.message === "KEIN_ZUGANG") sess.weg(); } };
+    catch (er) { $("lF").textContent = er.message === "KEIN_ZUGANG" ? "Kein Zugang zu OAK Begehung. Bitte beim Admin melden." : "Anmeldung fehlgeschlagen."; if (er.message === "KEIN_ZUGANG") sess.weg(); } };
 };
 
 /* ============ Meine Begehungen ============ */
@@ -3530,7 +3530,7 @@ async function vorbegehungWaehlen(p){
   else { try { liste = await api("/rest/v1/rpc/chk_vorbegehungen", {method: "POST", body: {p_store: B.store_id, p_ohne: B.id}}) || []; } catch (e) { toast("Keine Verbindung – frühere Begehungen nur online"); return; } }
   liste.sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
   $("ueber").innerHTML = `<div class="dimm" id="wZu"></div><div class="blatt"><div class="griff"></div><h3>Frühere Begehung laden <button id="wX" aria-label="Schließen">${IC.zu}</button></h3><div class="bl">
-    ${liste.map(x => `<button class="br" data-wb="${x.begehung}"><span class="bst">${IC.zurueckRund}</span><span>Begehung vom ${datumDE(x.datum)}</span><span class="z">${x.anzahl} ${x.anzahl === 1 ? "Mangel" : "Mängel"}</span></button>`).join("") || `<div class="leer"><span>Keine früheren Begehungen in OAK Check. Ältere Mängel bitte über „Mangel nachtragen“ erfassen.</span></div>`}</div></div>`;
+    ${liste.map(x => `<button class="br" data-wb="${x.begehung}"><span class="bst">${IC.zurueckRund}</span><span>Begehung vom ${datumDE(x.datum)}</span><span class="z">${x.anzahl} ${x.anzahl === 1 ? "Mangel" : "Mängel"}</span></button>`).join("") || `<div class="leer"><span>Keine früheren Begehungen in OAK Begehung. Ältere Mängel bitte über „Mangel nachtragen“ erfassen.</span></div>`}</div></div>`;
   const zu = () => $("ueber").innerHTML = ""; $("wZu").onclick = zu; $("wX").onclick = zu;
   document.querySelectorAll("[data-wb]").forEach(e => e.onclick = async () => {
     let r; const id = e.dataset.wb;
@@ -3857,7 +3857,7 @@ function protokollHTML(b){
     <div class="rh2">Gesamteindruck</div><div class="rdg" style="grid-template-columns:42mm 1fr"><b>Gesamteindruck</b><span>${D.eindruck ? "★".repeat(D.eindruck) + "☆".repeat(5 - D.eindruck) + " (" + D.eindruck + " von 5)" : "–"}</span><b>Verständigung (Sprache)</b><span>${esc((VERST.find(x => x[0] === D.verstaendnis) || ["", "–"])[1])}</span><b>Hilfsbereitschaft</b><span>${esc((HILFE.find(x => x[0] === D.hilfe) || ["", "–"])[1])}</span>${(D.bem || "").trim() ? `<b>Notizen</b><span>${esc(D.bem)}</span>` : ""}</div>
     ${(D.fotosAllg || []).length ? `<div class="rh2">Weitere Fotos</div><div class="rfotos">${D.fotosAllg.map(k => `<img data-foto="${k}" data-b="${b.id}" alt="">`).join("")}</div>` : ""}
     <div class="runt"><div><div class="u">${D.sig.teilnehmer ? `<img src="${D.sig.teilnehmer}" alt="">` : ""}</div><div class="l">Teilnehmer · ${esc(D.teilnehmer || "")}${D.position ? ", " + esc(D.position) : ""}</div></div><div><div class="u">${D.sig.pruefer ? `<img src="${D.sig.pruefer}" alt="">` : ""}</div><div class="l">Prüfer · ${esc(D.pruefer || "")}, ${datumDE(b.datum)}</div></div></div>
-    <div class="rfuss"><span>${esc(s.name || "")}${s.nummer ? " #" + esc(s.nummer) : ""} · Begehung ${datumDE(b.datum)}</span><span>Katalogstand ${b.katalog_version || ""} · OAK Check</span></div></div>`;
+    <div class="rfuss"><span>${esc(s.name || "")}${s.nummer ? " #" + esc(s.nummer) : ""} · Begehung ${datumDE(b.datum)}</span><span>Katalogstand ${b.katalog_version || ""} · OAK Begehung</span></div></div>`;
 }
 
 /* ============ Verwaltung ============ */
@@ -3880,7 +3880,7 @@ SEITEN.admin = async p => {
   if (!PRUEFER.length) await prueferLaden();
   if (ADM.tab === "katalog") await vorschlaegeLaden();
   const nav = [["begehungen", "Begehungen", IC.beg], ["stores", "Stores & Zuweisung", IC.store], ["pruefer", "Prüfer", IC.pr], ["katalog", "Fragenkatalog", IC.kat]];
-  zeige(`<div class="adm"><nav class="nav"><div class="marke">OAK Check<span>Verwaltung</span></div>${nav.map(([k, t, ic]) => `<button class="ni ${ADM.tab === k ? "an" : ""}" data-tab="${k}">${ic}<span>${t}</span></button>`).join("")}
+  zeige(`<div class="adm"><nav class="nav"><div class="marke">OAK Begehung<span>Verwaltung</span></div>${nav.map(([k, t, ic]) => `<button class="ni ${ADM.tab === k ? "an" : ""}" data-tab="${k}">${ic}<span>${t}</span></button>`).join("")}
     <button class="ni" data-app>${IC.app}<span>Meine Begehungen</span></button><button class="ni" data-fb>${IC.fb}<span>Feedback an OAK</span></button>
     <div class="ich"><b>${esc(ICH.name)}</b><span>Admin${DEMO ? " · Testmodus" : ""}</span><button id="admAb">${DEMO ? "Testmodus beenden" : "Abmelden"}</button></div></nav><div class="am" id="am"></div></div>`);
   document.querySelectorAll("[data-tab]").forEach(e => e.onclick = () => { ADM.sel.clear(); ADM.store = null; ADM.pruefer = null; ADM.filter = "alle"; ADM.suche = ""; go("admin", {tab: e.dataset.tab}, {replace: true}); });
@@ -4176,7 +4176,7 @@ async function starten(){
   if (sess.get()) {
     DEMO = false; BEG = begAlle(LS.get("begehungen", {}));
     try { await stammLaden(); }
-    catch (e) { if (e.message === "AUTH" || e.message === "KEIN_ZUGANG") { sess.weg(); return go("login", {meldung: e.message === "KEIN_ZUGANG" ? "Kein Zugang zu OAK Check." : ""}, {replace: true}); }
+    catch (e) { if (e.message === "AUTH" || e.message === "KEIN_ZUGANG") { sess.weg(); return go("login", {meldung: e.message === "KEIN_ZUGANG" ? "Kein Zugang zu OAK Begehung." : ""}, {replace: true}); }
       ICH = LS.get("ich", null); const k = LS.get("katalog", null); if (!ICH || !k) return go("login", {meldung: "Keine Verbindung."}, {replace: true});
       KAT = k.daten; KATV = k.version; STORES = LS.get("stores", []); ZUW = LS.get("zuweisungen", []); toast("Offline – lokaler Stand"); }
     if (ICH.rolle === "admin") prueferLaden();
