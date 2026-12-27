@@ -18,10 +18,11 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.3 var(--sans)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-header{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
+header{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
 header .signet{width:40px;height:40px;border-radius:10px;background:linear-gradient(158deg,#2A6650,#173D2D);display:flex;align-items:center;justify-content:center}
 header .signet svg{width:22px;height:22px;stroke:var(--pale)}
 header h1{margin:0;font:600 26px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .notiz{height:40px;padding:0 14px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:6px;color:var(--oak);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap} header .notiz svg{width:20px;height:20px;stroke:currentColor}
 header small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{min-height:0;padding:14px 16px;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:12px}
 .kachel{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:14px;row-gap:3px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff;color:inherit;text-decoration:none;min-height:0;overflow:hidden;position:relative}
@@ -49,6 +50,7 @@ footer a{color:var(--muted)}
   <header>
     <div class="signet"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div>
     <div><h1>OAK Tools</h1><small>Feld-Werkzeuge · Daten bleiben im Gerät</small></div>
+    <a class="notiz" href="notiz/?von=start" title="Fehler, Wunsch oder Idee an OAK senden"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Notiz an OAK</a>
   </header>
   <main id="kacheln"></main>
   <footer><span id="ver"></span><span><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></span></footer>
@@ -56,8 +58,8 @@ footer a{color:var(--muted)}
 <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <script>
 "use strict";
-const APP_VERSION = "2026-12-10.1";
-const APP_NEU = "Startseite für alle Tools";
+const APP_VERSION = "2026-12-27.1";
+const APP_NEU = "Oben rechts: Notiz an OAK (Fehler, Wunsch, Idee)";
 // [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
 const KACHELN = [
   ["ist/", "Erstgespräch", "Ist-Aufnahme: Beschäftigte, Betreuungsumfang, Notizen fürs Angebot",
