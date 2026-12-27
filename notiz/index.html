@@ -109,8 +109,8 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
 <div id="ueber"></div>
 <script>
 {
-const APP_VERSION = "2026-12-27b";
-const APP_NEU = "Nur noch mit Anmeldung – derselbe Login wie Cockpit und alle OAK-Tools";
+const APP_VERSION = "2026-12-27c";
+const APP_NEU = "Zurück-Taste schließt Fenster und verlässt die App nicht mehr";
 const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS"};
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -208,6 +208,11 @@ addEventListener("online", nachreichen);
 /* Tastatur: Fußleiste bleibt sichtbar */
 if (window.visualViewport) { const vv = visualViewport, an = () => { document.documentElement.style.setProperty("--vvh", Math.round(vv.height) + "px"); scrollTo(0, 0); }; vv.addEventListener("resize", an); an(); }
 zeichnen(); werZeigen(); if (!sitz.get()) loginZeigen(); else nachreichen();
+/* Handy-Zurück verlässt die App nie: schließt offene Fenster (Kamera, Liste), sonst bleibt man hier */
+history.replaceState({anker: 0}, ""); history.pushState({anker: 1}, "");
+addEventListener("popstate", () => { history.pushState({anker: 1}, "");
+  const kam = document.querySelector(".kam"); if (kam) { kam.querySelector("#kX").click(); return; }
+  if ($("ueber").innerHTML && !$("lf")) { $("ueber").innerHTML = ""; return; } });
 
 /* ---------- Update-Pop-up (Standard für alle Feld-Tools) ---------- */
 async function updatePruefen(){

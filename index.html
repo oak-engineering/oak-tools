@@ -59,8 +59,8 @@ footer a{color:var(--muted)}
 <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <script>
 "use strict";
-const APP_VERSION = "2026-12-27.2";
-const APP_NEU = "Oben rechts: Notiz an OAK (Fehler, Wunsch, Idee)";
+const APP_VERSION = "2026-12-27.3";
+const APP_NEU = "Notiz an OAK oben rechts; Zurück-Taste verlässt die Tools nicht mehr";
 // [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
 const KACHELN = [
   ["ist/", "Erstgespräch", "Ist-Aufnahme: Beschäftigte, Betreuungsumfang, Notizen fürs Angebot",
@@ -76,6 +76,8 @@ const $ = i => document.getElementById(i);
 $("kacheln").innerHTML = KACHELN.map(([href, t, s, svg]) =>
   `<a class="kachel" href="${href}" title="${t}: ${s}"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><b>${t}</b><span>${s}</span></a>`).join("");
 $("ver").textContent = "Version " + APP_VERSION;
+// Handy-Zurück auf der Startseite verlässt die Tools nicht
+history.replaceState({anker: 0}, ""); history.pushState({anker: 1}, ""); addEventListener("popstate", () => history.pushState({anker: 1}, ""));
 
 // ---------- Update-Pop-up (Standard für alle Feld-Tools) ----------
 async function updatePruefen(){
