@@ -1,6 +1,6 @@
 /* Service Worker für OAK Notiz: Die App startet auch im Funkloch. Network-first, Uploads nie abfangen.
    Bei jeder Änderung am Tool die Cache-Version hochzählen. */
-const CACHE = "oak-notiz-v3";
+const CACHE = "oak-notiz-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {

@@ -13,10 +13,10 @@
 /* OAK Notiz (27.12.2026): Notizzettel nur für Nik – Fehler, Wunsch, Idee, Notiz mit Foto an Claude/OAK.
    Login: gemeinsame Sitzung mit Cockpit und allen OAK-Tools (localStorage oak_portal_session, wie portal/auth.js).
    App-Hülle: feste Fußleiste, ein Bildschirm, kein Scrollen. Senden -> Supabase RPC oak_notiz_senden (Tabelle oak_notiz),
-   ohne Netz Warteschlange im Gerät. Lesen nur Admin (tools/notizen.py).
+   ohne Netz Warteschlange im Gerät. Lesen nur Admin (tools/buero/notizen.py).
    Vorbelegung per URL: ?bereich=OAK%20Check&art=fehler (für den Knopf in anderen Tools).
-   UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU unten ändern und CACHE in tools/notiz-sw.js
-   hochzählen, dann tools/deploy_begehung.ps1. */
+   UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU unten ändern und CACHE in tools/apps/notiz-sw.js
+   hochzählen, dann tools/begehung/deploy_begehung.ps1. */
 :root{--oak:#2D6A4F;--deep:#1B4332;--mid:#40916C;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#6B7C70;--paper:#FDFCFA;
   --gelb:#8A6100;--gelb-h:#FFF1C9;--rot:#A4161A;--rot-h:#FBE3E1;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
   <main>
     <div><div class="lbl">Worum geht es?</div><div class="art" id="art"></div></div>
     <div class="feld"><div class="lbl">Bereich / Tool</div><input class="in" id="bereich" list="bereiche" placeholder="z. B. OAK Check, WIBO, Angebot" autocomplete="off"></div>
-    <datalist id="bereiche"><option value="OAK Check"><option value="Begehungsbogen"><option value="Schnellbegehung"><option value="Ist-Aufnahme"><option value="Cockpit / Portal"><option value="Unterweisung"><option value="Dokumente / Protokoll"><option value="Allgemein"></datalist>
+    <datalist id="bereiche"><option value="OAK Check"><option value="Begehungsbogen"><option value="Schnellbegehung"><option value="Cockpit / Portal"><option value="Unterweisung"><option value="Dokumente / Protokoll"><option value="Allgemein"></datalist>
     <div><div class="lbl">Dringlichkeit</div><div class="dr" id="dr"></div></div>
     <div class="textfeld"><div class="lbl">Was genau?</div><textarea class="in" id="text" placeholder="Kurz beschreiben: Was ist passiert bzw. was soll anders sein?"></textarea></div>
     <div><div class="lbl">Fotos (optional, bis 3)</div><div class="fotos" id="fotos"></div></div>
@@ -109,7 +109,7 @@ footer{border-top:1px solid var(--border);background:#fff;padding:10px 16px calc
 <div id="ueber"></div>
 <script>
 {
-const APP_VERSION = "2026-12-27c";
+const APP_VERSION = "2027-01-02a";
 const APP_NEU = "Zurück-Taste schließt Fenster und verlässt die App nicht mehr";
 const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS"};
 const $ = id => document.getElementById(id);

@@ -922,15 +922,15 @@ const LEBENSPHASEN = ["Transport","Montage/Installation","Inbetriebnahme","Einri
   "Normalbetrieb","Reinigung","Wartung/Instandhaltung","Störungsbeseitigung","Umbau","Demontage/Entsorgung"];
 
 /* ===== Typische Gefährdungsfaktoren je Maschinentyp (Vorauswahl; Feinschliff = BdA im Hintergrund) =====
-   SSOT: references/anlagenkataster/kunststoff-spritzguss/kunststoff-spritzguss.md
+   SSOT: references/arbeitssicherheit/spritzgiessmaschinen/spritzgiessmaschine.md
    ("Maschinentyp-Profile") – Änderungen dort pflegen, dann hierher übernehmen + deployen. */
 /* DGUV-Kurzuebersicht je Maschinentyp - "Worauf ist zu achten?".
    Fuer Spritzgiessmaschinen 1:1 aus der Anforderungsliste A1-E4 des Branchen-Bausteins
-   (references/anlagenkataster/kunststoff-spritzguss/kunststoff-spritzguss.md) samt Fundstellen.
+   (references/arbeitssicherheit/spritzgiessmaschinen/spritzgiessmaschine.md) samt Fundstellen.
    Wo kein Baustein existiert, steht das ausdruecklich - es wird KEINE Quelle erfunden. */
 const DGUV_HINWEISE = {
   sgm: { quelle:"DGUV Information 113-606 „Branche Kunststoffverarbeitung“ (Ausgabe lt. OAK-Wissen) · BG RCI T 009 „Sicherheit an Kunststoff- und Gummimaschinen“ · DIN EN 201 (C-Norm Spritzgießmaschinen)",
-    ablage:"PDF im OAK-Wissen: references/anlagenkataster/maschinen/spritzgiessmaschine/_quellen/",
+    ablage:"PDF im OAK-Wissen: references/arbeitssicherheit/spritzgiessmaschinen/_quellen/",
     punkte:[
       ["A1","Trennende Schutzeinrichtungen vollständig & wirksam (Düsenschutz, seitlich, Materialausgabe)","113-606 3.1.3"],
       ["A2","Sicherheitsabstände / Bodenspalt < 180 mm","113-606 3.1.3 · EN ISO 13857"],
@@ -1276,7 +1276,7 @@ async function driveUpload(m, typ){
    Hand ueber die Drive-App problemlos laeuft. Eine Bereitstellung, die still veraltet und die
    man nur ueber die Weboberflaeche erneuern kann, taugt nicht als Hauptweg fuers Feld.
    Supabase dagegen laeuft: derselbe Storage-Weg traegt seit Wochen jeden Dokument-Upload
-   (tools/portal_login.py), liefert saubere CORS-Header und eine ehrliche HTTP-Antwort.
+   (tools/cockpit/portal_login.py), liefert saubere CORS-Header und eine ehrliche HTTP-Antwort.
    WICHTIG: Rohdaten bekommen KEINEN Eintrag in portal_dokumente. Der Katalog steuert, was der
    Kunde sieht - ohne Zeile dort ist die Datei fuer das Portal nicht vorhanden. Fotos und
    Sprachnotizen bleiben damit intern, genau wie bisher. */
@@ -2458,7 +2458,7 @@ function updateHazSel(gnr){
 }
 
 /* ===== Mängel (grounded: DGUV 113-606 / T 009) =====
-   SSOT: references/anlagenkataster/kunststoff-spritzguss/kunststoff-spritzguss.md
+   SSOT: references/arbeitssicherheit/spritzgiessmaschinen/spritzgiessmaschine.md
    (Liste A1–E3 + "Kopplung im Begehungsbogen") – Änderungen dort pflegen, dann hierher übernehmen.
    gf = Gefährdungsfaktoren (BGHM), pf = Prüfpunkte (T 008-2 → N), die der Mangel automatisch setzt.
    rate/mn = Hintergrund-Bepreisung + Standard-Maßnahme (nicht im UI, landen im Export). */
@@ -3423,7 +3423,7 @@ async function setzePlan(obj){ planBild=obj; await mitTimeout(idbPut(PLANKEY, JS
 /* Notiz-Pins auf dem Standortplan (Vorgabe Nikolai 13.08.2026: "einfach einen Pin mit Freitext",
    den Claude ins Kundenportal nachtraegt). Gehoeren dem KUNDEN, nicht der Maschine - sie ueberleben
    "Neue Begehung" und reisen im Sammlungs-Export mit (Feld planpins). */
-/* Vektorplan (SVG aus tools/hallenplan.py) – zeigt Risikofarben und Bearbeitungsstand und ist
+/* Vektorplan (SVG aus tools/cockpit/hallenplan.py) – zeigt Risikofarben und Bearbeitungsstand und ist
    antippbar. Liegt wie das Planfoto im Geraet; ohne SVG faellt alles auf das Foto zurueck. */
 /* ===== Kundenportal als Datenquelle =====
    Vorgabe Nikolai 13.08.2026: "am ende soll alles zusammenhaengen". Statt Dateien zu importieren,
@@ -4664,7 +4664,7 @@ async function toggleAudioRec(){
   if(!mime || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     await hinweis("Aufnahme nicht möglich",
       "Dieser Browser unterstützt keine Audio-Aufnahme.<br>Alternative: Sprachmemo-App des Handys "
-      +"nutzen und die Datei zuhause mit <i>tools/transkribiere.py</i> verarbeiten.");
+      +"nutzen und die Datei zuhause mit <i>tools/dokumente/transkribiere.py</i> verarbeiten.");
     return;
   }
   try{ aStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
@@ -5126,7 +5126,7 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   });
 }
 /* STANDARD Update-Pop-up (10.12.2026): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in
-   tools/begehung-sw.js hochzählen. Die App lädt ihre eigene Seite (?t=, no-store) und vergleicht die Version. */
+   tools/apps/begehung-sw.js hochzählen. Die App lädt ihre eigene Seite (?t=, no-store) und vergleicht die Version. */
 const APP_VERSION = "2026-12-10.3";
 const APP_NEU = "Start-Knopf oben links: zurück zur Übersicht aller Tools";
 function zeigeUpdateBanner(neuText){

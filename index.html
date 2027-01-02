@@ -11,8 +11,8 @@
 <style>
 /* OAK Tools – Startseite (Shell) für alle Feld-Tools: eine Verknüpfung am Handy statt vieler.
    Live: https://www.oak-engineering.de/oak-tools/ (Wurzel des Repos oak-engineering/oak-tools).
-   Neues Tool = eine Kachel in KACHELN unten + Eintrag in tools/deploy_begehung.ps1.
-   UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/start-sw.js hochzählen. */
+   Neues Tool = eine Kachel in KACHELN unten + Eintrag in tools/begehung/deploy_begehung.ps1.
+   UPDATE-POP-UP (Standard): bei JEDER Änderung APP_VERSION + APP_NEU ändern und CACHE in tools/apps/start-sw.js hochzählen. */
 :root{--oak:#2D6A4F;--deep:#1B4332;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#6B7C70;--paper:#FDFCFA;
   --serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -59,18 +59,14 @@ footer a{color:var(--muted)}
 <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <script>
 "use strict";
-const APP_VERSION = "2026-12-27.3";
-const APP_NEU = "Notiz an OAK oben rechts; Zurück-Taste verlässt die Tools nicht mehr";
+const APP_VERSION = "2027-01-02.1";
+const APP_NEU = "Aufgeräumt: Erstgespräch und Prüfung entfernt";
 // [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
 const KACHELN = [
-  ["ist/", "Erstgespräch", "Ist-Aufnahme: Beschäftigte, Betreuungsumfang, Notizen fürs Angebot",
-   '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'],
   ["schnell/", "Schnellbegehung", "Kernpunkte mit Foto und Notiz, auch nur etwas festhalten",
    '<path d="M3.5 7.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13" r="3.5"/>'],
   ["begehung/", "Begehungsbogen", "Ausführliche Begehung je Anlage mit Hallenplan",
    '<path d="M3.5 6l5-2 7 2 5-2v14l-5 2-7-2-5 2z"/><path d="M8.5 4v14M15.5 6v14"/>'],
-  ["pruefung/", "Prüfung", "Maschinen und Arbeitsmittel nach § 14 BetrSichV prüfen",
-   '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3l-5.2 5.2 2 2 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2-2z"/>']
 ];
 const $ = i => document.getElementById(i);
 $("kacheln").innerHTML = KACHELN.map(([href, t, s, svg]) =>
