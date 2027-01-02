@@ -18,7 +18,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.3 var(--sans)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-header{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
+header{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
 header .signet{width:40px;height:40px;border-radius:10px;background:linear-gradient(158deg,#2A6650,#173D2D);display:flex;align-items:center;justify-content:center}
 header .signet svg{width:22px;height:22px;stroke:var(--pale)}
 header h1{margin:0;font:600 26px var(--serif);color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -51,6 +51,7 @@ footer a{color:var(--muted)}
   <header>
     <div class="signet"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div>
     <div><h1>OAK Tools</h1><small>Feld-Werkzeuge · Daten bleiben im Gerät</small></div>
+    <a class="notiz" href="freigaben/" title="Dokumente ansehen und freigeben"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/></svg><span class="t">Freigaben</span></a>
     <a class="notiz" href="notiz/?von=start" title="Fehler, Wunsch oder Idee an OAK senden"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="t">Notiz an OAK</span></a>
   </header>
   <main id="kacheln"></main>
@@ -59,8 +60,8 @@ footer a{color:var(--muted)}
 <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <script>
 "use strict";
-const APP_VERSION = "2027-01-02.3";
-const APP_NEU = "Schnellbegehung ist wieder da";
+const APP_VERSION = "2027-01-02.4";
+const APP_NEU = "Freigaben: Dokumente am Tablet abhaken";
 // [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
 const KACHELN = [
   ["schnell/", "Schnellbegehung", "Kernpunkte mit Foto und Notiz, auch nur etwas festhalten",

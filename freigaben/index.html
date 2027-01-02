@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>OAK Freigaben</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2D6A4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* OAK Freigaben (02.01.2027): Nik hakt Dokumente ab, am Tablet, Handy oder Laptop.
+   Daten nur nach Anmeldung (Supabase oak_freigabe, RLS nur Admin), Login gemeinsam mit Cockpit (oak_portal_session).
+   Jede Eingabe wird sofort gespeichert, ohne Netz später nachgesendet. Gegenstück am Laptop: tools/system/freigabe.py.
+   Bei jeder Änderung APP_VERSION + APP_NEU und CACHE in freigaben-sw.js hochzählen. */
+:root{--oak:#2D6A4F;--deep:#1B4332;--mid:#40916C;--pale:#D8F3DC;--ghost:#F0FAF3;--border:#D6E4DA;--ink:#111A14;--ink2:#2C3A30;--muted:#5E6F63;--paper:#FDFCFA;
+  --gelb:#8A5A00;--gelb-h:#FFE8C7;--rot:#A4161A;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.3 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+svg{width:22px;height:22px;flex:none}
+.eins{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{height:100%;display:grid;grid-template-rows:60px minmax(0,1fr) auto}
+header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border);background:#fff}
+header h1{margin:0;font:600 27px var(--serif);color:var(--deep)}
+.ik{width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--oak)}
+.zahl{font-weight:600;color:var(--deep);background:var(--pale);border-radius:18px;padding:7px 14px;white-space:nowrap}
+main{overflow:auto;padding:14px 16px;overscroll-behavior:contain}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-auto-rows:72px}
+.kachel{border:1.5px solid var(--border);border-radius:14px;background:#fff;padding:0 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.kachel b{font-weight:600;font-size:16px;color:var(--deep)} .kachel span{font-size:13.5px;color:var(--muted)}
+.kachel.eilig{border-color:#E0A64A;background:var(--gelb-h)} .kachel.eilig span{color:var(--gelb);font-weight:500}
+.kachel.fertig{background:var(--ghost)} .kachel.fertig span{color:var(--oak);font-weight:600}
+.liste{display:flex;flex-direction:column;gap:8px}
+.dok{display:grid;grid-template-columns:48px minmax(0,1fr) 48px 48px;align-items:center;gap:8px;height:68px;border:1.5px solid var(--border);border-radius:14px;background:#fff;padding:0 10px}
+.dok.frei{background:var(--pale);border-color:#9CCBAE}
+.hak{width:44px;height:44px;border:2px solid #9DB5A6;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:transparent}
+.frei .hak{background:var(--oak);border-color:var(--oak);color:#fff} .hak svg{width:28px;height:28px;stroke-width:3}
+.tit{display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;text-decoration:none;color:inherit}
+.tit b{font-weight:600;font-size:16px;color:var(--deep)} .tit b i{font-style:normal;color:var(--muted);font-weight:500;margin-right:6px}
+.tit span{font-size:13.5px;color:var(--muted)} .tit span.p{color:var(--gelb);font-weight:500}
+.kn{width:48px;height:44px;border:1.5px solid var(--border);border-radius:12px;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;white-space:nowrap}
+.kn .w{display:none} .kn.an{background:var(--oak);border-color:var(--oak);color:#fff} .kn.an.n{background:var(--gelb-h);border-color:#E0A64A;color:var(--gelb)}
+footer{border-top:1px solid var(--border);background:#fff;padding:8px 16px calc(8px + var(--safe));display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);min-height:46px}
+footer a{color:var(--muted)} footer nav{display:flex;gap:14px;white-space:nowrap} footer button{text-decoration:underline}
+.btn{height:50px;border-radius:14px;border:1.5px solid var(--border);background:#fff;font-weight:600;font-size:16px;color:var(--ink2);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.prim{background:var(--oak);border-color:var(--oak);color:#fff}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.in{width:100%;border:1.5px solid var(--border);border-radius:12px;background:#fff;padding:0 12px;height:46px;font-size:16px;outline:none}
+textarea.in{height:130px;padding:10px 12px;resize:none} .in:focus{border-color:var(--mid)}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;z-index:90;max-width:calc(100% - 32px);text-align:center}
+.dimm{position:fixed;inset:0;background:rgba(17,26,20,.45);z-index:50}
+.blatt{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 24px));background:#fff;border-radius:20px;z-index:51;padding:18px;display:flex;flex-direction:column;gap:12px}
+.blatt h3{margin:0;font:600 23px var(--serif);color:var(--deep)}
+.schnell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .schnell button{height:44px;border:1.5px solid var(--border);border-radius:22px;font-weight:500;text-align:center;color:var(--deep)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.leer{color:var(--muted);text-align:center;padding:40px 0}
+#updateFenster{position:fixed;inset:0;z-index:99;background:rgba(17,26,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#updateFenster[hidden]{display:none}
+#updateFenster>div{background:#fff;border-radius:20px;padding:22px;width:min(360px,100%);display:flex;flex-direction:column;gap:10px;text-align:center}
+#updateFenster b{font:600 24px var(--serif);color:var(--deep)}
+@media (max-width:699px){.kachel{padding:0 10px} .kachel b{font-size:15px} .dok{grid-template-columns:44px minmax(0,1fr) 40px 40px;gap:6px;padding:0 8px} .kn{width:40px} .tit b{font-size:15px} .tit b i{margin-right:4px}}
+@media (min-width:700px){.kacheln{grid-auto-rows:92px;gap:12px} .kachel b{font-size:18px} .kachel span{font-size:15px}
+  .dok{grid-template-columns:48px minmax(0,1fr) 120px 104px;gap:12px} .kn{width:100%} .kn .w{display:inline} .tit b{font-size:17px} .tit span{font-size:14.5px} .schnell{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){.kacheln{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:110px}}
+</style>
+</head>
+<body>
+<div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Deine Haken bleiben erhalten.</span><button class="btn prim" id="updateJetzt">Jetzt aktualisieren</button></div></div>
+<div class="app">
+  <header><button class="ik" id="zurueck" aria-label="Zurück"></button><h1 class="eins" id="kopf">Freigaben</h1><span class="zahl" id="zahl"></span></header>
+  <main id="main"></main>
+  <footer><span class="eins" id="stand"></span><nav><button id="abm">Abmelden</button><a href="https://www.oak-engineering.de/impressum.html" target="_blank" rel="noopener">Impressum</a><a href="https://www.oak-engineering.de/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></nav></footer>
+</div>
+<div id="ueber"></div>
+<script>
+{
+const APP_VERSION = "2027-01-02.1";
+const APP_NEU = "Erste Fassung";
+const CFG = {url: "https://ayieotppxrjrzdpeofkx.supabase.co", anon: "sb_publishable_fz1o6tjpwa7gjiNb17uuEg_-ZwNdFcS"};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC = {haus: I('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), zur: I('<path d="M15 5l-7 7 7 7"/>'), hak: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  heft: I('<path d="M6 3h12v18H6zM9.5 3v18"/><path d="M12.5 8h3M12.5 12h3"/>'), note: I('<path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/>')};
+const ls = {get: (k, d) => { try { const v = localStorage.getItem("oak_freigaben_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("oak_freigaben_" + k, JSON.stringify(v)); } catch {} }};
+let D = ls.get("daten", []), W = ls.get("warte", {}), thema = null, unterwegs = false;
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* Ein Login für alles: gleiche Sitzung wie Cockpit (portal/auth.js) */
+const SKEY = "oak_portal_session";
+const sitz = {get(){ try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch { return null; } }, set(d){ d.expires_at = Date.now() + (d.expires_in || 3600) * 1000 - 60000; localStorage.setItem(SKEY, JSON.stringify(d)); }, weg(){ localStorage.removeItem(SKEY); }};
+async function authPost(pfad, body){ const r = await fetch(CFG.url + pfad, {method: "POST", headers: {apikey: CFG.anon, "Content-Type": "application/json"}, body: JSON.stringify(body)}); const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error_description || d.msg || "Anmeldung fehlgeschlagen"); e.status = r.status; throw e; } return d; }
+async function token(){ const s = sitz.get(); if (!s) return null; if (Date.now() < (s.expires_at || 0)) return s.access_token;
+  try { sitz.set(await authPost("/auth/v1/token?grant_type=refresh_token", {refresh_token: s.refresh_token})); return sitz.get().access_token; }
+  catch (e) { if (e.status === 400 || e.status === 401) { sitz.weg(); return null; } throw e; } }
+function loginZeigen(meldung){
+  D = []; W = {}; ls.set("daten", D); ls.set("warte", W); thema = null; zeichnen();
+  loginMaske(meldung);
+}
+function loginMaske(meldung){
+  $("ueber").innerHTML = `<div class="dimm" style="background:var(--paper)"></div><form class="blatt" id="lf"><h3>Freigaben</h3><div style="color:var(--muted)">Mit deinem OAK-Zugang anmelden, derselbe wie im Cockpit.</div>
+    <div><div class="lbl">E-Mail</div><input class="in" type="email" id="lE" autocomplete="username" required></div>
+    <div><div class="lbl">Passwort</div><input class="in" type="password" id="lP" autocomplete="current-password" required></div>
+    <div id="lF" style="color:var(--rot);min-height:20px">${esc(meldung || "")}</div><button class="btn prim" type="submit">Anmelden</button></form>`;
+  $("lf").onsubmit = async e => { e.preventDefault(); $("lF").textContent = "";
+    try { sitz.set(await authPost("/auth/v1/token?grant_type=password", {email: $("lE").value.trim(), password: $("lP").value})); $("ueber").innerHTML = ""; await senden(); holen(); }
+    catch (er) { $("lF").textContent = er.status ? "Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen." : "Keine Verbindung."; } };
+}
+$("abm").onclick = () => { if (Object.keys(W).length) { toast("Erst online gehen: Es sind noch Eingaben nicht gesendet."); return; } sitz.weg(); loginZeigen("Abgemeldet. Das gilt auch für Cockpit und die anderen Tools."); };
+
+/* Daten */
+async function rest(pfad, opt = {}){ const t = await token(); if (!t) { const e = new Error("LOGIN"); e.status = 401; throw e; }
+  const r = await fetch(CFG.url + "/rest/v1/" + pfad, {...opt, headers: {apikey: CFG.anon, Authorization: "Bearer " + t, "Content-Type": "application/json", ...(opt.headers || {})}});
+  if (!r.ok) { const e = new Error(await r.text()); e.status = r.status; throw e; } return r.status === 204 ? null : r.json(); }
+async function holen(){
+  try { const d = await rest("oak_freigabe?select=pfad,nr,titel,bereich,neu,pruefen,link,rang,schnellhefter,frei,anmerkung&aktiv=is.true&abgeschlossen=is.false&order=rang,titel&limit=1000");
+    D = d.map(z => ({...z, ...(W[z.pfad] || {})})); ls.set("daten", D); zeichnen(); stand(); }
+  catch (e) { if (e.status === 401) loginMaske("Bitte anmelden."); else if (e.status) stand("Liste konnte nicht geladen werden."); else stand(); } }
+async function senden(){
+  if (unterwegs) return; unterwegs = true;
+  try { for (const pfad of Object.keys(W)) { const w = W[pfad], text = JSON.stringify(w);
+      const a = await rest("oak_freigabe?pfad=eq." + encodeURIComponent(pfad), {method: "PATCH", headers: {Prefer: "return=representation"}, body: text});
+      if (!a.length) toast("Ein Eintrag wurde nicht gespeichert. Bitte neu laden.");
+      if (JSON.stringify(W[pfad]) === text) { delete W[pfad]; ls.set("warte", W); } } }
+  catch (e) { if (e.status === 401) loginMaske("Bitte anmelden. Deine Haken bleiben erhalten."); else if (e.status) toast("Speichern abgelehnt. Bitte später noch einmal."); }
+  unterwegs = false; stand(); }
+function aendern(z, f){ Object.assign(z, f); const jetzt = new Date().toISOString(); W[z.pfad] = {...(W[z.pfad] || {}), ...f, nik_am: jetzt, ...("frei" in f ? {frei_am: f.frei ? jetzt : null} : {})};
+  ls.set("warte", W); ls.set("daten", D); zeichnen(); senden(); }
+function stand(t){ const n = Object.keys(W).length; $("stand").textContent = t || (n ? n + (n === 1 ? " Eingabe wartet" : " Eingaben warten") + " auf Netz" : navigator.onLine === false ? "Ohne Netz" : "Alles gespeichert"); }
+
+/* Ansicht: Themen, dann Dokumente */
+const themen = () => [...new Set(D.map(z => z.bereich))].map(b => { const a = D.filter(z => z.bereich === b); return {b, alle: a.length, offen: a.filter(z => !z.frei).length, eilig: a.find(z => !z.frei && /bis \d/.test(z.neu))}; });
+function zeichnen(){
+  const m = $("main"), y = m.scrollTop;
+  if (thema !== null && !D.some(z => z.bereich === thema)) thema = null;
+  const l = thema === null ? D : D.filter(z => z.bereich === thema), offen = l.filter(z => !z.frei).length;
+  $("kopf").textContent = thema === null ? "Freigaben" : thema;
+  $("zahl").textContent = offen + " offen";
+  $("zurueck").innerHTML = thema === null ? IC.haus : IC.zur; $("zurueck").setAttribute("aria-label", thema === null ? "Alle Tools" : "Zurück zu den Themen");
+  if (!D.length) { m.innerHTML = `<div class="leer">Nichts freizugeben.</div>`; return; }
+  if (thema === null) m.innerHTML = `<div class="kacheln">${themen().map((t, i) => `<button class="kachel ${t.eilig ? "eilig" : t.offen ? "" : "fertig"}" data-t="${i}"><b class="eins">${esc(t.b)}</b><span class="eins">${t.eilig ? `${t.offen} offen · ${esc(t.eilig.neu.match(/bis \d[\d.]*/)[0])}` : t.offen ? `${t.offen} von ${t.alle} offen` : "Alles freigegeben"}</span></button>`).join("")}</div>`;
+  else m.innerHTML = `<div class="liste">${l.map((z, i) => { const p = (z.pruefen || []).join(" · "), lap = /\.(html|dymo)$/i.test(z.pfad);
+    return `<div class="dok ${z.frei ? "frei" : ""}"><button class="hak" data-h="${i}" aria-label="Freigeben" aria-pressed="${z.frei}">${IC.hak}</button>
+      <a class="tit" ${z.link && !lap ? `href="${esc(z.link)}" target="_blank" rel="noopener"` : ""} title="${esc(z.titel + (p ? "\nBitte prüfen: " + p : ""))}"><b class="eins">${z.nr ? `<i>${esc(z.nr)}</i>` : ""}${esc(z.titel)}</b><span class="eins ${p ? "p" : ""}">${esc(p ? "Prüfen: " + p : z.neu)}${lap ? " · am Laptop ansehen" : ""}</span></a>
+      <button class="kn ${z.schnellhefter ? "an" : ""}" data-s="${i}" aria-label="In den Schnellhefter" aria-pressed="${z.schnellhefter}" title="In den Schnellhefter">${IC.heft}<span class="w">Hefter</span></button>
+      <button class="kn n ${z.anmerkung ? "an" : ""}" data-n="${i}" aria-label="Anmerkung" title="${esc(z.anmerkung || "Anmerkung")}">${IC.note}<span class="w">Notiz</span></button></div>`; }).join("")}</div>`;
+  m.scrollTop = y;
+  m.querySelectorAll("[data-t]").forEach(e => e.onclick = () => { thema = themen()[+e.dataset.t].b; history.pushState({t: 1}, ""); m.scrollTop = 0; zeichnen(); });
+  m.querySelectorAll("[data-h]").forEach(e => e.onclick = () => aendern(l[+e.dataset.h], {frei: !l[+e.dataset.h].frei}));
+  m.querySelectorAll("[data-s]").forEach(e => e.onclick = () => aendern(l[+e.dataset.s], {schnellhefter: !l[+e.dataset.s].schnellhefter}));
+  m.querySelectorAll("[data-n]").forEach(e => e.onclick = () => notiz(l[+e.dataset.n]));
+}
+function notiz(z){
+  $("ueber").innerHTML = `<div class="dimm" id="nZ"></div><div class="blatt"><h3 class="eins">${esc((z.nr ? z.nr + " " : "") + z.titel)}</h3>${z.pruefen?.length ? `<div style="color:var(--gelb)">Prüfen: ${esc(z.pruefen.join(" · "))}</div>` : ""}
+    <div class="schnell">${["Steht in der Datei", "Unklar", "Kürzer", "Falsch"].map(t => `<button>${t}</button>`).join("")}</div><textarea class="in" id="nT" maxlength="4000" placeholder="Was soll anders sein?">${esc(z.anmerkung)}</textarea>
+    <div class="zwei"><button class="btn" id="nA">Abbrechen</button><button class="btn prim" id="nS">Speichern</button></div></div>`;
+  history.pushState({n: 1}, "");
+  const zu = () => history.back();
+  $("nZ").onclick = $("nA").onclick = zu;
+  document.querySelectorAll(".schnell button").forEach(b => b.onclick = () => { const t = $("nT"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.textContent + (b.textContent === "Steht in der Datei" ? "" : ": "); t.focus(); });
+  $("nS").onclick = () => { aendern(z, {anmerkung: $("nT").value.trim()}); zu(); };
+}
+$("zurueck").onclick = () => thema === null ? location.assign("../") : history.back();
+/* Zurück-Taste: schließt Notiz, dann Thema, verlässt die App nicht */
+history.replaceState({a: 0}, ""); history.pushState({a: 1}, "");
+addEventListener("popstate", e => { if ($("lf")) { history.pushState({a: 1}, ""); return; } if ($("ueber").innerHTML) { $("ueber").innerHTML = ""; return; } if (thema !== null) { thema = null; $("main").scrollTop = 0; zeichnen(); return; } if (e.state?.a === 0) history.pushState({a: 1}, ""); });
+addEventListener("online", () => senden().then(holen)); addEventListener("offline", () => stand());
+/* Anmeldung ohne Tippen: Einmalcode im Link, 10 Minuten gültig (freigabe.py --anmelden), danach bleibt das Gerät angemeldet */
+async function start(){
+  const k = (location.hash.match(/^#an=([\w-]+)$/) || [])[1];
+  if (k) { history.replaceState(history.state, "", location.pathname + location.search);
+    try { const r = await authPost("/rest/v1/rpc/oak_anmeldecode_einloesen", {p_code: k});   // immer einlösen, damit der Code verbraucht ist
+      if (!sitz.get()) { if (typeof r !== "string") throw 0; sitz.set(await authPost("/auth/v1/token?grant_type=refresh_token", {refresh_token: r})); } }
+    catch { if (!sitz.get()) { loginMaske("Dieser Link ist abgelaufen oder schon benutzt. Bitte einen neuen holen."); return; } } }
+  if (!sitz.get()) loginMaske(); else { await senden(); holen(); }
+}
+zeichnen(); stand(); start();
+
+/* ---------- Update-Pop-up (Standard für alle Feld-Tools) ---------- */
+async function updatePruefen(){
+  if (location.protocol !== "https:" || navigator.onLine === false || !$("updateFenster").hidden) return;
+  try { const t = await (await fetch(location.pathname + "?t=" + Date.now(), {cache: "no-store"})).text();
+    const v = (t.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+    if (v && v !== APP_VERSION) { const n = (t.match(/const APP_NEU = "([^"]*)"/) || [])[1] || ""; $("updateNeu").textContent = n ? "Neu: " + n : ""; $("updateFenster").hidden = false; }
+  } catch {}
+}
+$("updateJetzt").onclick = async () => { 
+  try { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch {}
+  const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.href); };
+setTimeout(updatePruefen, 1500); setInterval(updatePruefen, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { updatePruefen(); senden().then(holen); } });
+addEventListener("online", updatePruefen);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+}
+</script>
+</body>
+</html>

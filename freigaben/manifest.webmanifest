@@ -1,0 +1,19 @@
+{
+  "name": "OAK Freigaben",
+  "short_name": "OAK Freigaben",
+  "description": "Dokumente ansehen und freigeben.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2D6A4F",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232D6A4F'/%3E%3Cg fill='none' stroke='%23D8F3DC' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='112' y='112' width='288' height='288' rx='44'/%3E%3Cpath d='M180 262l54 54 100-112'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
