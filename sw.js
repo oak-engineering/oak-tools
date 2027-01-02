@@ -2,7 +2,7 @@
    WICHTIG: Er gilt für den ganzen Ordner /oak-tools/, behandelt aber NUR die Startseite selbst.
    Alle anderen Anfragen (Tools in Unterordnern) gehen unberührt durch – sonst würde er deren Seiten
    als Startseite zwischenspeichern. Bei jeder Änderung CACHE und APP_VERSION in OAK_Start.html hochzählen. */
-const CACHE = "oak-start-v5";
+const CACHE = "oak-start-v6";
 const BASIS = new URL("./", self.registration.scope).pathname;           // z. B. /oak-tools/
 const EIGENE = [BASIS, BASIS + "index.html", BASIS + "manifest.webmanifest"];
 

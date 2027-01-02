@@ -59,12 +59,10 @@ footer a{color:var(--muted)}
 <div id="updateFenster" hidden><div><b>Neue Version verfügbar</b><span id="updateNeu"></span><span>Bitte jetzt aktualisieren.</span><button type="button" id="updateJetzt">Jetzt aktualisieren</button></div></div>
 <script>
 "use strict";
-const APP_VERSION = "2027-01-02.1";
-const APP_NEU = "Aufgeräumt: Erstgespräch und Prüfung entfernt";
+const APP_VERSION = "2027-01-02.2";
+const APP_NEU = "Aufgeräumt: nur noch der Begehungsbogen";
 // [Ordner, Titel, Kurzbeschreibung, SVG-Pfade (Linien)]
 const KACHELN = [
-  ["schnell/", "Schnellbegehung", "Kernpunkte mit Foto und Notiz, auch nur etwas festhalten",
-   '<path d="M3.5 7.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13" r="3.5"/>'],
   ["begehung/", "Begehungsbogen", "Ausführliche Begehung je Anlage mit Hallenplan",
    '<path d="M3.5 6l5-2 7 2 5-2v14l-5 2-7-2-5 2z"/><path d="M8.5 4v14M15.5 6v14"/>'],
 ];
